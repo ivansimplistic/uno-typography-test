@@ -1,0 +1,72 @@
+---
+description: Base theme only. Changelog groups, same-version bullet merges, and no saved-settings compatibility. Delete this file on UNO-Pro.
+alwaysApply: true
+---
+
+# Base theme
+
+This checkout is the base theme, not a client store. This file exists only here. Delete it when merging into `UNO-Pro`. Do not copy it into client themes.
+
+While this file is present, it overrides conflicting guidance in `AGENTS.md` (client-implementer role and "Backward Compatibility in This Store"), `schema-settings.mdc` ("Backward Compatibility"), and `client-deployment.mdc` (schema must stay backward-compatible, and the schema compatibility checklist).
+
+---
+
+## CHANGELOG.md
+
+Inside the current version (`# vX.Y.Z`), keep this order:
+
+1. The `stores:` line, when it exists, directly under the heading.
+2. Every `- ADR:` bullet, oldest first.
+3. Every `- Fix:` bullet, oldest first.
+4. Every `- Update:` bullet, oldest first.
+5. Every `- New:` bullet, oldest first.
+
+A new bullet goes at the end of its own group. An ADR never goes after a Fix, an Update, or a New. A Fix never goes after an Update or a New. An Update never goes after a New.
+
+Within the current version, do not append a bullet that revises, narrows, or reverts an earlier bullet. Edit that earlier bullet so it states only the behavior that remains, and delete the later one. If the later change cancels the earlier bullet, delete the bullet. Do not narrate the intermediate step ("again", "restored", or "no longer" referring to a change made earlier in the same version).
+
+```markdown
+# v1.4.69
+- Fix: Filter accordions no longer close on Escape.
+```
+
+Later in the same version, desktop dropdowns close on Escape again. Replace the bullet; do not append a second one:
+
+```markdown
+# v1.4.69
+- Fix: The filter drawer closes with Escape. Desktop horizontal dropdowns close with Escape. Inline filter accordions do not.
+```
+
+```markdown
+# v1.4.69
+stores: https://example.myshopify.com/
+
+- ADR: Older decision.
+- ADR: Newest decision, appended here.
+- Fix: Older fix.
+- Fix: Newest fix, appended here.
+- Update: Older update.
+- Update: Newest update, appended here.
+- New: Older feature.
+- New: Newest feature, appended here.
+```
+
+Leave older version blocks as they are.
+
+---
+
+## Settings
+
+Saved customizer values from client stores do not constrain this theme.
+
+Allowed: rename or remove a setting id, change its type, or change its default, when that is the right design.
+
+Do not add extra work whose only purpose is to keep previously saved values working: dual ids, Liquid or JS fallbacks that read the old id, migration of `settings_data.json`, or a default chosen only so existing stores look unchanged.
+
+When an id, class, snippet, or `$s` signature changes, update every callsite in this theme in the same change so the theme itself stays consistent.
+
+---
+
+## README.md
+
+`README.md` is not kept current. Do not read, cite, or update it unless the user explicitly asks about it. For theme behavior and history, use the code and `CHANGELOG.md`.

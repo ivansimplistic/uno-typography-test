@@ -1,0 +1,34 @@
+{%- assign removeItems = '' -%}
+
+{%- if settings.promo_enable_addon == false -%}
+  {%- for item in items -%}
+    {%- if item.properties['_promo'] != blank -%}
+      {%- assign removeItems = item.key | default: item.variant_id | prepend: ',' | prepend: removeItems  -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif-%}
+
+{%- if settings.upsells_enable_addon == false -%}
+  {%- for item in items -%}
+    {%- if item.properties['_crossupsell'] == 'cross' -%}
+      {%- assign removeItems = item.key | default: item.variant_id | prepend: ',' | prepend: removeItems  -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif-%}
+
+{%- if settings.personalization_enable_addon == false -%}
+  {%- for item in items -%}
+    {%- if item.properties['_personalization'] != blank -%}
+      {%- assign removeItems = item.key | default: item.variant_id | prepend: ',' | prepend: removeItems  -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif-%}
+
+{%- if removeItems != blank -%}
+  <script>
+    var itemKeys = {{removeItems | remove_first: ',' | split: ',' | slice: 0, 10 | json}};
+    var updates = itemKeys.map(x=>{return 'updates['+x+']=0'})
+    var url = '{{ routes.cart_url }}/update?'+updates.join('&');
+    location = url;
+  </script>
+{%- endif -%}

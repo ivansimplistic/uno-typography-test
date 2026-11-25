@@ -1,0 +1,18 @@
+# OS generated files #
+######################
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+/.vscode/extensions.json
+/.vscode/settings.json
+/.vscode/tasks.json
+.shopify/**
+theme.bat
+
+# cr2 code review (local artifacts; commit only the example config)
+code_review/**
+!code_review/code_review.cfg.example

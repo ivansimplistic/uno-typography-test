@@ -1,0 +1,169 @@
+{%- liquid
+  assign tabStyle = block.settings.tab_style | replace: 'default', settings.tab_style
+  if block.settings.tabs_title != blank
+    assign tabsLabel = block.settings.tabs_title
+  else
+    assign tabsLabel = 'tabs.list_label' | t
+  endif
+  assign tabClassAttr = 'class="util-tab ' | append: tabStyle | append: '"'
+  assign lineTabsFullWidth = false
+  if tabStyle == 'v2' and block.settings.line_tabs_full_width
+    assign lineTabsFullWidth = true
+  endif
+-%}
+
+{%- capture tabsRaw -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign tabButtons = ''
+  assign tabPanels = ''
+  assign tabsParts = tabsRaw | split: '<!--@uno-tabs-split-->'
+  assign panelIndex = 0
+-%}
+
+{%- assign partIndex = 0 -%}
+{%- for part in tabsParts -%}
+  {%- assign partTrimmed = part | strip -%}
+  {%- if partTrimmed == blank -%}
+    {%- continue -%}
+  {%- endif -%}
+  {%- assign partMod = partIndex | modulo: 2 -%}
+  {%- if partMod == 0 -%}
+    {%- capture tabButtons -%}
+      {{ tabButtons }}
+      {{ partTrimmed | replace: 'class="util-tab"', tabClassAttr }}
+    {%- endcapture -%}
+  {%- else -%}
+    {%- assign panelIndex = panelIndex | plus: 1 -%}
+    {%- if panelIndex == 1 -%}
+      {%- assign partTrimmed = partTrimmed | replace: ' hidden="hidden"', '' -%}
+    {%- endif -%}
+    {%- capture tabPanels -%}
+      {{ tabPanels }}
+      {{ partTrimmed }}
+    {%- endcapture -%}
+  {%- endif -%}
+  {%- assign partIndex = partIndex | plus: 1 -%}
+{%- endfor -%}
+
+{%- if tabButtons != blank -%}
+  <div class="grid-item" id="theme-tabs-{{ block.id }}">
+    <util-tabs class="richtext-wrap" data-match-height="false" {{ block.shopify_attributes }}>
+      <div class="tabs-outer {% if block.settings.tabs_one_line_desktop %}one-line-desktop{% endif %} {% if block.settings.tabs_one_line_mobile %}one-line-mobile{% endif %} {% if lineTabsFullWidth %}full-width{% endif %}">
+        <div class="tabs-inner flex">
+          <div class="tabs-wrap flex flex-wrap" role="tablist" aria-label="{{ tabsLabel | escape }}">
+            {{ tabButtons }}
+          </div>
+        </div>
+      </div>
+      {{ tabPanels }}
+    </util-tabs>
+  </div>
+  <script src="{{ 'util_tabs.js' | asset_url }}" defer="defer"></script>
+  {%- if request.design_mode -%}
+    <script>
+      document.getElementById('theme-tabs-{{ block.id }}').addEventListener('shopify:block:select', (e) => {
+        const tab = e.target.closest('[role="tab"]');
+        const utilTabs = e.target.closest('util-tabs');
+        if (utilTabs && tab) {
+          utilTabs.activateTab(tab);
+        }
+      });
+    </script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Tabs",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_tab"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tabs",
+      "category": "Content",
+      "blocks": [
+        {
+          "type": "_tab",
+          "settings": {
+            "title": "Tab one"
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_tab",
+          "settings": {
+            "title": "Tab two"
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Phasellus ut tellus nec mi tincidunt imperdiet eget vitae sapien.</p>"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "tabs_title",
+      "label": "Tabs accessibility label",
+      "info": "Used as the aria-label for the tab list."
+    },
+    {
+      "type": "select",
+      "id": "tab_style",
+      "label": "Style",
+      "options": [
+        {
+          "value": "default",
+          "label": "Theme default"
+        },
+        {
+          "value": "v1",
+          "label": "Pills"
+        },
+        {
+          "value": "v2",
+          "label": "Line"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "line_tabs_full_width",
+      "label": "Line tabs full width",
+      "default": false,
+      "visible_if": "{{ block.settings.tab_style != 'v1' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "tabs_one_line_desktop",
+      "label": "Force to one line (Desktop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "tabs_one_line_mobile",
+      "label": "Force to one line (Mobile)"
+    }
+  ]
+}
+{% endschema %}

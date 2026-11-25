@@ -1,0 +1,48 @@
+#!/bin/sh
+# Rebuild the settings finder index and include it in this commit.
+# commit-msg is too late: a git add there is left for the next commit.
+# Skip when this checkout has no generator. Skip merges and rebases.
+
+if git rev-parse --verify MERGE_HEAD >/dev/null 2>&1; then
+	exit 0
+fi
+
+git_dir=$(git rev-parse --absolute-git-dir) || exit 0
+if [ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ]; then
+	exit 0
+fi
+
+if [ ! -f build-settings-finder-index.js ]; then
+	exit 0
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+	echo "Aborting commit. node is required to rebuild the settings finder index." >&2
+	exit 1
+fi
+
+if ! node ./build-settings-finder-index.js; then
+	echo "Aborting commit. Settings finder index rebuild failed." >&2
+	exit 1
+fi
+
+index_file=assets/settings_finder_index.js
+
+if git ls-files --error-unmatch -- "$index_file" >/dev/null 2>&1 \
+	&& git diff --quiet -- "$index_file" \
+	&& git diff --cached --quiet -- "$index_file"; then
+	exit 0
+fi
+
+# git commit -- <paths> locks the real index. Staging the generated file
+# there puts it in the commit, then leaves it both staged and unstaged.
+index_base=$(basename "${GIT_INDEX_FILE:-index}")
+if [ "$index_base" != "index" ]; then
+	echo "Aborting commit. The settings finder index changed." >&2
+	echo "A commit of specific paths cannot include that file from the hook." >&2
+	echo "Stage it and commit without a path list:" >&2
+	echo "  git add -- $index_file" >&2
+	exit 1
+fi
+
+git add -- "$index_file"

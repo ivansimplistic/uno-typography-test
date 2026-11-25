@@ -1,0 +1,40 @@
+{% comment %}
+  Custom Hash — Liquid parity with Shopify Functions (JS).
+  Accepts: value (compose caller-side, e.g. variant_id + ':' + promo_key)
+  Rules: upcase, append salt ZAYAJB, only A-Z/0-9 advance the hash.
+  Usage: {% render 'hash_func', value: hashInput %}
+
+  JS reference (Shopify Function):
+  function hashFunc(value) {
+    const text = String(value).toUpperCase() + 'ZAYAJB';
+    let power = 1;
+    let hashVal = 0;
+    const m = 1000000009;
+    for (const char of text) {
+      const ord = char.charCodeAt(0);
+      if ((ord >= 48 && ord <= 57) || (ord >= 65 && ord <= 90)) {
+        hashVal = (ord * power + hashVal) % m;
+        power = (power * 37) % m;
+      }
+    }
+    return String(hashVal);
+  }
+{% endcomment %}
+
+{%- liquid
+  assign hashMapStr = ';A:65;B:66;C:67;D:68;E:69;F:70;G:71;H:72;I:73;J:74;K:75;L:76;M:77;N:78;O:79;P:80;Q:81;R:82;S:83;T:84;U:85;V:86;W:87;X:88;Y:89;Z:90;0:48;1:49;2:50;3:51;4:52;5:53;6:54;7:55;8:56;9:57;'
+  assign string = value | upcase | append: 'ZAYAJB' | split: ''
+  assign hashVal = 0
+  assign power = 1
+
+  for char in string
+    assign needle = ';' | append: char | append: ':'
+    if hashMapStr contains needle
+      assign newCharVal = hashMapStr | split: needle | last | split: ';' | first
+      assign hashVal = newCharVal | times: power | plus: hashVal | modulo: 1000000009
+      assign power = power | times: 37 | modulo: 1000000009
+    endif
+  endfor
+
+  echo hashVal
+-%}

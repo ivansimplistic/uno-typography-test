@@ -1,0 +1,50 @@
+<div class="grid-item">
+  {%- render 'richtext_blocks', blockType: 'content_title', block: block -%}
+</div>
+{% schema %}
+{
+  "name": "Title",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Title",
+      "category": "Content",
+      "blocks": [
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Lorem ipsum dolor"
+    },
+    {
+      "type": "select",
+      "id": "heading_level",
+      "label": "Heading level",
+      "options": [
+        {"value": "h1", "label": "H1"},
+        {"value": "h2", "label": "H2"},
+        {"value": "h3", "label": "H3"},
+        {"value": "h4", "label": "H4"},
+        {"value": "h5", "label": "H5"},
+        {"value": "h6", "label": "H6"}
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": -1,
+      "max": 6,
+      "step": 1,
+      "unit": "h",
+      "label": "Title size",
+      "default": 1,
+      "info": "Equivalent to the heading tags: 6 = <h6> (smallest), 1 = <h1> (largest), 0 and -1 are even larger."
+    }
+  ]
+}
+{% endschema %}

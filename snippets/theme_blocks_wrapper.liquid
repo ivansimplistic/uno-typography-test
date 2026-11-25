@@ -1,0 +1,22 @@
+{%- liquid
+  assign colorScheme = colorScheme | default: section.settings.section_color_scheme
+-%}
+{%- capture content -%}
+<div class="theme-blocks{% if colorScheme != blank %} scheme color-{{ colorScheme }}{% endif %}">
+  <div class="grid">
+    {{ blocksContent }}
+  </div>
+</div>
+{%- endcapture -%}
+
+{%- if content contains 'accordion-trigger' -%}
+  {{ 'util_accordion.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'util_accordion.js' | asset_url }}" defer="defer"></script>
+  {%- capture content -%}
+    <util-accordion class="richtext-wrap" data-expand-multiple="false">
+      {{ content }}
+    </util-accordion>
+  {%- endcapture -%}
+{%- endif -%}
+
+{{ content }}

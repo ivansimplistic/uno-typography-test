@@ -1,0 +1,177 @@
+---
+description: Accessibility rules — focus traps, ARIA, forms, keyboard navigation, and UNO-specific patterns
+globs: "sections/**/*.liquid, snippets/**/*.liquid, blocks/**/*.liquid, layout/**/*.liquid, assets/**/*.js, assets/**/*.js.liquid"
+alwaysApply: false
+---
+
+# Accessibility
+
+---
+
+## Focus Management — Use `$s` Utilities
+
+Modals and drawers must use the theme's built-in focus trap stack. Never roll your own:
+
+```js
+// On open
+$s.trapFocus(container);
+
+// On close
+$s.removeTrapFocus();
+// Then return focus to the trigger element:
+triggerElement.focus();
+```
+
+`$s.trapFocus` is stack-based — nested modals work correctly only if every level pushes and pops properly. Missing a `removeTrapFocus()` call breaks focus for every subsequent interaction.
+
+---
+
+## Icons — Always Use the Snippet
+
+Never write raw `<svg>` or icon markup directly. Use:
+
+```liquid
+{% render 'icons', icon: 'cart' %}
+```
+
+The `icons` snippet automatically applies `aria-hidden="true"` and `role="presentation"`. If you write icons manually, you must add these attributes yourself.
+
+For actionable icons without a visible label, wrap in a button:
+
+```liquid
+<button aria-label="{{ 'global.close' | t }}">
+  {% render 'icons', icon: 'close' %}
+</button>
+```
+
+---
+
+## Accordions — Use `util-accordion`
+
+Never build custom expand/collapse logic. Use:
+
+```liquid
+{% render 'util_accordion', title: title, content: content %}
+```
+
+The `util_accordion.js.liquid` custom element handles `aria-expanded`, `aria-controls`, and `role="region"` automatically. Manual accordion implementations will miss these attributes.
+
+---
+
+## Semantic HTML
+
+- `<button>` for actions, `<a>` for navigation
+- Never `href="#"` or `href="javascript:void(0)"` — use `<button>`
+- Never `<div role="button">` when a real `<button>` is possible
+- Heading tag and visual size are separate concerns:
+  ```liquid
+  {%- assign titleTag = section.settings.is_h1 | replace: true, 'h1' | replace: false, 'h2' -%}
+  <{{ titleTag }} class="h2">{{ section.settings.title }}</{{ titleTag }}>
+  ```
+- Never skip heading levels for visual sizing — use CSS classes instead
+
+---
+
+## Focus Outlines — Keyboard Users Only
+
+Focus outlines are controlled by the `body.user-is-tabbing` class, set by JS on first keyboard navigation. Do NOT suppress `:focus` globally:
+
+```css
+/* ❌ Wrong */
+*:focus { outline: none; }
+
+/* ✅ Correct — show only for keyboard users */
+body.user-is-tabbing *:focus { outline: 2px solid var(--scheme-highlights); }
+```
+
+---
+
+## `tabindex` Rules
+
+- `tabindex="0"` — make a non-interactive element focusable
+- `tabindex="-1"` — remove from tab order (used for programmatic focus)
+- **Never use `tabindex` > 1** — it breaks natural tab order and is always wrong
+
+Elements inside `aria-hidden="true"` containers must be unfocusable:
+```html
+<div aria-hidden="true">
+  <button tabindex="-1">Hidden action</button>
+</div>
+```
+
+---
+
+## Theme Editor Block Selection
+
+Every block container must include `{{ block.shopify_attributes }}` so the theme editor can select and highlight it:
+
+```liquid
+<div class="block-item" {{ block.shopify_attributes }}>
+  ...
+</div>
+```
+
+---
+
+## Forms
+
+- Every `<input>`, `<textarea>`, `<select>` must have `<label for="">` or `aria-label`
+- Required fields: `aria-required="true"` + visual indicator
+- `autocomplete` attribute where applicable: `email`, `tel`, `name`, `shipping street-address`
+- Mobile inputs: minimum `font-size: 16px` — prevents iOS auto-zoom. Do not override even if design specifies smaller — inform the designer instead
+
+### Error identification, suggestion, and status (WCAG 3.3.1 / 3.3.3 / 4.1.3)
+
+When validation fails, do **not** rely on color/border alone:
+
+1. Put suggestion-oriented text in a per-field `.field-error` with id `{inputId}-error`
+2. Set `aria-invalid="true"` and `aria-describedby` (include that error id) on the control
+3. Use `$s.forms.setFieldError` / `$s.forms.clearFieldError` / `$s.forms.clearFormFieldErrors` and `$s.forms.isRequiredEmpty` / `$s.forms.focusInvalid` from `global.js.liquid`
+4. Prefer locale strings that say how to fix the problem (e.g. `general.forms.enter_a_valid_email_message`, `general.forms.complete_the_field_message`)
+5. Status that appears without focus: success → `role="status"` + `aria-live="polite"`; errors → `role="alert"` and `aria-live="assertive"`
+6. Focus the first invalid field after client-side validation fails
+
+Keep top-of-form `.error-msg` for **server** `default_errors` only — do not use a single shared summary as the only association for client-side field errors.
+
+---
+
+## Images
+
+- Meaningful images: descriptive `alt="{{ image.alt | escape }}"` — always escape
+- Decorative images: `alt=""`
+- Background images conveying content: `aria-label` on the container
+
+---
+
+## Keyboard Navigation
+
+- Every interactive feature must be fully operable by keyboard
+- Escape key must close open modals, drawers, and dropdowns
+- Enter/Space must activate buttons and custom controls
+
+---
+
+## Iframes
+
+Must include a `title` attribute:
+```html
+<iframe src="..." title="{{ 'section.map.title' | t }}"></iframe>
+```
+
+---
+
+## Anti-Patterns
+
+- ❌ Rolling custom focus trap instead of `$s.trapFocus` / `$s.removeTrapFocus`
+- ❌ Writing raw `<svg>` instead of `{% render 'icons', icon: '...' %}`
+- ❌ Building custom accordion expand/collapse instead of `util-accordion`
+- ❌ `href="#"` or `href="javascript:void(0)"`
+- ❌ `<div role="button">` instead of `<button>`
+- ❌ Suppressing `:focus` globally — use `body.user-is-tabbing`
+- ❌ `tabindex` > 1
+- ❌ Focusable children inside `aria-hidden="true"` without `tabindex="-1"`
+- ❌ Inputs without associated labels
+- ❌ Mobile inputs with `font-size` < 16px
+- ❌ Block containers without `{{ block.shopify_attributes }}`
+- ❌ Missing `removeTrapFocus()` call when closing a modal or drawer
+- ❌ Form validation that only adds a red `.error` border with no text / no `aria-invalid` + `aria-describedby`

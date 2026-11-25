@@ -1,0 +1,923 @@
+{%- liquid
+  assign widgetEnabled = false
+  if section.settings.mf_mode
+    if product.metafields.customization.enabled
+      assign widgetEnabled = true
+    endif
+  else
+    assign widgetEnabled = true
+  endif
+-%}
+{%- if section.settings.product_management_mode == "variant" -%}
+  {%- liquid
+    assign optionIndex = -1
+    for option in product.options
+      if option == section.settings.pm_variant_option_id
+        assign optionIndex = forloop.index
+      endif
+    endfor
+  -%}
+  {%- if optionIndex == -1 -%}
+    {%- assign widgetEnabled = false -%}
+    <script>
+      console.warn('Personalization Add-on not available because this product doesn\'t contain the required option name:', {{section.settings.pm_variant_option_id | json}})
+    </script>
+  {%- endif -%}
+{%- endif -%}
+
+{% if widgetEnabled %}
+<style>
+  /** general widget styles **/
+  .ppw.ppw-wrapper .ppw-canvas {
+    {% if product.metafields.customization.position_top != blank %}
+      --pos-top: {{ product.metafields.customization.position_top }};
+    {% else %}
+      --pos-top: {{ section.settings.canvas_position_top }};
+    {% endif %}
+    {% if product.metafields.customization.position_left != blank %}
+      --pos-left: {{ product.metafields.customization.position_left }};
+    {% else %}
+      --pos-left: {{ section.settings.canvas_position_left }};
+    {% endif %}
+  }
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'text_style' -%}
+      .ppw.ppw-wrapper.style-text.font-{{ block.settings.id }} {
+        --font-family: {{ block.settings.font_style }};
+        --font-size: {{ block.settings.font_size }};
+        {%- if block.settings.additional_styles != blank -%}
+          {{ block.settings.additional_styles }}
+        {%- endif -%}
+      }
+    {%- endif -%}
+  {%- endfor -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'monogram_style' -%}
+      .ppw.ppw-wrapper.style-monogram.monogram-{{ block.settings.id }} {
+        --font-size: {{ block.settings.font_size }};
+        {%- if block.settings.additional_styles != blank -%}
+          {{ block.settings.additional_styles }}
+        {%- endif -%}
+      }
+      .ppw.ppw-wrapper.style-monogram.monogram-{{ block.settings.id }} .char-1 {
+        --font-family: {{ block.settings.font_style_left }};
+      }
+      .ppw.ppw-wrapper.lines-3.style-monogram.monogram-{{ block.settings.id }} .char-2 {
+        --font-family: {{ block.settings.font_style_center }};
+      }
+      .ppw.ppw-wrapper.lines-2.style-monogram.monogram-{{ block.settings.id }} .char-2,
+      .ppw.ppw-wrapper.lines-3.style-monogram.monogram-{{ block.settings.id }} .char-3 {
+        --font-family: {{ block.settings.font_style_right }};
+      }
+    {%- endif -%}
+  {%- endfor -%}
+  .ppw.ppw-wrapper {
+    --color: #bcb2a9;
+    background-color: initial;
+  }
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'color' -%}
+      .ppw.ppw-wrapper.color-{{ block.settings.id }} {
+        --color: {{ block.settings.color }};
+      }
+    {%- endif -%}
+  {%- endfor -%}
+  @media all and (max-width: {{settings.breakpoint_tablet}}) {
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'text_style' -%}
+        .ppw.ppw-wrapper.style-text.font-{{ block.settings.id }} {
+          --font-size: {{ block.settings.font_size_tablet }};
+        }
+      {%- endif -%}
+    {%- endfor -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'monogram_style' -%}
+        .ppw.ppw-wrapper.style-monogram.monogram-{{ block.settings.id }} {
+          --font-size: {{ block.settings.font_size_tablet }};
+        }
+      {%- endif -%}
+    {%- endfor -%}
+  }
+  @media all and (max-width: {{settings.breakpoint_mobile}}) {
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'text_style' -%}
+        .ppw.ppw-wrapper.style-text.font-{{ block.settings.id }} {
+          --font-size: {{ block.settings.font_size_mobile }};
+        }
+      {%- endif -%}
+    {%- endfor -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'monogram_style' -%}
+        .ppw.ppw-wrapper.style-monogram.monogram-{{ block.settings.id }} {
+          --font-size: {{ block.settings.font_size_mobile }};
+        }
+      {%- endif -%}
+    {%- endfor -%}
+  }
+  {% if section.settings.product_management_mode == "variant" %}
+    .product-main-element product-variants [data-option][data-label="{{ section.settings.pm_variant_option_id }}"] {display: none !important;}
+  {% endif %}
+</style>
+{{ 'product_personalization.css' | asset_url | stylesheet_tag }}
+
+<div class="product-personalization">
+  {% capture colors %}
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'color' -%}
+      {
+        "name": "{{ block.settings.title }}",
+        "id": "{{ block.settings.id }}",
+        "color": "{{ block.settings.color }}",
+        "default": {{ block.settings.is_default }}
+      },
+    {%- endif -%}
+  {%- endfor -%}
+  {% endcapture %}
+  {%- assign colorsSize = colors | size | minus: 1 -%}
+  {%- assign colors = colors | slice: 0, colorsSize -%}
+
+
+  {% capture fonts %}
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'text_style' -%}
+      {
+        "name": "{{ block.settings.title }}",
+        "id": "{{ block.settings.id }}",
+        "font_style": "{{ block.settings.font_style }}",
+        "default": {{ block.settings.is_default }}
+      },
+    {%- endif -%}
+  {%- endfor -%}
+  {% endcapture %}
+  {%- assign fontsSize = fonts | size | minus: 1 -%}
+  {%- assign fonts = fonts | slice: 0, fontsSize -%}
+
+
+  {% capture monograms %}
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'monogram_style' -%}
+      {
+        "name": "{{ block.settings.title }}",
+        "id": "{{ block.settings.id }}",
+        "font_style_left": "{{ block.settings.font_style_left }}",
+        "font_style_center": "{{ block.settings.font_style_center }}",
+        "font_style_right": "{{ block.settings.font_style_right }}",
+        "default": {{ block.settings.is_default }}
+      },
+    {%- endif -%}
+  {%- endfor -%}
+  {% endcapture %}
+  {%- assign monogramsSize = monograms | size | minus: 1 -%}
+  {%- assign monograms = monograms | slice: 0, monogramsSize -%}
+
+  <product-customization id="product-customization">
+    <script type="application/json">
+      {
+        "namespace": "ppw",
+        "mode": "{{ section.settings.mode }}",
+        "validate": true,
+        "propertiesItemIndex": {% if section.settings.product_management_mode == "product" %}1{% else %}0{% endif %},
+        "product": {
+          "mode": "automatic",
+          "formSelector": "add-to-cart-form form",
+          "addToCartButtonSelector": "add-to-cart-form .btn.add"
+        },
+        "parent": {
+          "triggerParentSelector": ".shopify-product-form",
+          "productGallerySelector": "product-gallery",
+          "activeImageSelector": "product-gallery .keen-slider .keen-slider-slide.active img",
+          "customizationForm": "after-trigger"
+        },
+        "trigger": {
+          "type": "{% if section.settings.mode == 'inline' %}checkbox{% else %}button{% endif %}",
+          "caption": "{{ section.settings.trigger_caption }}",
+          "injectTo": {
+            "selector": "add-to-cart-form .qtty-atc",
+            "mode": "before"
+          }
+        },
+        "alert": {
+          "text": "{{ section.settings.alert_caption }}"
+        },
+        "personalization": {
+          "style": {
+            "enabled": {{ section.settings.panel_style_enabled }},
+            "mode": "{{ section.settings.panel_style_display_type }}",
+            "title": "{{ section.settings.panel_style_title }}",
+            "default": "{{ section.settings.default_style }}",
+            "text": {
+              "enabled": true,
+              "maxLines": 2,
+              "maxCharsLine1": {{ section.settings.text_max_chars_line_1 }},
+              "maxCharsLine2": {{ section.settings.text_max_chars_line_2 }},
+              "placeholderLine1": "{{ section.settings.text_placeholder_1 }}",
+              "placeholderLine2": "{{ section.settings.text_placeholder_2 }}"
+            },
+            "monogram": {
+              "enabled": {{ section.settings.monograms_enabled }},
+              "maxChars": {{ section.settings.monogram_max_chars }},
+              "placeholder": "{{ section.settings.monogram_placeholder }}"
+            }
+          },
+          "colors": {
+            "enabled": {{ section.settings.panel_colors_enabled }},
+            "mode": "{{ section.settings.panel_colors_display_type }}",
+            "title": "{{ section.settings.panel_colors_title }}",
+            "options": [{{ colors }}]
+          },
+          "fonts": {
+            "enabled": {{ section.settings.panel_fonts_enabled }},
+            "mode": "{{ section.settings.panel_fonts_display_type }}",
+            "title": "{{ section.settings.panel_fonts_title }}",
+            "counter": {{ section.settings.text_counter }},
+            "options": [{{ fonts }}],
+            "validation": {{ section.settings.text_show_validation }},
+            "validationMessage": "{{ section.settings.text_validation_message | strip_newlines}}"
+          },
+          "monograms": {
+            "enabled": {{ section.settings.panel_fonts_enabled }},
+            "mode": "{{ section.settings.panel_fonts_display_type }}",
+            "title": "{{ section.settings.panel_fonts_title }}",
+            "counter": {{ section.settings.monogram_counter }},
+            "options": [{{ monograms }}],
+            "validation": {{ section.settings.monogram_show_validation }},
+            "validationMessage": "{{ section.settings.monogram_validation_message | strip_newlines}}"
+          }
+        }
+      }
+    </script>
+  </product-customization>
+</div>
+
+{% capture allVariants %}
+[
+{%- for variant in product.variants -%}
+  {{ variant | json }},
+{%- endfor -%}
+]
+{% endcapture %}
+
+<script type="module">
+  lngg.component_product_personalization_js__enter_text_label = {{ 'component_product_personalization_js.enter_text_label' | t | json }};
+  lngg.component_product_personalization_js__enter_monogram_label = {{ 'component_product_personalization_js.enter_monogram_label' | t | json }};
+</script>
+
+<script src="{{ 'component_product_personalization.js' | asset_url }}" defer="defer"></script>
+{% comment %}
+  // Below there are custom handlers for specific widget events
+{% endcomment %}
+{%- if section.settings.product_management_mode == "variant" -%}
+<script type="module">
+  var customizationVariantsManager = new CustomizationVariantsManager({
+    namespace: 'ppw',
+    optionName: '{{ section.settings.pm_variant_option_id }}',
+    optionValue: '{{ section.settings.pm_variant_option_value }}',
+  });
+  var additionalVariant = new CustomizationAlternativeVariant({
+    namespace: 'ppw',
+    optionName: '{{ section.settings.pm_variant_option_id }}',
+    optionValue: '{{ section.settings.pm_variant_option_value }}',
+    optionIndex: {{ optionIndex }},
+    variants: {{ allVariants }},
+  });
+</script>
+{%- elsif section.settings.product_management_mode == "product" -%}
+<script type="module">
+  var customizationAdditionalProduct = new CustomizationAdditionalProduct({
+    namespace: 'ppw',
+    formSelector: 'add-to-cart-form form',
+    variantId: '{{ section.settings.pm_product_variant_id }}'
+  });
+</script>
+{%- endif -%}
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product Personalization",
+  "class": "type-product-personalization",
+  "limit": 1,
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Product Personalization",
+      "settings": {
+        "mf_mode": false,
+        "canvas_position_top": "50%",
+        "canvas_position_left": "50%",
+        "mode": "inline",
+        "trigger_caption": "Personalize (+ <user-money>10</user-money>)",
+        "alert_caption": "Your item includes a customization  -",
+        "panel_style_enabled": true,
+        "monograms_enabled": true,
+        "panel_style_title": "Style",
+        "default_style": "text",
+        "panel_style_display_type": "checkbox",
+        "panel_colors_enabled": true,
+        "panel_colors_title": "Colors",
+        "panel_colors_display_type": "checkbox",
+        "panel_fonts_enabled": true,
+        "panel_fonts_title": "Fonts",
+        "panel_fonts_display_type": "checkbox",
+        "text_max_chars_line_1": "12",
+        "text_max_chars_line_2": "12",
+        "text_placeholder_1": "",
+        "text_placeholder_2": "",
+        "text_counter": true,
+        "text_show_validation": false,
+        "text_validation_message": "",
+        "monogram_max_chars": "3",
+        "monogram_placeholder": "",
+        "monogram_counter": true,
+        "monogram_show_validation": false,
+        "monogram_validation_message": "",
+        "product_management_mode": "product",
+        "pm_variant_option_id": "Version",
+        "pm_variant_option_value": "Engraved",
+        "pm_product_variant_id": "41419528831147"
+      },
+      "blocks": [
+        {
+          "type": "color",
+          "settings": {
+            "id": "black",
+            "title": "Black",
+            "color": "#000000",
+            "is_default": true
+          }
+        },
+        {
+          "type": "color",
+          "settings": {
+            "id": "red",
+            "title": "Red",
+            "color": "#ff0000",
+            "is_default": false
+          }
+        },
+        {
+          "type": "text_style",
+          "settings": {
+            "id": "arial",
+            "title": "Arial",
+            "font_style": "'Arial', sans-serif",
+            "font_size": "min(1.755vw, 1.5em)",
+            "font_size_tablet": "1.5vw",
+            "font_size_mobile": "3.2vw",
+            "is_default": true,
+            "additional_styles": "font-weight: bold;"
+          }
+        },
+        {
+          "type": "text_style",
+          "settings": {
+            "id": "courier",
+            "title": "Courier",
+            "font_style": "Courier",
+            "font_size": "min(1.755vw, 1.5em)",
+            "font_size_tablet": "1.5vw",
+            "font_size_mobile": "3.2vw",
+            "is_default": false,
+            "additional_styles": "font-weight: 400;"
+          }
+        },
+        {
+          "type": "monogram_style",
+          "settings": {
+            "id": "round",
+            "title": "Round",
+            "font_style_left": "'Round_Monogram_Left'",
+            "font_style_center": "'Round_Monogram_Center'",
+            "font_style_right": "'Round_Monogram_Right'",
+            "font_size": "min(5.265vw, 4.5em)",
+            "font_size_tablet": "4.5vw",
+            "font_size_mobile": "9.6vw",
+            "is_default": true,
+            "additional_styles": ""
+          }
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Display"
+    },
+    {
+      "type": "checkbox",
+      "id": "mf_mode",
+      "label": "Display using metafields",
+      "default": true,
+      "info": "If checked, the personalization widget can be enabled on specific products by adding a metafield called 'customization.enabled'. Otherwise it will be displayed on every product."
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Mode",
+      "options": [
+        {
+          "value": "inline",
+          "label": "Inline"
+        },
+        {
+          "value": "popup",
+          "label": "Popup"
+        }
+      ],
+      "default": "inline"
+    },
+    {
+      "type": "liquid",
+      "id": "trigger_caption",
+      "label": "Trigger label",
+      "default": "Personalize",
+      "info": "Text for the button that opens the personalization widget."
+    },
+    {
+      "type": "text",
+      "id": "alert_caption",
+      "label": "Customization alert label",
+      "default": "Heads up! Your item includes a personalization. ",
+      "info": "On Popup mode, this message is displayed when the popup is closed to alert the user that a customization has been added."
+    },
+    {
+      "type": "header",
+      "content": "Options: Style"
+    },
+    {
+      "type": "paragraph",
+      "content": "Allows users to choose between text or monogram for their personalization."
+    },
+    {
+      "type": "checkbox",
+      "id": "panel_style_enabled",
+      "label": "Enable this option",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "panel_style_title",
+      "label": "Title",
+      "default": "Style"
+    },
+    {
+      "type": "checkbox",
+      "id": "monograms_enabled",
+      "label": "Add monogram option",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "default_style",
+      "label": "Default style",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "monogram",
+          "label": "Monogram"
+        }
+      ],
+      "default": "text",
+      "info": "The default style for customization (only works when monogram is enabled)"
+    },
+    {
+      "type": "select",
+      "id": "panel_style_display_type",
+      "label": "Display type",
+      "options": [
+        {
+          "value": "checkbox",
+          "label": "Swatches"
+        },
+        {
+          "value": "select",
+          "label": "Dropdown"
+        }
+      ],
+      "default": "checkbox"
+    },
+    {
+      "type": "header",
+      "content": "Options: Colors"
+    },
+    {
+      "type": "paragraph",
+      "content": "Allows users to select different colors for their text/monogram personalization."
+    },
+    {
+      "type": "checkbox",
+      "id": "panel_colors_enabled",
+      "label": "Enable this option",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "panel_colors_title",
+      "label": "Title",
+      "default": "Colors"
+    },
+    {
+      "type": "select",
+      "id": "panel_colors_display_type",
+      "label": "Display type",
+      "options": [
+        {
+          "value": "checkbox",
+          "label": "Checkbox"
+        },
+        {
+          "value": "select",
+          "label": "Select"
+        }
+      ],
+      "default": "checkbox"
+    },
+    {
+      "type": "header",
+      "content": "Options: Fonts"
+    },
+    {
+      "type": "paragraph",
+      "content": "Allows users to select different fonts for their text/monogram personalization."
+    },
+    {
+      "type": "checkbox",
+      "id": "panel_fonts_enabled",
+      "label": "Enable this option",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "panel_fonts_title",
+      "label": "Title",
+      "default": "Fonts"
+    },
+    {
+      "type": "select",
+      "id": "panel_fonts_display_type",
+      "label": "Display type",
+      "options": [
+        {
+          "value": "checkbox",
+          "label": "Checkbox"
+        },
+        {
+          "value": "select",
+          "label": "Select"
+        }
+      ],
+      "default": "checkbox"
+    },
+    {
+      "type": "header",
+      "content": "Options: Text Input"
+    },
+    {
+      "type": "text",
+      "id": "text_max_chars_line_1",
+      "label": "Max chars (line 1)",
+      "default": "12"
+    },
+    {
+      "type": "text",
+      "id": "text_max_chars_line_2",
+      "label": "Max chars (line 2)",
+      "default": "12"
+    },
+    {
+      "type": "text",
+      "id": "text_placeholder_1",
+      "label": "Placeholder (line 1)",
+      "info": "Optional. Leave blank to display a blank text input"
+    },
+    {
+      "type": "text",
+      "id": "text_placeholder_2",
+      "label": "Placeholder (line 2)",
+      "info": "Optional. Leave blank to display a blank text input"
+    },
+    {
+      "type": "checkbox",
+      "id": "text_counter",
+      "label": "Show character count",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "text_show_validation",
+      "label": "Show requirements tooltip",
+      "default": false,
+      "info": "Displays a question mark icon next to the field name, and shows this message on hover."
+    },
+    {
+      "type": "html",
+      "id": "text_validation_message",
+      "label": "Validation message"
+    },
+    {
+      "type": "header",
+      "content": "Options: Monogram Input"
+    },
+    {
+      "type": "select",
+      "id": "monogram_max_chars",
+      "label": "Max chars",
+      "options": [
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "text",
+      "id": "monogram_placeholder",
+      "label": "Placeholder",
+      "info": "Optional. Leave blank to display a blank text input"
+    },
+    {
+      "type": "checkbox",
+      "id": "monogram_counter",
+      "label": "Enable character count",
+      "default": false,
+      "info": "Displays a character count panel in the text input"
+    },
+    {
+      "type": "checkbox",
+      "id": "monogram_show_validation",
+      "label": "Show validation message",
+      "default": false,
+      "info": "Displays an icon with the below message to let the user know the allowed set of characters"
+    },
+    {
+      "type": "html",
+      "id": "monogram_validation_message",
+      "label": "Validation message"
+    },
+    {
+      "type": "header",
+      "content": "Preview for Text/Monogram"
+    },
+    {
+      "type": "paragraph",
+      "content": "Only works on Popup mode."
+    },
+    {
+      "type": "text",
+      "id": "canvas_position_top",
+      "label": "Default top coordinates",
+      "default": "50%",
+      "info": "Or use the metafield 'customization.position_top' for product-specific top position."
+    },
+    {
+      "type": "text",
+      "id": "canvas_position_left",
+      "label": "Default left coordinates",
+      "default": "50%",
+      "info": "Or use the metafield 'customization.position_top' for product-specific top position."
+    },
+    {
+      "type": "header",
+      "content": "Product Management"
+    },
+    {
+      "type": "paragraph",
+      "content": "These options control how to manage the products that are added to cart"
+    },
+    {
+      "type": "radio",
+      "id": "product_management_mode",
+      "label": "Mode",
+      "options": [
+        {
+          "value": "none",
+          "label": "None (manual)"
+        },
+        {
+          "value": "variant",
+          "label": "Alternative variant"
+        },
+        {
+          "value": "product",
+          "label": "Additional product"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "paragraph",
+      "content": "'Alternative variant' allows to choose a different variant that includes the personalization price within the same product. This variant is automatically selected when the user clicks Personalize."
+    },
+    {
+      "type": "paragraph",
+      "content": "'Additional Product' allows to specify a variant with the additional pricing that is automatically added to cart."
+    },
+    {
+      "type": "paragraph",
+      "content": "'None' allows full control with JavaScript using events. This is used for complex scenarios."
+    },
+    {
+      "type": "header",
+      "content": "Product Management - Alternative Variant"
+    },
+    {
+      "type": "text",
+      "id": "pm_variant_option_id",
+      "label": "Option name",
+      "info": "The name of the product option that has the personalization pice included."
+    },
+    {
+      "type": "text",
+      "id": "pm_variant_option_value",
+      "label": "Option value",
+      "info": "The name of the variant (option value)."
+    },
+    {
+      "type": "header",
+      "content": "Product Management - Additional Product"
+    },
+    {
+      "type": "text",
+      "id": "pm_product_variant_id",
+      "label": "Variant ID",
+      "info": "The id of the Variant that will be automatically added to the cart when the user buys a Personalized product."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text_style",
+      "name": "Text Style",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "When 'Fonts' panel is enabled, these set of options will be displayed to allow users to choose different text styles"
+        },
+        {
+          "type": "text",
+          "id": "id",
+          "label": "ID",
+          "info": "Used as unique identifier. It's added as a property to the cart product. No spaces all lowercase. It's also used to further control how it's displayed with CSS"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name",
+          "info": "Name to be displayed in the 'Fonts' panel"
+        },
+        {
+          "type": "text",
+          "id": "font_style",
+          "label": "Font family"
+        },
+        {
+          "type": "text",
+          "id": "font_size",
+          "label": "Font size (Desktop)",
+          "default": "min(1.755vw, 1.5em)",
+          "info": "You can use a css formula to make font size responsive depending on the screen width and nearly follow the size of the image."
+        },
+        {
+          "type": "text",
+          "id": "font_size_tablet",
+          "label": "Font size (Tablet)",
+          "default": "1.5vw"
+        },
+        {
+          "type": "text",
+          "id": "font_size_mobile",
+          "label": "Font size (Mobile)",
+          "default": "3.2vw"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_default",
+          "label": "Default?",
+          "default": false,
+          "info": "Please notice only one type can be default at a time"
+        },
+        {
+          "type": "textarea",
+          "id": "additional_styles",
+          "label": "Additional styles"
+        }
+      ]
+    },
+    {
+      "type": "monogram_style",
+      "name": "Monogram Style",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "When 'Fonts' panel is enabled, these set of options will be displayed to allow users to choose different monogram styles"
+        },
+        {
+          "type": "text",
+          "id": "id",
+          "label": "ID",
+          "info": "Used as unique identifier. It's added as a property to the cart product. No spaces all lowercase. It's also used to further control how it's displayed with CSS"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name",
+          "info": "Name to be displayed in the 'Fonts' panel"
+        },
+        {
+          "type": "text",
+          "id": "font_style_left",
+          "label": "Font family left"
+        },
+        {
+          "type": "text",
+          "id": "font_style_center",
+          "label": "Font family center"
+        },
+        {
+          "type": "text",
+          "id": "font_style_right",
+          "label": "Font family right"
+        },
+        {
+          "type": "text",
+          "id": "font_size",
+          "label": "Font size (Desktop)",
+          "default": "min(5.265vw, 4.5em)"
+        },
+        {
+          "type": "text",
+          "id": "font_size_tablet",
+          "label": "Font size (Tablet)",
+          "default": "4.5vw"
+        },
+        {
+          "type": "text",
+          "id": "font_size_mobile",
+          "label": "Font size (Mobile)",
+          "default": "9.6vw"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_default",
+          "label": "Default?",
+          "default": false,
+          "info": "Please notice only one type can be default at a time"
+        },
+        {
+          "type": "textarea",
+          "id": "additional_styles",
+          "label": "Additional styles"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "name": "Color",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "When 'Colors' panel is enabled, these set of options will be displayed to allow users to choose different colors"
+        },
+        {
+          "type": "text",
+          "id": "id",
+          "label": "ID",
+          "info": "Used as unique identifier. It's added as a property to the cart product. No spaces all lowercase. It's also used to further control how it's displayed with CSS"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name",
+          "info": "Name to be displayed in the 'Fonts' panel"
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_default",
+          "label": "Default?",
+          "default": false,
+          "info": "Please notice only one type can be default at a time"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

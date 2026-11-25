@@ -1,0 +1,55 @@
+{%- if block.settings.blog != blank -%}
+  {%- for article in block.settings.blog.articles limit: block.settings.article_limit -%}
+    <div class="tb-multi-item keen-slider-slide" id="block-{{ block.id }}-b-{{ forloop.index }}" data-filter-label="{{ block.settings.filter_label | escape }}" {{ block.shopify_attributes }}>
+      {%- render 'article_card', article: article -%}
+    </div>
+  {%- endfor -%}
+{%- endif -%}
+{%- for article in block.settings.articles -%}
+  {%- if article != blank -%}
+    <div class="tb-multi-item keen-slider-slide" id="block-{{ block.id }}-a-{{ forloop.index }}" data-filter-label="{{ block.settings.filter_label | escape }}" {{ block.shopify_attributes }}>
+      {%- render 'article_card', article: article -%}
+    </div>
+  {%- endif -%}
+{%- endfor -%}
+{% schema %}
+{
+  "name": "Article Cards",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Article Cards",
+      "blocks": []
+    }
+  ],
+  "settings": [
+    {
+      "type": "article_list",
+      "id": "articles",
+      "label": "Articles"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "visible_if": "{{ block.settings.blog != blank }}",
+      "type": "range",
+      "id": "article_limit",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "un",
+      "label": "Blog articles limit",
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "filter_label",
+      "label": "Filter label",
+      "info": "Used when the parent Grid/Slider has block filters enabled. Blocks that share the same label are grouped. Leave blank to group them under Others."
+    }
+  ]
+}
+{% endschema %}

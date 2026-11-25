@@ -1,0 +1,228 @@
+---
+description: Schema backward compat, setting conventions, visible_if, and block rules for UNO
+globs: "sections/**/*.liquid, blocks/**/*.liquid, config/settings_schema.json"
+alwaysApply: false
+---
+
+# Schema Settings
+
+---
+
+## Backward Compatibility
+
+Merchant customizer data is stored against setting IDs. This store is live — changing schemas breaks saved data silently.
+
+**NEVER:**
+- Remove or rename an existing setting ID
+- Change the type of an existing setting in a breaking way
+- Add a new setting with a default that visually changes the current appearance
+
+**ALWAYS:**
+- Set `"default"` values that reproduce the current appearance without the new setting
+
+---
+
+## Required Settings — Every Section
+
+Add these settings in this exact order at the end of the settings array (or in a dedicated padding header group):
+
+```json
+{
+  "type": "header",
+  "content": "t:sections.global.padding_header"
+},
+{
+  "type": "color_scheme",
+  "id": "color_scheme",
+  "label": "t:sections.global.color_scheme",
+  "default": "scheme-1"
+},
+{
+  "type": "range",
+  "id": "section_padding_top",
+  "label": "t:sections.global.padding_top",
+  "min": 0, "max": 200, "step": 10,
+  "unit": "%",
+  "default": 100
+},
+{
+  "type": "range",
+  "id": "section_padding_bottom",
+  "label": "t:sections.global.padding_bottom",
+  "min": 0, "max": 200, "step": 10,
+  "unit": "%",
+  "default": 100
+},
+{
+  "type": "range",
+  "id": "section_padding_top_mobile",
+  "label": "t:sections.global.padding_top_mobile",
+  "min": 0, "max": 200, "step": 10,
+  "unit": "%",
+  "default": 100
+},
+{
+  "type": "range",
+  "id": "section_padding_bottom_mobile",
+  "label": "t:sections.global.padding_bottom_mobile",
+  "min": 0, "max": 200, "step": 10,
+  "unit": "%",
+  "default": 100
+}
+```
+
+**Padding semantics:** These are percentage multipliers of `--global-sections-padding`, not pixel values. `100` = 100%, `50` = 50%.
+
+---
+
+## Setting ID Conventions
+
+- IDs use `snake_case`
+- Be descriptive and specific: `card_image_height` not just `height`
+- Prefix with area if ambiguous: `desktop_columns`, `mobile_columns`
+- For per-breakpoint variants: `{setting}_desktop` and `{setting}_mobile`
+
+---
+
+## Label Conventions
+
+All labels MUST use translation keys:
+```json
+"label": "t:sections.my_section.my_setting"
+```
+
+Or reuse global shared keys:
+```json
+"label": "t:sections.global.color_scheme"
+"label": "t:sections.global.padding_top"
+"label": "t:sections.global.image"
+"label": "t:sections.global.title"
+```
+
+**Never** write raw label text — it will fail CI if the key doesn't exist in `locales/en.default.json`.
+
+---
+
+## Default Values Policy
+
+| Setting type | Default rule |
+|-------------|-------------|
+| `color_scheme` | `"scheme-1"` — always |
+| `section_padding_top/bottom` | `100` — always |
+| `section_padding_top/bottom_mobile` | `100` — always |
+| `image` | No default (images can't have programmatic defaults) |
+| `text`, `textarea`, `richtext` | Empty string `""` or a reasonable placeholder |
+| `range` | Middle of range, or current visual behavior |
+| `checkbox` | `false` for new optional features; `true` only if feature should be on by default |
+| `select` | First option value — or the option matching current behavior |
+
+---
+
+## Blocks: Types and Limits
+
+```json
+"blocks": [
+  {
+    "type": "item",
+    "name": "Item",
+    "settings": [...]
+  }
+],
+"max_blocks": 12
+```
+
+- Block types must be unique per section
+- Use `"type": "@app"` to allow app blocks
+- Use `"type": "@theme"` to allow theme blocks (nested blocks)
+- Shopify limit: 50 blocks per section (enforce a lower `max_blocks` for UX)
+
+---
+
+## `visible_if` (Conditional Settings)
+
+Use `visible_if` to hide dependent settings until their parent has a value. This reduces editor clutter significantly.
+
+**Syntax rules — these are strict:**
+- Put `visible_if` as the first key in the setting object (before `type`, `id`, etc.)
+- The value MUST be a string containing a Liquid expression
+- MUST start with `{{` and end with `}}`
+- Setting IDs MUST be prefixed with `section.settings.` or `block.settings.` accordingly
+- Keep expressions simple — no complex filters
+
+```json
+{
+  "type": "text",
+  "id": "button",
+  "label": "t:sections.global.button_label"
+},
+{
+  "visible_if": "{{ section.settings.button != blank }}",
+  "type": "url",
+  "id": "link",
+  "label": "t:sections.global.button_link"
+},
+{
+  "visible_if": "{{ section.settings.button != blank }}",
+  "type": "select",
+  "id": "button_style",
+  "label": "t:sections.global.button_style",
+  "options": [
+    { "value": "link", "label": "Link" },
+    { "value": "btn", "label": "Button" },
+    { "value": "btn v2", "label": "Button V2" }
+  ],
+  "default": "btn"
+}
+```
+
+For block settings use `block.settings.` prefix:
+```json
+{
+  "visible_if": "{{ block.settings.show_image }}",
+  "type": "image_picker",
+  "id": "image",
+  "label": "t:sections.global.image"
+}
+```
+
+**Common mistakes:**
+- ❌ `"visible_if": "{{ show_button }}"` — missing `section.settings.` / `block.settings.` prefix
+- ❌ `"visible_if": "show_button"` — missing Liquid expression syntax
+- ❌ `"visibleIf": "..."` — wrong key name, must be `visible_if`
+
+Note: `ValidVisibleIf` is disabled in `.theme-check.yml` because it doesn't validate block settings correctly. Still use it — it works correctly at runtime.
+
+---
+
+## Theme Blocks vs Section Blocks
+
+- **Section blocks** — defined in `{% schema %}` → `"blocks"` array → specific to that section
+- **Theme blocks** — defined in `/blocks/*.liquid`. A section renders them with `{% content_for 'blocks' %}` when its schema accepts `"type": "@theme"`. Drop-in hosts: `sections/theme_blocks.liquid`, `sections/search_empty.liquid`, and `sections/footer.liquid`. Mega menu sections (`mega_menu_1` through `mega_menu_5`) accept the private `_megamenu` block, and that block accepts `@theme`. The cart page and the side cart do not use a drop zone; they render static Container blocks (`{% content_for 'block', type: 'container', id: '…' %}`), and those containers nest theme blocks.
+
+Use Theme Blocks when the same block type should be usable in multiple section contexts without duplication.
+
+---
+
+## Schema `"class"` Key
+
+The `"class"` key in the schema root is added as a CSS class on the section's wrapping `<section>` element by Shopify:
+```json
+{
+  "name": "Featured Products",
+  "class": "type-featured-products",
+  ...
+}
+```
+
+This enables global CSS targeting: `.type-featured-products .product-card { ... }`. Always set it, always use the format `type-{kebab-section-name}`.
+
+---
+
+## Anti-Patterns
+
+- ❌ Removing or renaming existing setting IDs
+- ❌ Adding a new setting with a default that changes existing stores' appearance
+- ❌ Raw label text instead of translation keys
+- ❌ `snake_case` in CSS class names (use `kebab-case`)
+- ❌ New add-on setting defaulting to `true`
+- ❌ Section `"class"` key missing or not following `type-{name}` convention

@@ -1,0 +1,46 @@
+{%- comment -%}Include mega_menu.css only once{%- endcomment -%}
+{%- for i in (1..5) -%}
+  {%- assign menuId = 'mega_menu_' | append: i -%}
+  {%- assign settingKey = 'mega_menu_' | append: i | append: '_parent_link' -%}
+  {%- if settings[settingKey] != blank -%}
+    {%- if menuId == section.id -%}
+      {{ 'mega_menu.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+<div class="mega-menu-{{ section.id }} submenu scheme color-{{ settings.mega_menu_color_scheme }} expandable mega-menu width-{{ settings.mega_menu_width }}">
+  <div class="mega-menu-content body-font">
+    {% render 'theme_blocks_wrapper', blocksContent: blocksContent, colorScheme: settings.mega_menu_color_scheme %}
+  </div>
+</div>
+<script type="module">
+  var content = document.querySelector("#shopify-section-{{ section.id }} .mega-menu");
+  {%- assign settingKey = section.id | append: '_parent_link' -%}
+  var parent = '{{ settings[settingKey] | handleize }}';
+  var selector = '.header-main-menu [data-parent="'+ parent +'"]';
+  var parentElement = document.querySelector(selector);
+  if (parentElement) {
+    parentElement.classList.add('has-dropdown', 'mega-menu-trigger');
+    var trigger = parentElement.querySelector('a,button');
+    if (trigger) {
+      trigger.setAttribute('aria-expanded','false');
+    }
+    parentElement.append(content);
+    $s.setHeaderSubmenus();
+  } else {
+    console.warn('Can\'t create MEGAMENU, parent element not fount, selector: ' + selector);
+  }
+</script>
+{% if request.design_mode %}
+<script type="module">
+  var section = document.getElementById('shopify-section-{{ section.id }}');
+  var menuid = {{ section.id | json }};
+  section.addEventListener('shopify:section:select', (e)=>{
+    $s.expand([document.querySelector('.submenu.mega-menu-'+menuid)]);
+  });
+  section.addEventListener('shopify:section:deselect', (e)=>{
+    $s.collapse([document.querySelector('.submenu.mega-menu-'+menuid)]);
+  });
+</script>
+{% endif %}

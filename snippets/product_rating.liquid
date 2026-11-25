@@ -1,0 +1,39 @@
+{% liquid
+  assign r = rating | default: product.metafields.reviews.rating.value | replace: '"', '' | times: 1.0
+  assign reviewsCount = reviewsCount | default: product.metafields.reviews.rating_count.value | replace: '"', '' | times: 1
+
+  if reviewsCount == 0 or reviewsCount == blank
+    break
+  endif
+
+  assign quarterValue = r | modulo: 1 | times: 4.0 | round | times: 100 | divided_by: 4
+  assign ratingNoDecimals = r | floor
+%}
+
+{% if linkUrl != blank %}
+  <a href="{{ linkUrl }}">
+{% endif %}
+
+<div class="rating-stars" role="img" aria-label="{{ 'product_card.reviews_rating_caption' | t: rating: r | escape }}">
+  {%- for i in (0..4) -%}
+    {%- liquid
+      assign starFill = 0
+      if i < ratingNoDecimals
+        assign starFill = 100
+      elsif i == ratingNoDecimals
+        assign starFill = quarterValue
+      endif
+    -%}
+    <svg class="icon star" aria-hidden="true"><use href="#rsr-{{ starFill }}"/></svg>
+  {%- endfor -%}
+
+  {% if r > 0 and settings.product_ratings_mode == 'default' %}
+    <div class="rating-stars-number" aria-hidden="true">{{ r }}</div>
+  {% else %}
+    <div class="rating-stars-number" aria-hidden="true">{{ 'product_card.reviews_count_caption' | t: count: reviewsCount }}</div>
+  {% endif %}
+</div>
+
+{% if linkUrl != blank %}
+  </a>
+{% endif %}

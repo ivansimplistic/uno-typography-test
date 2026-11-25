@@ -1,0 +1,46 @@
+{% doc %}
+  Last search terms from sessionStorage. Only available in the Search empty content section.
+{% enddoc %}
+<div class="grid-item" {{ block.shopify_attributes }}>
+  <search-last-terms
+    class="menu-links direction-vertical"
+    data-limit="{{ block.settings.limit }}"
+    data-search-url="{{ routes.search_url }}"
+    {% if request.design_mode %}data-design-mode="true"{% endif %}
+    {% if block.settings.title != blank %}role="group" aria-label="{{ block.settings.title | escape }}"{% endif %}
+  >
+    {%- if block.settings.title != blank -%}
+      <div class="title heading-font">{{ block.settings.title | escape }}</div>
+    {%- endif -%}
+    <ul class="flex direction-column"></ul>
+  </search-last-terms>
+</div>
+{% schema %}
+{
+  "name": "Last search terms",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Last search terms",
+      "blocks": []
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Your last searches"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "label": "Terms limit",
+      "default": 5
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,688 @@
+if (!customElements.get('search-form')) {
+  class ComponentSearch extends HTMLElement {
+    constructor() {
+      super();
+      this.searchField = this.querySelector('input[name="q"]');
+      this.results = this.querySelector('.search-results');
+      this.form = this.querySelector('form');
+      this.searchDelay = 300;
+      this.searchType = this.querySelector('input[name="type"]').value || 'product';
+      this.controller = null;
+      this.requestTimeout = 0;
+      this.predictiveSearch = this.dataset.predictiveSearch=='true';
+      this.wildcard = this.dataset.wildcard=='true' ? '*' : '';
+      this.showPrice = this.dataset.showPrice=='true';
+      this.resultsTitleSizeClass = 'h' + (this.dataset.resultsTitleSize || '5');
+
+      if (this.dataset.autocomplete == "true") {
+        if (this.predictiveSearch) {
+          this.searchType += ',collection';
+        }
+        this.documentClickHandler = this.documentClick.bind(this);
+        this.searchField.addEventListener('input', this.doSearch.bind(this));
+        this.searchField.addEventListener('focus', ()=> {
+          if (window.HeaderSearch && typeof window.HeaderSearch.loadEmptyContent == 'function') {
+            window.HeaderSearch.loadEmptyContent();
+          }
+          if (!this.skipFocusOpen && !this.resultsVisible) {
+            this.searchField.dispatchEvent(new CustomEvent('input'));
+          }
+        });
+        // relatedTarget is null when the window loses focus or on clicks over non-focusable areas: documentClick handles clicks.
+        // Inside the header search bar the empty content is outside the form, so the whole bar is the boundary.
+        this.addEventListener('focusout', (e)=> {
+          var boundary = this.closest('#search-bar') || this;
+          if (e.relatedTarget && !boundary.contains(e.relatedTarget)) {
+            this.clearResults();
+            this.hideEmbeddedEmptyContent();
+          }
+        });
+        this.addEventListener('keydown', (e)=> {
+          if (e.key !== 'Escape') return;
+          var emptyMount = this.querySelector('[data-search-empty-content]');
+          var emptyVisible = emptyMount && !emptyMount.hidden;
+          if (!this.results.hasChildNodes() && !emptyVisible) return;
+          this.clearResults();
+          this.hideEmbeddedEmptyContent();
+          if (document.activeElement !== this.searchField) {
+            this.skipFocusOpen = true;
+            this.searchField.focus();
+            this.skipFocusOpen = false;
+          }
+        });
+      }
+
+      this.form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const formData = new FormData(this.form);
+        const searchParams = new URLSearchParams(formData);
+        const query = searchParams.get('q');
+        this.saveSearchTerm(query);
+        if(query && query!="") {
+          searchParams.set('q', this.wildcard + query + this.wildcard);
+          location = this.form.action + '?' + searchParams.toString();
+        }
+      });
+    }
+
+    saveSearchTerm(query) {
+      try {
+        query = (query || '').trim();
+        if (!query) {
+          return;
+        }
+        var lastTerms = this.getLastSearchTerms();
+        if (lastTerms.indexOf(query) == -1) {
+          lastTerms.splice(0,0,query);
+          lastTerms = lastTerms.slice(0, 10);
+          sessionStorage.setItem('last_search_terms', lastTerms.join(','));
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    getLastSearchTerms() {
+      var lastTerms = [];
+      try {
+        lastTerms = (sessionStorage.getItem('last_search_terms') || '').split(',').map(x=>x.trim()).filter(x=>x!='');
+      } catch (e) {
+        console.warn(e);
+      }
+      return lastTerms;
+    }
+    //term param allows to trigger custom search from js code.
+    doSearch(term) {
+      var standardSearchTerm = typeof(term)=="string" ? term : this.wildcard + this.searchField.value.trim() + this.wildcard;
+      if (this.predictiveSearch)
+        term = typeof(term)=="string" ? term : this.searchField.value.trim();
+      else 
+        term = standardSearchTerm;
+      if (this.controller) {
+        this.controller.abort();
+        this.controller = null;
+      }
+      clearTimeout(this.requestTimeout);
+      if (standardSearchTerm.length>=3) {
+        this.showSearchingResults();
+        this.requestTimeout = setTimeout(()=>{
+          this.controller = new AbortController();
+          var searchSectionId = this.predictiveSearch ? 'search_predictive_json' : 'search_standard_json';
+          var predictiveLimitQty = 10; //max=10
+          var searchUrl = this.predictiveSearch ? routes.predictive_search_url + '?resources[type]='+ this.searchType +'&q='+ encodeURIComponent(term) + '&resources[limit]='+predictiveLimitQty+'&section_id='+ searchSectionId : routes.search_url + '?section_id='+ searchSectionId +'&type='+ this.searchType +'&q='+ encodeURIComponent(term);
+          $s.get({
+            signal: this.controller.signal,
+            url: searchUrl,
+            success: (data)=>{
+              if (!this.resultsVisible) {
+                return;
+              }
+              var parser = new DOMParser();
+              var doc = parser.parseFromString(data, "text/html");
+              var response = JSON.parse(doc.querySelector('div').innerHTML);
+              this.clearResults(false);
+              var categories = 0;
+              var displayLimit = $s.media.isLarge ? 8 : 6;
+              if (response.results_count > 0 || (response.collections && response.collections.length>0)) {
+                var title = document.createElement('div'); 
+                title.innerHTML = lngg.search_js__search_results_caption; //title for screen reader
+                title.classList.add('visually-hidden');
+                this.results.appendChild(title);
+                var items = document.createElement('div');
+                items.classList.add('search-results-items');
+                this.results.appendChild(items);
+                if (response.results.length > 0) {
+                  categories++;
+                }
+                if (response.collections && response.collections.length > 0) {
+                  categories++;
+                }
+                if (response.articles.length > 0) {
+                  categories++;
+                }
+                if (response.pages.length > 0) {
+                  categories++;
+                }
+                if (response.collections && response.collections.length > 0) {
+                  if (categories==1) response.collections = response.collections.slice(0, displayLimit);
+                  this.buildCategory(items, 'collections', lngg.search_js__collections_title, response.collections||[]);
+                }
+                if (response.results.length > 0) {
+                  if (categories==1) response.results = response.results.slice(0, displayLimit);
+                  this.buildCategory(items, 'product', lngg.search_js__products_title, response.results);
+                }
+                if (response.articles.length > 0) {
+                  if (categories==1) response.articles = response.articles.slice(0, displayLimit);
+                  this.buildCategory(items, 'article', lngg.search_js__articles_title, response.articles);
+                }
+                if (response.pages.length > 0) {
+                  if (categories==1) response.pages = response.pages.slice(0, displayLimit);
+                  this.buildCategory(items, 'page', lngg.search_js__pages_title, response.pages);
+                }
+                if (categories>1) {
+                  items.classList.add('multi-category');
+                }
+                var hasMoreResults = response.results_count > (response.results.length + response.articles.length + response.pages.length);
+                if (hasMoreResults) {
+                  var linkUrl = routes.search_url + '?type='+ this.searchType +'&q='+ encodeURIComponent(standardSearchTerm);
+                  this.results.appendChild(this.buildSeeAllLink(linkUrl, response.results_count));
+                }
+                if (window.LinkPrefetch && window.LinkPrefetch.addHoverListener) {
+                  window.LinkPrefetch.addHoverListener(this.results);
+                }          
+                // Predictive Search API has no total count, so the message only tells what is shown and whether the "see all" link is there
+                var shownCount = items.querySelectorAll('.result-item').length;
+                var announcement = hasMoreResults ? lngg.search_js__results_showing_more_message : (shownCount == 1 ? lngg.search_js__results_showing_one_message : lngg.search_js__results_showing_other_message);
+                $s.a11y.announce(announcement.replace(new RegExp(/{% raw %}{{ *quantity *}}{% endraw %}/), shownCount));
+              } else {
+                this.noResults();
+                $s.a11y.announce(lngg.search_js__no_products_found_message);
+              }
+            }
+          });
+        }, this.searchDelay);
+      } else {
+        this.clearResults(false);
+        if (window.HeaderSearch && typeof window.HeaderSearch.syncEmptyContent == 'function') {
+          window.HeaderSearch.syncEmptyContent();
+        }
+      }
+    }
+
+    buildItem(itemJson) {
+      var info = document.createElement('div');
+      var title = document.createElement('div');
+      var a = document.createElement('a');
+      a.classList.add("result-item", "flex", "direction-row", "justify-content-start", "align-items-start");
+      a.href = itemJson.url;
+      if (typeof(itemJson.thumbnail)!='undefined') {
+        var img = document.createElement('img');
+        img.src = itemJson.thumbnail ? itemJson.thumbnail : '';
+        img.alt = '';
+        a.appendChild(img);
+      }
+
+      title.classList.add('title');
+      title.innerHTML = itemJson.title;
+      a.appendChild(info);
+      info.appendChild(title);
+      info.classList.add('info');
+      if (this.showPrice && itemJson.price != undefined) {
+        var price = document.createElement('div');
+        price.classList.add('price', 'money');
+        price.innerHTML = $s.formatMoney(itemJson.price).replace('.00', '');
+        info.appendChild(price);
+      }
+      return a;
+    }
+
+    buildCategory(container, type, categoryTitle, results) {
+      var group = document.createElement('div');
+      group.classList.add('search-results-'+type, 'search-results-group');
+      var title = document.createElement('div');
+      container.appendChild(title);
+      title.outerHTML = '<div class="result-group-title-wrapper"><div class="result-group-title ' + this.resultsTitleSizeClass + '">'+categoryTitle+'</div></div>'
+      container.appendChild(group);
+      results.forEach((item)=>{
+        group.appendChild(this.buildItem(item));
+      });
+    }
+
+    buildSeeAllLink(url, resultsQuantity) {
+      var a = document.createElement('a');
+      a.classList.add('btn');
+      a.href = url;
+      if (this.predictiveSearch) {
+        a.innerHTML = lngg.search_js__see_all_results_link;
+      } else {
+        a.innerHTML = lngg.search_js__see_all_n_results_link.replace(new RegExp(/{% raw %}{{ *quantity *}}{% endraw %}/), resultsQuantity);
+      }
+      return a;
+    }
+
+    showSearchingResults() {
+      this.resultsVisible = true;
+      if (window.HeaderSearch && typeof window.HeaderSearch.setEmptyVisible == 'function') {
+        window.HeaderSearch.setEmptyVisible(false);
+      }
+      if (!this.results.style.minHeight) {
+        document.addEventListener('click', this.documentClickHandler);
+
+        var height = this.results.offsetHeight;
+        this.results.style.minHeight = Math.max(height, 80)  + 'px';
+        this.results.innerHTML = '<div class="loader-wrap flex justify-content-center align-items-center"><div class="loader"></div></div>';
+      }
+    }
+
+    clearResults(removeEvents=true) {
+      if(removeEvents) {
+        document.removeEventListener('click', this.documentClickHandler);
+        this.resultsVisible = false;
+      }
+      this.results.innerHTML = '';
+      this.results.style.minHeight = '';
+    }
+
+    // only the embedded search-form hosts the empty content; in the header bar it closes with the bar
+    hideEmbeddedEmptyContent() {
+      if (this.querySelector('[data-search-empty-content]') && window.HeaderSearch && typeof window.HeaderSearch.hideEmbeddedEmptyContent == 'function') {
+        window.HeaderSearch.hideEmbeddedEmptyContent();
+      }
+    }
+
+    noResults() {
+      this.results.innerHTML = '<div class="no-results">' + lngg.search_js__no_products_found_message + '</div>';
+    }
+
+    documentClick(e) {
+      if(this.contains(e.target) || e.target.closest('#search-bar') || e.target.closest('.embedded-search')) {
+        return;
+      }
+      this.clearResults();
+    }
+  }
+  customElements.define('search-form', ComponentSearch);
+}
+
+if (!customElements.get('search-last-terms')) {
+  class SearchLastTerms extends HTMLElement {
+    connectedCallback() {
+      this.render();
+    }
+
+    render() {
+      var limit = parseInt(this.dataset.limit, 10) || 5;
+      var terms = [];
+      try {
+        terms = (sessionStorage.getItem('last_search_terms') || '').split(',').map(function(term) {
+          return term.trim();
+        }).filter(function(term) {
+          return term != '';
+        }).slice(0, limit);
+      } catch (e) {
+        console.warn(e);
+      }
+
+      var list = this.querySelector('ul');
+      if (!list) {
+        return;
+      }
+
+      if (terms.length == 0) {
+        this.hidden = this.dataset.designMode != 'true';
+        list.innerHTML = '';
+        var wrap = this.closest('.grid-item');
+        if (wrap && this.dataset.designMode != 'true') {
+          wrap.hidden = true;
+        } else if (wrap) {
+          wrap.hidden = false;
+        }
+        return;
+      }
+
+      this.hidden = false;
+      var wrap = this.closest('.grid-item');
+      if (wrap) {
+        wrap.hidden = false;
+      }
+      var searchUrl = this.dataset.searchUrl || routes.search_url;
+      var typeInput = document.querySelector('search-form [name="type"]');
+      var typeParam = typeInput ? typeInput.value : 'product';
+      list.innerHTML = terms.map(function(term) {
+        var href = searchUrl + '?type=' + encodeURIComponent(typeParam) + '&q=' + encodeURIComponent(term);
+        return '<li class="menu-links-item"><a href="' + href + '">' + this.escapeHtml(term) + '</a></li>';
+      }.bind(this)).join('');
+    }
+
+    escapeHtml(value) {
+      var textarea = document.createElement('textarea');
+      textarea.textContent = value;
+      return textarea.innerHTML;
+    }
+  }
+  customElements.define('search-last-terms', SearchLastTerms);
+}
+
+window.HeaderSearch = window.HeaderSearch || new function() {
+  var self = this;
+  var stateOpen = false;
+  var embeddedFocused = false;
+  var emptySectionEl = null;
+  var emptyLoadPromise = null;
+  var bar = null;
+  var header = null;
+  var button = null;
+  var openedAt = 0;
+  var releaseFocusTimeout = 0;
+
+  self.isOpen = function() {
+    return stateOpen;
+  };
+
+  self.init = function() {
+    if (self.initialized) {
+      return;
+    }
+    bar = document.getElementById('search-bar');
+    if (!bar) {
+      return;
+    }
+    header = document.querySelector('.header-inner');
+    if (!header) {
+      return;
+    }
+    var headerOuter = document.getElementById('header') || header;
+    headerOuter.appendChild(bar);
+    button = header.querySelector('.trigger-search');
+    var buttonClose = bar.querySelector('.close-search-bar');
+    if (button) {
+      button.addEventListener('click', function() {
+        stateOpen ? self.hideSearchBar() : self.showSearchBar(true);
+      });
+      // NVDA moves focus to the activated control after the click, stealing it back from the input.
+      // Deferred so it runs after the focus trap has redirected focus to the bar.
+      button.addEventListener('focus', function() {
+        if (stateOpen && Date.now() - openedAt < 1000) {
+          setTimeout(focusSearchInput, 0);
+        }
+      });
+    }
+    if (buttonClose) {
+      buttonClose.addEventListener('click', function() {
+        self.hideSearchBar();
+      });
+    }
+    bar.addEventListener('keyup', function(evt) {
+      if (evt.keyCode == 27 && stateOpen) {
+        self.hideSearchBar();
+      }
+    });
+    bar.addEventListener('animationend', function(evt) {
+      if (evt.target === bar) {
+        self.updateEmptyOffset();
+      }
+    });
+    // Focus is trapped while open, so clicking outside must close it or the clicked element can't get focus.
+    // Not in the theme editor: the trap is disabled there and the panel stays open while its section is selected.
+    document.addEventListener('mousedown', function(e) {
+      if (!stateOpen || (window.Shopify && Shopify.designMode)) return;
+      if (bar.contains(e.target) || (button && button.contains(e.target)) || e.target.id == 'loading-overlay' || e.target.closest('.tingle-modal')) return;
+      self.hideSearchBar(true);
+    });
+    // the embedded empty content can have the focus instead of the input, so its blur is not enough
+    document.addEventListener('mousedown', function(e) {
+      if (embeddedFocused && !e.target.closest('.embedded-search')) {
+        self.hideEmbeddedEmptyContent();
+      }
+    });
+    document.querySelectorAll('.embedded-search input[name="q"]').forEach(function(input) {
+      input.addEventListener('focus', function() {
+        var searchForm = input.closest('search-form');
+        if (searchForm && searchForm.skipFocusOpen) {
+          return;
+        }
+        embeddedFocused = true;
+        self.loadEmptyContent();
+        self.syncEmptyContent();
+      });
+      input.addEventListener('blur', function() {
+        setTimeout(function() {
+          var emptyMount = document.querySelector('.embedded-search [data-search-empty-content]');
+          if (!emptyMount || !emptyMount.contains(document.activeElement)) {
+            embeddedFocused = document.activeElement && document.activeElement.closest && document.activeElement.closest('.embedded-search');
+            self.syncEmptyContent();
+          }
+        }, 200);
+      });
+    });
+    window.addEventListener('mediaChange', function() {
+      // The bar or its trigger are hidden on some breakpoints (embedded style on large, small--hide): close instead of keeping an orphan trap
+      if (stateOpen && (!bar.offsetParent || !button || !button.offsetParent)) {
+        self.hideSearchBar(true);
+      }
+      self.mountEmptyContent();
+      self.syncEmptyContent();
+    });
+    $s.resizeWidthHandle(function() {
+      self.updateEmptyOffset();
+    });
+    window.addEventListener('scroll', $s.throttle(function() {
+      if (stateOpen || embeddedFocused) {
+        self.updateEmptyOffset();
+      }
+    }, 100), { passive: true });
+    self.initialized = true;
+  };
+
+  self.showSearchBar = function(animate) {
+    if (!bar) {
+      self.init();
+    }
+    if (!bar) {
+      return;
+    }
+    if (releaseFocusTimeout) {
+      releaseFocus();
+    }
+    var wasOpen = stateOpen;
+    stateOpen = true;
+    openedAt = Date.now();
+    if (button) {
+      button.setAttribute('aria-expanded', 'true');
+    }
+    bar.classList.remove('close');
+    bar.classList.add('open');
+    var headerOuter = document.getElementById('header');
+    if (headerOuter) {
+      headerOuter.classList.add('search-panel-paint');
+    }
+    if (!wasOpen) {
+      $s.trapFocus(bar, bar.querySelector('[name="q"]') || false);
+    }
+    self.loadEmptyContent();
+    self.syncEmptyContent();
+    // the bar transitions its visibility, so the input can't take focus right away
+    setTimeout(focusSearchInput, animate === false ? 0 : 100);
+  };
+
+  // restoreFocusNow: when closing by clicking outside, the clicked element must get the focus, so the trap is released synchronously
+  self.hideSearchBar = function(restoreFocusNow) {
+    if (!bar) {
+      return;
+    }
+    var wasOpen = stateOpen;
+    stateOpen = false;
+    if (button) {
+      button.setAttribute('aria-expanded', 'false');
+    }
+    var searchForm = bar.querySelector('search-form');
+    if (searchForm && searchForm.clearResults) {
+      searchForm.clearResults();
+    }
+    bar.classList.remove('open');
+    bar.classList.add('close');
+    var headerOuter = document.getElementById('header');
+    if (headerOuter) {
+      headerOuter.classList.remove('search-panel-paint');
+    }
+    self.syncEmptyContent();
+    if (!wasOpen) {
+      return;
+    }
+    if (restoreFocusNow === true) {
+      releaseFocus();
+    } else {
+      // Chrome batches accessibility updates per frame: focusing the trigger in the same frame makes screen readers announce the stale "expanded" state
+      releaseFocusTimeout = setTimeout(releaseFocus, 100);
+    }
+  };
+
+  self.hideEmbeddedEmptyContent = function() {
+    embeddedFocused = false;
+    self.syncEmptyContent();
+  };
+
+  function focusSearchInput() {
+    var input = bar && bar.querySelector('[name="q"]');
+    if (!input || (window.Shopify && Shopify.designMode)) return;
+    input.focus({ preventScroll: true });
+    input.selectionStart = input.selectionEnd = input.value.length;
+  }
+
+  // Not in the theme editor: moving the focus to the trigger would interrupt typing in settings fields
+  function releaseFocus() {
+    clearTimeout(releaseFocusTimeout);
+    releaseFocusTimeout = 0;
+    $s.removeTrapFocus();
+    if (button && bar.contains(document.activeElement) && !(window.Shopify && Shopify.designMode)) {
+      button.focus({ preventScroll: true });
+    }
+  }
+
+  self.getActiveMount = function() {
+    if (!(window.Shopify && window.Shopify.designMode)) {
+      var embedded = document.querySelector('.embedded-search');
+      if (embedded && $s.isVisible(embedded) && !stateOpen) {
+        return embedded.querySelector('[data-search-empty-content]');
+      }
+    }
+    if (bar) {
+      return bar.querySelector('[data-search-empty-content]');
+    }
+    return null;
+  };
+
+  self.getActiveQuery = function() {
+    if (stateOpen && bar) {
+      var barInput = bar.querySelector('input[name="q"]');
+      return barInput ? barInput.value.trim() : '';
+    }
+    if (embeddedFocused) {
+      var embeddedInput = document.querySelector('.embedded-search input[name="q"]');
+      return embeddedInput ? embeddedInput.value.trim() : '';
+    }
+    return '';
+  };
+
+  self.getEmptyRoot = function() {
+    var section = document.getElementById('shopify-section-search_empty');
+    if (section) {
+      emptySectionEl = section;
+    }
+    return document.getElementById('search-empty-root') || (emptySectionEl && emptySectionEl.querySelector('#search-empty-root'));
+  };
+
+  self.loadEmptyContent = function() {
+    if (emptySectionEl && document.body.contains(emptySectionEl)) {
+      self.mountEmptyContent();
+      return emptyLoadPromise || Promise.resolve();
+    }
+    if (emptyLoadPromise) {
+      return emptyLoadPromise;
+    }
+    var existing = document.getElementById('shopify-section-search_empty');
+    if (existing) {
+      emptySectionEl = existing;
+      self.mountEmptyContent();
+      return Promise.resolve();
+    }
+    var separator = routes.root_url.indexOf('?') >= 0 ? '&' : '?';
+    emptyLoadPromise = $s.getJson({
+      url: routes.root_url + separator + 'sections=search_empty'
+    }).then(function(data) {
+      var html = data && data.search_empty;
+      if (!html) {
+        return;
+      }
+      if (!self.getActiveMount()) {
+        return;
+      }
+      document.body.insertAdjacentHTML('beforeend', html);
+      emptySectionEl = document.getElementById('shopify-section-search_empty');
+      self.mountEmptyContent();
+      return $s.globalEval(html);
+    }).then(function() {
+      var root = self.getEmptyRoot();
+      self.syncEmptyContent();
+    });
+    return emptyLoadPromise;
+  };
+
+  self.mountEmptyContent = function() {
+    var section = document.getElementById('shopify-section-search_empty');
+    if (section) {
+      emptySectionEl = section;
+    }
+    var mount = self.getActiveMount();
+    var root = self.getEmptyRoot();
+    var node = (window.Shopify && window.Shopify.designMode && section) ? section : root;
+    if (!node || !mount) {
+      return;
+    }
+    if (window.Shopify && window.Shopify.designMode && section && !section.getAttribute('data-origin-section-id')) {
+      if (window.ThemeEditorVisibility && typeof window.ThemeEditorVisibility.markMoved == 'function') {
+        window.ThemeEditorVisibility.markMoved(section);
+      } else if (section.id) {
+        section.setAttribute('data-origin-section-id', section.id.replace(/^shopify-section-/, ''));
+      }
+    }
+    if (node.parentNode !== mount) {
+      Array.from(mount.children).forEach(function(child) {
+        if (child !== node && (child.id === 'shopify-section-search_empty' || child.id === 'search-empty-root')) {
+          child.remove();
+        }
+      });
+      mount.appendChild(node);
+    }
+    if (section && section.getAttribute('data-origin-section-id')) {
+      mount.setAttribute('data-origin-section-id', section.getAttribute('data-origin-section-id'));
+    }
+  };
+
+  self.updateEmptyOffset = function() {
+    document.querySelectorAll('[data-search-empty-content]').forEach(function(mount) {
+      if (mount.hidden) {
+        mount.style.removeProperty('--current-top');
+        return;
+      }
+      mount.style.setProperty('--current-top', mount.getBoundingClientRect().top + 'px');
+    });
+  };
+
+  self.syncEmptyContent = function() {
+    self.mountEmptyContent();
+    var root = self.getEmptyRoot();
+    var show = (stateOpen || embeddedFocused) && self.getActiveQuery().length < 3 && !!root;
+    document.querySelectorAll('[data-search-empty-content]').forEach(function(mount) {
+      var shouldShow = show && root && mount.contains(root);
+      mount.hidden = !shouldShow;
+      if (!shouldShow) {
+        mount.style.removeProperty('--current-top');
+      }
+    });
+    if (show && root) {
+      root.querySelectorAll('search-last-terms').forEach(function(el) {
+        if (typeof el.render == 'function') {
+          el.render();
+        }
+      });
+      requestAnimationFrame(function() {
+        self.updateEmptyOffset();
+      });
+    }
+  };
+
+  self.setEmptyVisible = function(visible) {
+    if (!visible) {
+      document.querySelectorAll('[data-search-empty-content]').forEach(function(mount) {
+        mount.hidden = true;
+        mount.style.removeProperty('--current-top');
+      });
+      return;
+    }
+    self.syncEmptyContent();
+  };
+};
+
+window.HeaderSearch.init();
+

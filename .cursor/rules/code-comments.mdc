@@ -1,0 +1,38 @@
+---
+description: Comments describe current behavior only — no migration or relocation notes
+globs: "assets/**/*.js, assets/**/*.js.liquid, assets/**/*.css, assets/**/*.css.liquid, snippets/**/*.liquid, sections/**/*.liquid, blocks/**/*.liquid, layout/**/*.liquid"
+alwaysApply: false
+---
+
+# Code Comments
+
+Comments describe **what the code does now**. They are not a changelog, a TODO board, or a map of where logic used to live.
+
+## Do
+
+- State the current responsibility of a function, block, or non-obvious line
+- Explain *why* only when the reason is not obvious from the code
+
+```js
+// Reveal a Grid/Slider block once async card sources have finished and items exist.
+this.asyncCards.settleSliderSource = function(awaitRoot) { ... }
+
+// Equalize heights for grid layout (no carousel).
+if (!awaitRoot.querySelector('component-carousel')) { ... }
+```
+
+## Don't
+
+- Mention removed behavior, previous owners, or “now X handles this”
+- Leave “temporary / until we move this” notes in committed comments — use the issue tracker or a PR description
+- Narrate the refactor (“replaced initWhenVisible with ResizeObserver”)
+
+```js
+// ❌ BAD — migration history
+// Carousel boot is owned by component-carousel via ResizeObserver now.
+// matchHeight stays here until it has a better owner.
+
+// ✅ GOOD — current behavior only
+// Reveal the block once async sources finished and items exist.
+// Equalize heights for grid layout (no carousel).
+```

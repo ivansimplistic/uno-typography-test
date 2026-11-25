@@ -1,0 +1,182 @@
+{
+  "sections": {
+    "demo_featured_products": {
+      "type": "featured_products",
+      "settings": {
+        "collection": "all",
+        "title": "Featured Products [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Button",
+        "link": "/",
+        "button_style": "btn",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_featured_products_tabs": {
+      "type": "featured_products_multi",
+      "blocks": {
+        "collection_1": {
+          "type": "collection",
+          "settings": {
+            "collection": "all",
+            "title": "Tab A"
+          }
+        },
+        "collection_2": {
+          "type": "collection",
+          "settings": {
+            "collection": "all",
+            "title": "Tab B"
+          }
+        }
+      },
+      "block_order": [
+        "collection_1",
+        "collection_2"
+      ],
+      "settings": {
+        "filter_layout": "tabs",
+        "title": "Featured Products Tabs [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Link style",
+        "link": "/",
+        "button_style": "link",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_featured_products_dropdown": {
+      "type": "featured_products_multi",
+      "blocks": {
+        "collection_1": {
+          "type": "collection",
+          "settings": {
+            "collection": "all",
+            "title": "All products"
+          }
+        }
+      },
+      "block_order": [
+        "collection_1"
+      ],
+      "settings": {
+        "filter_layout": "dropdown",
+        "side_text": "I'm looking for",
+        "title": "Featured Products Dropdown [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Button V2",
+        "link": "/",
+        "button_style": "btn v2",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_featured_collections": {
+      "type": "featured_collections",
+      "blocks": {
+        "collection_1": {
+          "type": "collection",
+          "settings": {
+            "collection": "all"
+          }
+        }
+      },
+      "block_order": [
+        "collection_1"
+      ],
+      "settings": {
+        "title": "Featured Collections [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Button",
+        "link": "/",
+        "button_style": "btn",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_featured_articles": {
+      "type": "featured_articles",
+      "blocks": {
+        "blog_1": {
+          "type": "blog",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "blog_1"
+      ],
+      "settings": {
+        "title": "Featured Articles [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Link style",
+        "link": "/",
+        "button_style": "link",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_theme_blocks": {
+      "type": "theme_blocks",
+      "blocks": {
+        "demo_badge": {
+          "type": "badge",
+          "settings": {
+            "badge": "Highlight badge",
+            "style": "pill"
+          }
+        },
+        "demo_title": {
+          "type": "title",
+          "settings": {
+            "title": "Theme Blocks [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>"
+          }
+        },
+        "demo_text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Body with [[highlight]] and a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "demo_button": {
+          "type": "button",
+          "settings": {
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button_2": "Link style",
+            "link_2": "/",
+            "cta_style2": "link"
+          }
+        }
+      },
+      "block_order": [
+        "demo_badge",
+        "demo_title",
+        "demo_text",
+        "demo_button"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1"
+      }
+    },
+    "demo_background": {
+      "type": "background",
+      "settings": {}
+    }
+  },
+  "order": [
+    "demo_featured_products",
+    "demo_featured_products_tabs",
+    "demo_featured_products_dropdown",
+    "demo_featured_collections",
+    "demo_featured_articles",
+    "demo_theme_blocks",
+    "demo_background"
+  ]
+}

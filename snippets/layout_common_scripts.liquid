@@ -1,0 +1,83 @@
+<script>
+  window.YTReady = new Promise((r)=>{window.onYouTubePlayerAPIReady = function() {r();}});
+  document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+  window.lngg = {};
+  lngg.cart__saving_field_label = {{ 'cart.saving_field_label' | t | json }};
+  lngg.cart__cart_updated_message = {{ 'cart.cart_updated_message' | t | json }};
+  lngg.cart__discount_code__updated_message = {{ 'cart.discount_code.updated_message' | t | json }};
+  lngg.general__loading_label = {{ 'general.loading_label' | t | json }};
+  lngg.product_main__gallery_image_status = {{ 'product_main.gallery_image_status' | t | json }};
+  lngg.product_main__gallery_video_status = {{ 'product_main.gallery_video_status' | t | json }};
+  lngg.product_main__gallery_model_status = {{ 'product_main.gallery_model_status' | t | json }};
+  lngg.carousel__previous_slide_caption = {{ 'carousel.previous_slide_caption' | t | json }};
+  lngg.carousel__next_slide_caption = {{ 'carousel.next_slide_caption' | t | json }};
+  window.breakpoints = {
+    small: '{{ settings.breakpoint_mobile }}',
+    medium: '{{ settings.breakpoint_tablet }}'
+  };
+  window.routes = {
+    checkout_url: '{{ routes.root_url }}{% if routes.root_url != '/' %}/{% endif %}checkout',
+    root_url: '{{ routes.root_url }}{% if routes.root_url != '/' %}/{% endif %}',
+    products_url: '{{ routes.root_url }}{% if routes.root_url != '/' %}/{% endif %}products',
+    cart_url: '{{ routes.cart_url }}',
+    cart_add_url: '{{ routes.cart_add_url }}',
+    cart_change_url: '{{ routes.cart_change_url }}',
+    cart_update_url: '{{ routes.cart_update_url }}',
+    predictive_search_url: '{{ routes.predictive_search_url }}',
+    search_url: '{{ routes.search_url }}'
+  };
+  window.money_format = "{{cart.currency.symbol}}{% raw %}{{amount}}{% endraw %}";
+  window.customer = {% if customer %}{}{% else %}null{% endif %};
+  {% comment %}
+  REF: Feature 'Basic FADE IN' on lazyloaded images
+       Add class 'load' 2 seconds after page loaded event
+       Disabled because no effect gets better page score.
+  window.addEventListener('load', (e)=>{setTimeout(()=>{document.body.parentElement.classList.add(e.type)},2000)})
+  {% endcomment %}
+
+  {%- comment -%}Standard storefront actions must be configured before content_for_header so this theme wins the first configure() call.{%- endcomment -%}
+  document.addEventListener('DOMContentLoaded', function() {
+    var actions = window.Shopify && Shopify.actions;
+    if (!actions) return;
+
+    if (actions.updateCart) {
+      actions.updateCart.configure({
+        eventTarget: function() {
+          return document.getElementById('side-cart') || document.getElementById('cart');
+        },
+        handler: async function(defaultHandler) {
+          var result = await defaultHandler();
+          var rejected = result && result.userErrors && result.userErrors.length && !(result.warnings && result.warnings.length);
+          if (rejected) return result;
+          if (window.SideCart) {
+            window.SideCart.updateSideCart(window.SideCart.isOpen());
+          } else if (window.CartPage) {
+            window.CartPage.updateCart();
+          }
+          return result;
+        }
+      });
+    }
+
+    if (actions.openCart) {
+      actions.openCart.configure({
+        handler: function() {
+          {%- if settings.enable_side_cart and settings.hide_side_cart == false -%}
+          if (window.SideCart && document.getElementById('side-cart')) {
+            window.SideCart.showSideCart(true);
+            return;
+          }
+          {%- endif -%}
+          if (location.pathname.indexOf(routes.cart_url) !== 0) {
+            location.href = routes.cart_url;
+          }
+        }
+      });
+    }
+  });
+
+</script>
+<script type="module">
+  import * as StandardEventsLibrary from 'https://cdn.shopify.com/storefront/standard-events.js';
+  window.StandardEvents = StandardEventsLibrary;
+</script>

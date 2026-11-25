@@ -1,0 +1,45 @@
+
+{%- liquid 
+  assign ids = ''
+  for item in cart.items limit: 3
+    unless ids contains item.product.id
+      assign ids = ids | append: item.product.id | append: ',' 
+    endunless
+  endfor 
+-%}
+
+<recommended-products id="cart-recommendations" style="display: none;"
+  data-load="manual"
+  data-product-ids="" 
+  data-limit="{{section.settings.limit | default: 10}}"
+  data-intent="mixed"
+  {% if settings.cart_recommendations_shuffle %}
+  data-shuffle="true"
+  {% endif %}
+  {% if section.settings %}
+  data-content-color-scheme="color-{{ section.settings.content_color_scheme }}"
+  data-cards-color-scheme="color-{{ section.settings.cards_color_scheme }}"
+  {% endif %}
+  {% if section.location == 'template' %}data-card-title-heading{% endif %}
+>
+  <template>
+    <div class="products-carousel-root">
+      <div class="products-slider scheme color-{{ settings.cart_recommendations_color_scheme }} {% if settings.cart_recommendations_border %}scheme-border-box{% endif %}">
+        {%- capture headContentHtml -%}
+          <h2>{{ settings.cart_recommendations_title }}</h2>
+        {%- endcapture -%}
+        {%- render 'products_slider_content', headContentHtml: headContentHtml, itemsHtml: '', itemsDesktop: itemsDesktop, itemsTablet: itemsTablet, itemsMobile: itemsMobile -%}
+      </div>
+    </div>
+  </template>
+
+</recommended-products>
+
+<script type="module">
+  routes.product_recommendations_url = '{{ routes.product_recommendations_url }}'
+  window.CartRecommendationsIds = '{{ ids | remove_last: ',' | strip }}';
+</script>
+<script src="{{ 'component_carousel.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'recommended_products.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'cart_recommendations.js' | asset_url }}" defer="defer"></script>
+

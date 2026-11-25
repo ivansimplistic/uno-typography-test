@@ -1,0 +1,108 @@
+{%- capture blocksContent -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{% render 'theme_blocks_wrapper', blocksContent: blocksContent %}
+
+{% schema %}
+{
+  "name": "Theme blocks",
+  "class": "theme-blocks type-theme-blocks",
+  "presets": [
+    {
+      "name": "Theme blocks"
+    },
+    {
+      "name": "Deferred App or Content",
+      "blocks": [
+        {
+          "type": "deferred_content"
+        }
+      ]
+    },
+    {
+      "name": "Featured Products (Tabs)",
+      "blocks": [
+        {
+          "type": "slider",
+          "settings": {
+            "enable_block_filters": true,
+            "title": "Featured Products"
+          },
+          "blocks": [
+            {
+              "type": "_product_cards"
+            },
+            {
+              "type": "_product_cards_async"
+            },
+            {
+              "type": "_product_cards_async"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Featured Products",
+      "blocks": [
+        {
+          "type": "slider",
+          "settings": {
+            "title": "Featured Products"
+          },
+          "blocks": [
+            {
+              "type": "_product_cards"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Featured Collections",
+      "blocks": [
+        {
+          "type": "slider",
+          "settings": {
+            "title": "Featured Collections"
+          },
+          "blocks": [
+            {
+              "type": "_collection_cards"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Featured Articles",
+      "blocks": [
+        {
+          "type": "slider",
+          "settings": {
+            "title": "Featured Articles"
+          },
+          "blocks": [
+            {
+              "type": "_article_cards"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "section_color_scheme",
+      "label": "Container color scheme",
+      "default": "scheme-1",
+      "info": "Only visible when the section is not full width, or the section top/bottom paddings are enabled."
+    }
+  ],
+  "blocks": [
+    {"type": "@theme"}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,488 @@
+{%- if settings.bundlebuilder_enable_addon -%}
+{%- assign progressSteps = section.blocks | where: 'type', 'progress_step' -%}
+{%- assign productsSteps = section.blocks | where: 'type', 'products_step' -%}
+{{ 'bundle_builder.css' | asset_url | stylesheet_tag }}
+{{ 'product_card_atc.css' | asset_url | stylesheet_tag }}
+<script type="module">
+  lngg.bundle_builder_remove_item = '{{ 'cart.item.remove_caption' | t}}';
+</script>
+{%- unless settings.product_card_quick_add -%}
+  {%- render 'product_main_js_inc' -%}
+{%- endunless -%}
+<script src="{{ 'bundle_builder.js' | asset_url }}" defer="defer"></script>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-bg: {{section.settings.section_bg}};
+    --section-padding: {{section.settings.section_padding_desktop}};
+    --title-color: {{section.settings.title_color}};
+  }
+  {%- if productsSteps.size <=1 -%}
+    #shopify-section-{{ section.id }} {
+      --builder-nav-height: 0em; 
+    }
+  {% endif %}
+  @media all and (max-width: {{settings.breakpoint_mobile}}){
+   #shopify-section-{{ section.id }} {
+      --section-padding: {{section.settings.section_padding_mobile}};
+   }
+  }
+</style>
+
+<div class="container">
+  {%- if section.settings.title != blank -%}
+    <h2>{{section.settings.title}}</h2>
+  {%- endif -%}
+</div>
+<div class="large--container">
+  <div class="grid main-grid {{section.settings.product_control}}">
+    <div class="grid-item two-thirds allowed-items-container" data-nav-mode="{{section.settings.products_steps_mode}}">
+      {%- if productsSteps.size > 1 -%}
+
+        {%- assign navAsTabs = false -%}
+        {%- if section.settings.products_steps_mode == 'step_by_step' or section.settings.products_steps_mode == 'show_tabs' -%}
+          {%- assign navAsTabs = true -%}
+        {%- endif -%}
+        <div class="nav flex justify-content-center">
+            {%- for block in productsSteps -%}
+              <button class="step-nav {% if forloop.first and navAsTabs == true %}active{% endif %} {% if block.settings.nav_button_title == blank %}number{% endif %}" 
+              type="button" data-step="{{forloop.index}}">
+                {{block.settings.nav_button_title | default: forloop.index}}
+              </button>
+            {%- endfor -%}        
+        </div>
+      {%- endif -%}
+
+      {%- assign orderIndex = 0 -%}
+      {%- for block in productsSteps -%}
+        {%- assign currentCollection = block.settings.collection -%}
+        <div class="step {% if forloop.first and navAsTabs == true %}active{% endif %}" data-step="{{forloop.index}}">
+          
+          <div class="step-heading">
+            <div class="one-whole medium-down--container">
+              {%- if block.settings.title != blank -%}
+              <div class="h3 title">{{block.settings.title | replace: '[COLLECTION]', currentCollection.title}}</div>
+              {%- endif -%}
+              <div class="selected-info">
+                (<strong><span class="selected-quantity">0</span></strong> {{ 'bundle_builder.step_selected_items_label' | t }}
+                {% if block.settings.max_items > 0 %}
+                  - {{ 'bundle_builder.step_select_between_label' | t | replace: '[min]', '<span class="min-quantity">[min]</span>' | replace: '[min]', block.settings.min_items | replace: '[max]', '<span class="max-quantity">[max]</span>' | replace: '[max]', block.settings.max_items }}
+                  {{ 'general.products_plural' | t }}
+                {% elsif block.settings.min_items > 0 %}
+                  - {{ 'bundle_builder.step_select_at_least_label' | t | replace: '[min]', '<span class="min-quantity">[min]</span>' | replace: '[min]', block.settings.min_items }}
+                  {% if block.settings.min_items == 1 %}
+                    {{ 'general.products_singular' | t }}
+                  {% else %}
+                    {{ 'general.products_plural' | t }}
+                  {% endif %}
+                {% endif %}
+                )
+              </div>
+            </div>
+          </div>
+
+          <div class="one-whole medium-down--container">
+            <div class="grid">
+              {%- for product in currentCollection.products limit: 50 -%}
+              {%- assign orderIndex = orderIndex | plus: 1 -%}
+              <div class="grid-item one-third product-item">
+                {%- render 'product_card_atc', quickAdd: true, quickAddStyle: 'normal', manualSelect: false, productCard: product, imgMode: settings.product_card_img_mode, textAlign: settings.product_card_text_align, showQuantity: true, cssClass: 'bundle-card' -%}
+              </div>
+            {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+
+    </div>
+    <div class="grid-item one-third grid-item-bundle">
+      <div class="bundle-wrapper">
+        
+          <bundle-builder class="bundle" data-steps-container-selector="#shopify-section-{{section.id}} .allowed-items-container" data-items-selector="#shopify-section-{{section.id}} .product-card.atc" data-group-items="{% if section.settings.group_products %}true{% endif %}" data-cart-bundle-mode="{{section.settings.cart_bundle_mode}}" data-bundle-min-items="{{section.settings.bundle_min_items}}" data-bundle-max-items="{{section.settings.bundle_max_items}}" data-show-items-placeholder="{% if section.settings.show_items_placeholder %}true{% endif %}">
+            <button type="button" class="expand-button large--hide" aria-expanded="false">
+              {%- render 'icons', icon: 'arrow-up' -%}
+            </button>
+            <div class="top">
+              {%- if section.settings.bundler_title != blank -%}
+              <div class="title h4">{{section.settings.bundler_title}}</div>
+              {%- endif -%}
+              <div class="items">{{ 'bundle_builder.items_count_label' | t }} <span class="count"></span> 
+                {%- capture limitsMessage -%}
+                  {%- if section.settings.bundle_min_items > 1 -%}
+                    , {{ 'bundle_builder.minimum_items_label' | t }} {{section.settings.bundle_min_items}}
+                  {%- endif -%}
+                  {%- if section.settings.bundle_max_items > 0 -%}
+                    , {{ 'bundle_builder.maximum_items_label' | t }} {{section.settings.bundle_max_items}}
+                  {%- endif -%}
+                {%- endcapture -%}                
+                  {% if limitsMessage != blank %}
+                    ({{limitsMessage | remove_first: ', '}})
+                  {% endif %}
+               </div>
+              <div class="progress">
+                <div class="progress-completed"></div>
+                <div class="progress-caption"></div>
+                {%- if section.settings.bundle_progress_disclaimer != blank -%}
+                <div class="progress-disclaimer">{{section.settings.bundle_progress_disclaimer}}</div>
+                {%- endif -%}
+
+                <div class="progress-bars flex {% if section.settings.progress_steps_independent %}independent{% else %}joined{% endif %}">
+                  {% if section.settings.progress_steps_independent == false %}
+                  <div class="progress-value ease-animation-slow"></div>
+                  {% endif %}
+                  {%- for block in progressSteps -%}
+                  <div class="progress-bar" data-progstep="{{forloop.index}}">
+                    {% if section.settings.progress_steps_independent %}
+                      <div class="progress-value ease-animation-slow"></div>
+                    {% endif %}
+                    <div class="progress-dot ease-animation-slow"></div>
+                    {%- if block.settings.title != blank -%}
+                      <div class="progress-dot-title">{{block.settings.title}}</div>
+                    {% endif %}
+                  </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+            </div>
+            
+            <div class="bundle-bottom-panel medium-down--expandable">
+              <div class="bundle-items-wrapper">
+                <div class="bundle-items"></div>
+              </div>
+              
+              <div class="form-inputs"></div>
+              <script type="application/json">
+                {
+                  "progress_type": {{section.settings.bundle_progress_type | json}},
+                  "progress_steps_independent": {% if section.settings.progress_steps_independent %}true{% else %}false{% endif %},
+                  "progress_steps": [
+                  {% for block in progressSteps %}
+                    {% if forloop.index > 1 %},{% endif %}
+                    {
+                      "caption_step_in_progress": {{block.settings.caption_step_in_progress | json}},
+                      "caption_step_completed": {{block.settings.caption_step_completed | json}},
+                      "value": {{block.settings.value | default: '0'}},
+                      "discount_code": {{block.settings.discount_code | json}},
+                      "discount_percentage": {{block.settings.discount_percentage | json}}
+                    }
+                  {% endfor %}],
+                  "products_steps": [
+                  {% for block in productsSteps %}
+                    {% if forloop.index > 1 %},{% endif %}
+                    {
+                      "min_items": {{block.settings.min_items | default: 0}},
+                      "max_items": {{block.settings.max_items | default: 0}},
+                      "product_limit": {{block.settings.product_limit | default: 0}},
+                      "item_limit": {{block.settings.item_limit | default: 0}}
+                    }
+                  {% endfor %}]
+                }
+              </script>
+              
+              
+              <div class="bottom">
+                <div class="subtotal">{{ 'bundle_builder.subtotal_label' | t }} <span class="price"></span></div>
+                <button type="submit" class="btn add">{{ 'bundle_builder.add_to_cart_button' | t }}</button>
+              </div>
+            </div>
+          </bundle-builder>
+        
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+  {%- if request.design_mode -%}
+    {% comment %} validation-disable:checkHardcodedText {% endcomment %}
+    <p class="error">Bundle Builder Add-on is not enabled at Theme Settings</p>
+    {% comment %} validation-enable:checkHardcodedText {% endcomment %}
+  {%- endif -%}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Bundle Builder",
+  "tag": "section",
+  "class": "bundle-builder-section",
+  "presets": [
+    {
+      "name": "Bundle Builder"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Bundler settings"
+    },
+    {
+      "type": "text",
+      "id": "bundler_title",
+      "label": "Bundler title",
+      "default": "Bundled items"
+    },
+    {
+      "type": "range",
+      "id": "bundle_min_items",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "label": "Minimum items in the bundle",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "bundle_max_items",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "label": "Maximum items in the bundle",
+      "default": 0,
+      "info": "0=no limit"
+    },
+    {
+      "type": "select",
+      "id": "products_steps_mode",
+      "label": "Product groups flow",
+      "options": [
+        {
+          "value": "show_all",
+          "label": "Show all groups"
+        },
+        {
+          "value": "show_tabs",
+          "label": "Show as tabs"
+        },
+        {
+          "value": "step_by_step",
+          "label": "Step by step"
+        }
+      ],
+      "default": "show_all",
+      "info": "Show All Groups: all products displayed and clicking on the nav bar scrolls to the chosen group. Show as Tabs: nav items work as tabs, and only the chosen group is displayed. Step By Step: nav works as tabs but user can't advance until the minimum quantity of products on the current step have benn selected."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_items_placeholder",
+      "label": "Show items placeholder?"
+    },
+    {
+      "type": "checkbox",
+      "id": "group_products",
+      "label": "Group items by variant",
+      "info": "When NO, each unit will be a separate item"
+    },
+    {
+      "type": "select",
+      "id": "cart_bundle_mode",
+      "label": "Cart bundle mode",
+      "options": [
+        {
+          "value": "grouped",
+          "label": "Grouped"
+        },
+        {
+          "value": "individual",
+          "label": "Individual"
+        }
+      ],
+      "default": "grouped",
+      "info": "Grouped: Item quantity change will also be applied to the related products. Individual: customers can remove or edit the cuantity of one product without affecting the other products in the bundle."
+    },
+    {
+      "type": "select",
+      "id": "bundle_progress_type",
+      "label": "Progress type",
+      "options": [
+        {
+          "value": "quantity",
+          "label": "Quantity"
+        },
+        {
+          "value": "amount",
+          "label": "Amount"
+        }
+      ],
+      "default": "quantity",
+      "info": "If the progress bar feature is used, the value of the steps will be sum as quantity or amount."
+    },
+    {
+      "type": "checkbox",
+      "id": "progress_steps_independent",
+      "label": "Progress steps are independent",
+      "default": true,
+      "info": "When true, all steps progress on their own. When false, a step start progressing when the previous step has completed. The completed step with highest value is used to apply a discount code."
+    },
+    {
+      "type": "richtext",
+      "id": "bundle_progress_disclaimer",
+      "label": "Bundle disclaimer",
+      "default": "<p>* Only one discount per order</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Make your own kit"
+    },
+    {
+      "type": "select",
+      "id": "product_control",
+      "label": "Product \"Add\" control",
+      "options": [
+        {
+          "value": "control-quantity",
+          "label": "Quantity"
+        },
+        {
+          "value": "control-button",
+          "label": "Button"
+        }
+      ],
+      "default": "control-button",
+      "info": "If the progress bar feature is used, the value of the steps will be sum as quantity or amount."
+    },
+    {
+      "type": "header",
+      "content": "Section settings"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "text",
+      "id": "section_padding_desktop",
+      "label": "Section padding (Desktop)",
+      "default": "4em 0"
+    },
+    {
+      "type": "text",
+      "id": "section_padding_mobile",
+      "label": "Section padding (Mobile)",
+      "default": "3em 0"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "products_step",
+      "name": "Products Selection Group",
+      "settings": [
+        {
+          "type": "text",
+          "id": "nav_button_title",
+          "label": "Nav button title",
+          "info": "When empty, the step number will be used."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Add products of [COLLECTION]",
+          "info": "You can use the [COLLECTION] label in the field value, it will be replaced with the collection title."
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "Show products from the selected collection. Limit of 50 products."
+        },
+        {
+          "type": "range",
+          "id": "item_limit",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Limit quantity per variant",
+          "default": 0,
+          "info": "0=no limit"
+        },
+        {
+          "type": "range",
+          "id": "product_limit",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Limit quantity per product",
+          "default": 1,
+          "info": "0=no limit"
+        },
+        {
+          "type": "range",
+          "id": "max_items",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Maximum items in the step",
+          "default": 3,
+          "info": "0=no limit"
+        },
+        {
+          "type": "range",
+          "id": "min_items",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Minimum items in the step",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "type": "progress_step",
+      "name": "Progress Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Step title",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "text",
+          "id": "caption_step_in_progress",
+          "label": "Caption step in progress",
+          "default": "Spend [VALUE_REQUIRED] to unlock Free Shipping",
+          "info": "The label [VALUE_REQUIRED] will be replaced with the amount or quantity required to complete the step. Other labels: [CURRENT_VALUE]"
+        },
+        {
+          "type": "richtext",
+          "id": "caption_step_completed",
+          "label": "Caption step completed",
+          "default": "<p>Free Shipping unlocked!</p>"
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Value"
+        },
+        {
+          "type": "header",
+          "content": "Discount Code (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "discount_code",
+          "label": "Code"
+        },
+        {
+          "type": "text",
+          "id": "discount_percentage",
+          "label": "Percentage",
+          "info": "Only when the discount code applies a percentage discount. Example: '5' to have a 5% discount."
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

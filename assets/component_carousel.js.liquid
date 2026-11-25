@@ -1,0 +1,188 @@
+/**
+ * Product / collection carousel built on KeenSlider.
+ *
+ * Lifecycle (two steps — like powering on a machine, then booting the OS):
+ *
+ * 1) Connect — When this element is added to the page it starts watching the
+ *    track width (ResizeObserver). It does not create the KeenSlider instance
+ *    yet if the track has no usable width (hidden panel, mega menu closed,
+ *    tab not selected, parent still display:none) or if there are no slides.
+ *
+ * 2) Boot — When the track gets a real width (> 0) and there is at least one
+ *    slide, KeenSlider is created and slide elements heights are equalized. 
+ *    Later width changes (window resize, scrollbar appearing, drawer opening) 
+ *    only call KeenSlider resize + match heights again — they do not rebuild 
+ *    the slider.
+ *
+ * Async card sources (recommended / recently viewed):
+ * The parent Grid/Slider block should start hidden (data-await-async-sources)
+ * until those sources finish injecting cards. $s.asyncCards.settleSliderSource only
+ * shows that block. This component then boots on its own when the track
+ * becomes measurable — callers should not call init/resize from outside for
+ * that case.
+ *
+ * data-init-ondemand="true": skip automatic boot (e.g. promo samples until
+ * the add-on opts in). Call init() or clear the attribute when ready.
+ */
+if(!customElements.get('component-carousel')) {
+  class ComponentCarousel extends HTMLElement {
+    constructor() {
+      super();
+      this.sliderElement = this.querySelector('.keen-slider');
+      this.pageInfo = this.querySelector('.keen-slider-page');
+
+      this.carouselMode = this.dataset.carouselMode;
+      this.carouselAutoplay = this.dataset.carouselAutoplay;
+      this.carouselAutomove = parseFloat(this.dataset.carouselAutomove);
+      this.carouselLoopDesktop = this.dataset.carouselLoopDesktop;
+      this.carouselLoopMobile = this.dataset.carouselLoopMobile;
+      this.carouselCenteredDesktop = this.dataset.carouselCenteredDesktop;
+      this.carouselCenteredMobile = this.dataset.carouselCenteredMobile;
+      this.carouselSpacingDesktop = this.dataset.carouselSpacingDesktop;
+      this.carouselSpacingTablet = this.dataset.carouselSpacingTablet;
+      this.carouselSpacingMobile = this.dataset.carouselSpacingMobile;
+      this.slidesScrollMode = this.dataset.slidesScrollMode;
+      this.slidesPerViewDesktop = this.dataset.slidesPerViewDesktop;
+      this.slidesPerViewTablet = this.dataset.slidesPerViewTablet;
+      this.slidesPerViewMobile = this.dataset.slidesPerViewMobile;
+
+      this._lastTrackWidth = -1;
+    }
+
+    connectedCallback() {
+      this._observeTrackSize();
+      // Fallback when ResizeObserver is unavailable.
+      if (!this._resizeObserver && this.dataset.initOndemand!='true' && $s.isVisible(this)) {
+        setTimeout(()=>{ //The timeout is for the customizer
+          this.initSlider();
+        }, 1);
+      }
+    }
+
+    disconnectedCallback() {
+      if (this._resizeObserver) {
+        this._resizeObserver.disconnect();
+        this._resizeObserver = null;
+      }
+      // Mega menu moves nodes from the hidden section into the header; reconnect must re-measure.
+      this._lastTrackWidth = -1;
+    }
+
+    _observeTrackSize() {
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      if (this._resizeObserver) {
+        return;
+      }
+      var track = this.querySelector('.keen.keen-slider-container') || this;
+      var self = this;
+      this._resizeObserver = new ResizeObserver(function(entries) {
+        var entry = entries[0];
+        if (!entry) {
+          return;
+        }
+        var width = entry.contentBoxSize && entry.contentBoxSize[0]
+          ? entry.contentBoxSize[0].inlineSize
+          : entry.contentRect.width;
+
+        // Width only: slide sizes depend on track width. Height changes (expand/collapse)
+        // matter only when they also change width (e.g. vertical scrollbar appears).
+        if (!width) {
+          self._lastTrackWidth = -1;
+          return;
+        }
+        if (width === self._lastTrackWidth) {
+          return;
+        }
+        self._lastTrackWidth = width;
+
+        if (self.dataset.initOndemand == 'true') {
+          return;
+        }
+        if (!self.initialized) {
+          self.initSlider();
+        } else if (self.sliderObj && typeof self.sliderObj.resize === 'function') {
+          self.sliderObj.resize();
+          self._matchHeights();
+        }
+      });
+      this._resizeObserver.observe(track);
+    }
+
+    init() {
+      this.initSlider();
+    }
+
+    _matchHeights() {
+      var matchHeightSelectors = this.dataset.matchHeightSelectors;
+      if (!matchHeightSelectors || !this.sliderElement) {
+        return;
+      }
+      var slider = this.sliderElement;
+      matchHeightSelectors.split(',').forEach(function(selector) {
+        $s.matchHeight(slider.querySelectorAll(selector));
+      });
+    }
+    
+    initSlider() {
+      this.slides = this.querySelectorAll('.keen-slider-slide');
+      if(this.slides.length > 0 && !this.initialized) {
+        this.initialized = true;
+        var config = {
+          mode: this.carouselMode,
+          prevButton: this.querySelector('.keen-arrow.prev'),
+          nextButton: this.querySelector('.keen-arrow.next'),
+          autoplay: this.carouselAutoplay,
+          automove: this.carouselAutomove,
+          pauseOnHover: true,
+          pageInfo: this.pageInfo,
+          breakpoints: {
+            '(min-width: {{settings.breakpoint_tablet | plus: 0.001}}em)': {
+              loop: this.carouselLoopDesktop=="true",
+              centered: this.carouselCenteredDesktop=="true",
+              spacing: this.carouselSpacingDesktop,
+              slidesPerView: this.slidesPerViewDesktop,
+              slidesToScroll: this.slidesScrollMode=='slide' ? 1 : Math.floor(this.slidesPerViewDesktop)
+            },
+            '(min-width: {{settings.breakpoint_mobile | plus: 0.001}}em) and (max-width: {{settings.breakpoint_tablet}})': {
+              loop: this.carouselLoopMobile=="true",
+              centered: this.carouselCenteredMobile=="true",
+              spacing: this.carouselSpacingTablet,
+              slidesPerView: this.slidesPerViewTablet,
+              slidesToScroll: this.slidesScrollMode=='slide' ? 1 : Math.floor(this.slidesPerViewTablet)
+            },
+            '(max-width: {{settings.breakpoint_mobile}})': {
+              loop: this.carouselLoopMobile=="true",
+              centered: this.carouselCenteredMobile=="true",
+              spacing: this.carouselSpacingMobile,
+              slidesPerView: this.slidesPerViewMobile,
+              slidesToScroll: this.slidesScrollMode=='slide' ? 1 : Math.floor(this.slidesPerViewMobile)
+            }
+          }
+        }
+        var dots = this.querySelector('.keen-dots');
+        if (dots) {
+          config = {...config, dots: dots};
+        } else {
+          var bar = this.querySelector('.keen-nav-bar');
+          config = {...config, navBar: bar, rubberband: false};
+        }
+        this.sliderObj = new KeenSlider(this.sliderElement, config);
+        this._matchHeights();
+
+        if(Shopify.designMode) {
+          this.addEventListener('shopify:block:select', (e)=>{
+            let index = Array.from(this.slides).findIndex(x=>x==e.target);
+            if(index>=0) {
+              setTimeout(()=>{
+                this.sliderObj.moveToSlideRelative(index, true, 0)
+              }, 10);
+            }
+          });
+        }
+      }
+    }
+  }
+  customElements.define('component-carousel', ComponentCarousel);
+}

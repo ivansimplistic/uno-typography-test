@@ -1,0 +1,129 @@
+{%- liquid
+  assign menu = block.settings.menu
+  assign showChildLinks = block.settings.show_child_links
+  assign menuFilter = block.settings.menu_filter
+  assign displayFilterAsTitle = block.settings.display_filter_as_title
+-%}
+<div class="grid-item" {{ block.shopify_attributes }}>
+  {%- render 'menu_links_list',
+    menu: menu,
+    menuFilter: menuFilter,
+    showChildLinks: showChildLinks,
+    displayFilterAsTitle: displayFilterAsTitle,
+    title: block.settings.title,
+    titleSize: block.settings.title_size,
+    itemsSize: block.settings.items_size,
+    limitDesktop: block.settings.limit_desktop,
+    limitMobile: block.settings.limit_mobile,
+    direction: block.settings.direction,
+    accordionMobile: block.settings.accordion_mobile,
+    blockId: block.id
+  -%}
+</div>
+{% schema %}
+{
+  "name": "Links",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Links",
+      "category": "Content",
+      "blocks": []
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "info": "Ignored when Menu filter is set and “Display filter link as title” is enabled."
+    },
+    {
+      "visible_if": "{{ block.settings.title != blank or block.settings.menu_filter != blank }}",
+      "type": "range",
+      "id": "title_size",
+      "min": -1,
+      "max": 6,
+      "step": 1,
+      "unit": "h",
+      "label": "Title size",
+      "default": 4,
+      "info": "Equivalent to the heading tags: 6 = <h6> (smallest), 1 = <h1> (largest), 0 and -1 are even larger. Also used for the filter link title."
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu"
+    },
+    {
+      "visible_if": "{{ block.settings.menu != blank }}",
+      "type": "range",
+      "id": "items_size",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "p",
+      "label": "Items size",
+      "default": 3
+    },
+    {
+      "visible_if": "{{ block.settings.menu != blank }}",
+      "type": "checkbox",
+      "id": "show_child_links",
+      "label": "Show child links",
+      "default": false,
+      "info": "Print nested menu links (up to 3 levels)."
+    },
+    {
+      "visible_if": "{{ block.settings.menu != blank }}",
+      "type": "text",
+      "id": "menu_filter",
+      "label": "Menu filter",
+      "info": "Filter by link handle (first or second level). Only that link’s children are listed. Use the handleized title (e.g. “Shop All” → shop-all)."
+    },
+    {
+      "visible_if": "{{ block.settings.menu != blank and block.settings.menu_filter != blank }}",
+      "type": "checkbox",
+      "id": "display_filter_as_title",
+      "label": "Display filter link as title",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "accordion_mobile",
+      "label": "Accordion on mobile",
+      "default": false,
+      "info": "On small screens the title toggles the list. Tablet and desktop stay open. The button is hidden there, so its accordion attributes are out of the accessibility tree."
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "options": [
+        { "value": "vertical", "label": "Vertical" },
+        { "value": "horizontal", "label": "Horizontal" }
+      ],
+      "default": "vertical"
+    },
+    {
+      "type": "range",
+      "id": "limit_desktop",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "Items limit (Desktop)",
+      "default": 10,
+      "info": "Applies to top-level items in the effective list (after filter)."
+    },
+    {
+      "type": "range",
+      "id": "limit_mobile",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "Items limit (Mobile)",
+      "default": 6
+    }
+  ]
+}
+{% endschema %}

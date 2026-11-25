@@ -1,0 +1,452 @@
+{% doc %}
+  Mega menu layout shell. Private block used only inside mega_menu_1..5.
+  Holds @theme children (Containers, Links, Separators, Grid/Slider, etc.).
+  Presets appear when adding a block to a Mega Menu section.
+{% enddoc %}
+{% content_for 'blocks' %}
+
+{% schema %}
+{
+  "name": "Mega menu layout",
+  "tag": null,
+  "blocks": [
+    { "type": "@theme" }
+  ],
+  "presets": [
+    {
+      "name": "Classic columns",
+      "category": "Templates",
+      "blocks": [
+        {
+          "type": "container",
+          "name": "Container",
+          "settings": {
+            "box_sizing": "border-box",
+            "positioning": "static",
+            "background_opacity": 100,
+            "flex_direction": "row",
+            "flex_direction_mobile": "row",
+            "align_items": "stretch",
+            "justify_content": "start",
+            "content_align": "left",
+            "width_unit_desktop": "%",
+            "width_desktop": 100,
+            "width_unit_tablet": "%",
+            "width_tablet": 100,
+            "width_unit_mobile": "%",
+            "width_mobile": 100,
+            "grow": false,
+            "blocks_spacing": 2,
+            "blocks_spacing_mobile": 2,
+            "full_width": true,
+            "section_padding_top": 20,
+            "section_padding_bottom": 20,
+            "section_padding_horizontal": 0
+          },
+          "blocks": [
+            {
+              "type": "container",
+              "name": "Column — Links",
+              "settings": {
+                "box_sizing": "border-box",
+                "positioning": "static",
+                "background_opacity": 0,
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "stretch",
+                "justify_content": "start",
+                "content_align": "left",
+                "width_unit_desktop": "%",
+                "width_desktop": 22,
+                "width_unit_tablet": "%",
+                "width_tablet": 22,
+                "width_unit_mobile": "%",
+                "width_mobile": 100,
+                "grow": false,
+                "blocks_spacing": 1,
+                "blocks_spacing_mobile": 2,
+                "full_width": true,
+                "section_padding_top": 0,
+                "section_padding_bottom": 0,
+                "section_padding_horizontal": 0
+              },
+              "blocks": [
+                {
+                  "type": "links",
+                  "settings": {
+                    "title": "Category",
+                    "title_size": 5,
+                    "show_child_links": true,
+                    "display_filter_as_title": true,
+                    "direction": "vertical",
+                    "limit_desktop": 20,
+                    "limit_mobile": 20
+                  }
+                }
+              ]
+            },
+            {
+              "type": "separator",
+              "settings": {
+                "orientation": "vertical",
+                "border": true,
+                "padding": 0,
+                "border_mobile": false,
+                "padding_mobile": 0
+              }
+            },
+            {
+              "type": "container",
+              "name": "Column — Links",
+              "settings": {
+                "box_sizing": "border-box",
+                "positioning": "static",
+                "background_opacity": 0,
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "stretch",
+                "justify_content": "start",
+                "content_align": "left",
+                "width_unit_desktop": "%",
+                "width_desktop": 22,
+                "width_unit_tablet": "%",
+                "width_tablet": 22,
+                "width_unit_mobile": "%",
+                "width_mobile": 100,
+                "grow": false,
+                "blocks_spacing": 1,
+                "blocks_spacing_mobile": 2,
+                "full_width": true,
+                "section_padding_top": 0,
+                "section_padding_bottom": 0,
+                "section_padding_horizontal": 0
+              },
+              "blocks": [
+                {
+                  "type": "links",
+                  "settings": {
+                    "title": "Category",
+                    "title_size": 5,
+                    "show_child_links": true,
+                    "display_filter_as_title": true,
+                    "direction": "vertical",
+                    "limit_desktop": 20,
+                    "limit_mobile": 20
+                  }
+                }
+              ]
+            },
+            {
+              "type": "separator",
+              "settings": {
+                "orientation": "vertical",
+                "border": true,
+                "padding": 0,
+                "border_mobile": false,
+                "padding_mobile": 0
+              }
+            },
+            {
+              "type": "container",
+              "name": "Column — Promo Image",
+              "settings": {
+                "box_sizing": "border-box",
+                "positioning": "static",
+                "background_opacity": 0,
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "stretch",
+                "justify_content": "start",
+                "content_align": "left",
+                "width_unit_desktop": "%",
+                "width_desktop": 22,
+                "width_unit_tablet": "%",
+                "width_tablet": 22,
+                "width_unit_mobile": "%",
+                "width_mobile": 100,
+                "grow": false,
+                "blocks_spacing": 1,
+                "blocks_spacing_mobile": 2,
+                "full_width": true,
+                "section_padding_top": 0,
+                "section_padding_bottom": 0,
+                "section_padding_horizontal": 0
+              },
+              "blocks": [
+                {
+                  "type": "title",
+                  "settings": {
+                    "title": "Featured",
+                    "heading_level": "h2",
+                    "title_size": 5
+                  }
+                },
+                {
+                  "type": "image",
+                  "settings": {
+                    "block_height": "auto",
+                    "block_height_mobile": "auto",
+                    "width": 100,
+                    "width_mobile": 100,
+                    "border_radius": 0,
+                    "border": false,
+                    "caption_position": "bottom",
+                    "caption_style": "normal",
+                    "caption_size": 4,
+                    "caption_spacing": 1
+                  }
+                },
+                {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Lorem ipsum dolor sit amet</p>",
+                    "text_style": "normal",
+                    "text_size": 3
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fixed width ('Adjust' layout)",
+      "category": "Templates",
+      "blocks": [
+        {
+          "type": "container",
+          "name": "Container",
+          "settings": {
+            "box_sizing": "border-box",
+            "positioning": "static",
+            "background_opacity": 0,
+            "flex_direction": "row",
+            "flex_direction_mobile": "row",
+            "align_items": "stretch",
+            "justify_content": "start",
+            "content_align": "left",
+            "width_unit_desktop": "rem",
+            "width_desktop": 40,
+            "width_unit_tablet": "rem",
+            "width_tablet": 40,
+            "width_unit_mobile": "%",
+            "width_mobile": 100,
+            "grow": false,
+            "blocks_spacing": 2,
+            "blocks_spacing_mobile": 2,
+            "full_width": true,
+            "section_padding_top": 20,
+            "section_padding_bottom": 20,
+            "section_padding_horizontal": 0
+          },
+          "blocks": [
+            {
+              "type": "container",
+              "name": "Column — Links",
+              "settings": {
+                "box_sizing": "border-box",
+                "positioning": "static",
+                "background_opacity": 0,
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "stretch",
+                "justify_content": "start",
+                "content_align": "left",
+                "width_unit_desktop": "%",
+                "width_desktop": 40,
+                "width_unit_tablet": "%",
+                "width_tablet": 40,
+                "width_unit_mobile": "%",
+                "width_mobile": 100,
+                "grow": true,
+                "blocks_spacing": 1,
+                "blocks_spacing_mobile": 2,
+                "full_width": true,
+                "section_padding_top": 0,
+                "section_padding_bottom": 0,
+                "section_padding_horizontal": 0
+              },
+              "blocks": [
+                {
+                  "type": "links",
+                  "settings": {
+                    "title": "Category",
+                    "title_size": 5,
+                    "show_child_links": true,
+                    "display_filter_as_title": true,
+                    "direction": "vertical",
+                    "limit_desktop": 20,
+                    "limit_mobile": 20
+                  }
+                }
+              ]
+            },
+            {
+              "type": "separator",
+              "settings": {
+                "orientation": "vertical",
+                "border": true,
+                "padding": 0,
+                "border_mobile": false,
+                "padding_mobile": 0
+              }
+            },
+            {
+              "type": "container",
+              "name": "Column — Links",
+              "settings": {
+                "box_sizing": "border-box",
+                "positioning": "static",
+                "background_opacity": 0,
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "stretch",
+                "justify_content": "start",
+                "content_align": "left",
+                "width_unit_desktop": "%",
+                "width_desktop": 40,
+                "width_unit_tablet": "%",
+                "width_tablet": 40,
+                "width_unit_mobile": "%",
+                "width_mobile": 100,
+                "grow": true,
+                "blocks_spacing": 1,
+                "blocks_spacing_mobile": 2,
+                "full_width": true,
+                "section_padding_top": 0,
+                "section_padding_bottom": 0,
+                "section_padding_horizontal": 0
+              },
+              "blocks": [
+                {
+                  "type": "links",
+                  "settings": {
+                    "title": "Category",
+                    "title_size": 5,
+                    "show_child_links": true,
+                    "display_filter_as_title": true,
+                    "direction": "vertical",
+                    "limit_desktop": 20,
+                    "limit_mobile": 20
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Collections + products",
+      "category": "Templates",
+      "blocks": [
+        {
+          "type": "container",
+          "name": "Two rows wrapper",
+          "settings": {
+            "box_sizing": "border-box",
+            "positioning": "static",
+            "background_opacity": 0,
+            "flex_direction": "column",
+            "flex_direction_mobile": "column",
+            "align_items": "stretch",
+            "justify_content": "start",
+            "content_align": "center",
+            "width_unit_desktop": "%",
+            "width_desktop": 100,
+            "width_unit_tablet": "%",
+            "width_tablet": 100,
+            "width_unit_mobile": "%",
+            "width_mobile": 100,
+            "grow": false,
+            "blocks_spacing": 2,
+            "blocks_spacing_mobile": 1.5,
+            "full_width": true,
+            "section_padding_top": 40,
+            "section_padding_bottom": 40,
+            "section_padding_horizontal": 0
+          },
+          "blocks": [
+            {
+              "type": "slider",
+              "name": "Collections grid",
+              "settings": {
+                "title_size": 4,
+                "items_per_view_desktop": 4,
+                "items_per_view_tablet": 4,
+                "items_per_view_mobile": 1.2,
+                "show_dots": false,
+                "show_arrows": false,
+                "arrows_position": "top",
+                "full_width": true,
+                "head_position": "top",
+                "layout": "grid",
+                "grid_collapsible": "none",
+                "items_spacing_desktop": 100,
+                "items_spacing_mobile": 100,
+                "text_align": "left",
+                "text_padding": 0,
+                "section_padding_top": 0,
+                "section_padding_bottom": 0,
+                "text_padding_mobile": 0,
+                "section_padding_top_mobile": 0,
+                "section_padding_bottom_mobile": 0
+              },
+              "blocks": [
+                {
+                  "type": "_collection_cards",
+                  "settings": {}
+                }
+              ]
+            },
+            {
+              "type": "slider",
+              "name": "Products carousel",
+              "settings": {
+                "title": "Featured products",
+                "title_size": 4,
+                "items_per_view_desktop": 5,
+                "items_per_view_tablet": 4,
+                "items_per_view_mobile": 1.5,
+                "show_dots": false,
+                "show_arrows": true,
+                "arrows_position": "top",
+                "full_width": true,
+                "head_position": "top",
+                "layout": "carousel",
+                "grid_collapsible": "none",
+                "items_spacing_desktop": 100,
+                "items_spacing_mobile": 100,
+                "text_align": "left",
+                "text_padding": 0,
+                "section_padding_top": 10,
+                "section_padding_bottom": 0,
+                "text_padding_mobile": 0,
+                "section_padding_top_mobile": 0,
+                "section_padding_bottom_mobile": 0
+              },
+              "blocks": [
+                {
+                  "type": "_product_cards",
+                  "settings": {
+                    "card_layout": "vertical",
+                    "collection_limit": 8,
+                    "ignore_color_scheme": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Empty layout",
+      "category": "Templates",
+      "blocks": []
+    }
+  ],
+  "settings": []
+}
+{% endschema %}

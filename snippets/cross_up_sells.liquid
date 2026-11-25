@@ -1,0 +1,46 @@
+{%- comment -%}
+    Renders <cross-up-sell> with all the data parameters
+
+    Accepts:
+    - config: {Object} source can be product.metafields.cross_up_sells or section.settings with the same keys
+    - product: {Object} product object for the current product main section or product card
+
+    Usage:
+    {% render 'cross_up_sells', product: productCard, source: product.metafields.cross_up_sells %}
+    {% render 'cross_up_sells', product: section.settings.product, source: section.settings %}
+{%- endcomment -%}
+
+
+{%- if config.products != blank -%}
+{%- liquid
+  if config.use_section_crosssell_settings
+    assign products = config.products
+  else
+    assign products = config.products.value
+  endif
+-%}
+<cross-up-sells 
+  data-product-handles="{% for prod in products %}{% if forloop.index > 1 %},{% endif %}{{prod.handle}}{% endfor %}"
+  data-mode="{{config.upgrade_mode}}"
+  data-message="{{config.upgrade_message | escape}}"
+  {% if config.variants_target != blank %}
+    {%- assign variantsTarget = config.variants_target -%}
+  {%- else -%}
+    {%- capture variantsTarget -%}
+      { {%- for variant in product.variants -%}{% if variant.metafields.cross_up_sells.variant_id != blank %}, {% echo '"' | append: variant.id | append: '": "' | append: variant.metafields.cross_up_sells.variant_id | append: '"' %}{% endif %}{%- endfor -%} }
+    {%- endcapture -%}
+    {%- assign variantsTarget = variantsTarget | remove_first: ',' -%}
+  {% endif %}
+  data-variants-target="{{- variantsTarget | escape -}}"
+  data-discount-code="{{config.discount_code | escape}}"
+  data-crosssell-make-bundle="true" {% comment %}true: bundle the items, then they will be managed together in the cart | false: customers can later remove the items from the cart individually {% endcomment %}
+  data-crosssell-duplicate-properties="false" {% comment %}true: duplicate the source item properties into the cross sell added products | false: do not copy properties {% endcomment %}
+  data-crosssell-allow-multiple-selection="{{config.allow_multiple | default: 'false'}}" {% comment %}true: use checkboxes to select multiple products. Will show a single 'ADD' button | false: use radio buttons allowing only one product to be selected{% endcomment %}
+  data-crosssell-product-add-button="{% if products.size == 1 %}false{% else %}true{% endif %}" {% comment %}true: one button per product | false: single button together with the "No, thanks" button {% endcomment %}
+  data-crosssell-gwp="{{config.is_gwp | default: 'false'}}" {% comment %}true: item is added automatically without showing the popup{% endcomment %}
+  data-redirect-to-checkout="{{config.redirect_to_checkout | default: 'false'}}"
+  data-verify-item-in-cart-function="function(products, cart) {return products.find(p=>cart.items.find(i=>i.product_id==p.id));}" {% comment %}empty: no validation | function string: template of function that validates if the popup must be appear depending on if the Cross/Up product is already in cart{% endcomment %}
+  data-purchase-type="{% if config.purchase_type != blank %}{{config.purchase_type}}{% else %}{% if config.is_gwp == 'true'%}onetime{% else %}match{% endif %}{% endif %}" {% comment %}match: (DEFAULT if empty) use same purchase type as the source item (One Time or Subscription) | onetime: use one-time option regardless of source purchase type | subscription: use subscription purchase regardless of source purchase type {% endcomment %}
+  >
+</cross-up-sells>
+{%- endif -%}

@@ -1,0 +1,378 @@
+{%- if section.settings.revert_colors_hover -%}
+  {%- assign revertOnHover = ':not(:hover)' -%}
+{%- endif -%}
+{%- if section.settings.revert_colors_scroll -%}
+  {%- assign revertOnScroll = ':not(.scroll)' -%}
+  {%- assign revertColors = ':not(:where(.scroll, .mobile-menu-paint, .search-panel-paint))' -%}
+{%- endif -%}
+
+{%- capture styling -%}
+  .header-outer{{revertOnScroll}} .header-inner {position: absolute; width: 100%;}
+  {%- if section.settings.revert_colors_scroll -%}
+    .header-outer.header-sticky.scroll {margin-bottom: calc(var(--header-height) * -1);}
+  {%- endif -%}
+  .header-outer.header-hidden {transition: transform var(--animation-speed-fast) ease-out;}
+  .header-outer .header-content,
+  .header-outer .header-content .menu-bottom-wrapper {background-color: transparent;}
+  {%- if section.settings.revert_colors_hover or section.settings.revert_colors_scroll -%}
+    .header-outer .header-content::before,
+    .header-outer .header-content .menu-bottom-wrapper::before {content: ''; position: absolute; inset: 0; z-index: -1; background-color: var(--scheme-background-color); opacity: 0; pointer-events: none; transition: opacity var(--animation-speed-fast) linear;}
+    {%- if section.settings.revert_colors_hover -%}
+      .header-outer:hover .header-content::before,
+      .header-outer:hover .header-content .menu-bottom-wrapper::before {opacity: 1;}
+    {%- endif -%}
+    {%- if section.settings.revert_colors_scroll -%}
+      .header-outer:is(.scroll, .mobile-menu-paint, .search-panel-paint) .header-content::before,
+      .header-outer:is(.scroll, .mobile-menu-paint, .search-panel-paint) .header-content .menu-bottom-wrapper::before {opacity: 1;}
+    {%- endif -%}
+  {%- endif -%}
+  #search-bar {opacity: 0; transition-property: opacity, transform; transition-duration: var(--animation-speed-fast); transition-timing-function: linear;}
+  #search-bar.open {opacity: 1;}
+  .shopify-section-hero-banner:first-child .controls,
+  .shopify-section-header-style:first-child + .shopify-section-hero-banner .controls {top: var(--header-height);}
+{%- endcapture -%}
+
+<style>
+.header-content,
+.header-content .menu-bottom-wrapper {transition: background-color var(--animation-speed-fast) linear;}
+
+{%- if section.settings.over_hero_desktop -%}
+@media (min-width: {{settings.breakpoint_tablet | plus: 0.001}}em) {
+  {{styling}}
+  .breadcrumb-wrapper.desktop-over {top: var(--initial-header-total-height);}
+}
+{%- endif -%}
+
+{%- if section.settings.over_hero_mobile -%}
+@media (max-width: {{settings.breakpoint_tablet}}) {
+  {{styling}}
+  .breadcrumb-wrapper.mobile-over {top: var(--initial-header-total-height);}
+}
+{%- endif -%}
+
+{%- if section.settings.logo_desktop != blank or section.settings.logo_mobile != blank -%}
+  .header-content .logo.img {position: relative;}
+  .header-content .logo.img img {transition: opacity var(--animation-speed-fast) ease-out;}
+  .header-content .logo.img .scroll-logo {opacity: 0; position: absolute; width: 100%; top: 50%; left: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);}
+{%- endif -%}
+
+@media (min-width: {{settings.breakpoint_tablet | plus: 0.001}}em) {
+  {%- if section.settings.background_desktop != blank and section.settings.background_desktop != 'rgba(0,0,0,0)' -%}
+    {%- assign backgroundOpacityDesktop = section.settings.background_opacity_desktop | divided_by: 100.00 -%}
+    .header-outer .header-content,
+    .header-outer .header-content .menu-bottom-wrapper {background-color: {{section.settings.background_desktop | color_modify: 'alpha', backgroundOpacityDesktop }};}
+  {%- endif -%}
+  {%- if section.settings.background_gradient_desktop != blank -%}
+    .header-outer .header-content,
+    .header-outer .header-content .menu-bottom-wrapper {background-image: {{section.settings.background_gradient_desktop}}; background-origin: border-box;}
+  {%- endif -%}
+  .header-outer{{revertOnHover}}{{revertColors}} .header-content,
+  .header-outer{{revertOnHover}}{{revertColors}} .header-content .menu-bottom-wrapper {
+    {%- if section.settings.text_color_desktop != blank and section.settings.text_color_desktop != 'rgba(0,0,0,0)' -%}
+      color: {{section.settings.text_color_desktop}}; --scheme-icons-color: {{section.settings.text_color_desktop}};
+    {%- endif -%}
+    {%- if section.settings.highlights_color_desktop != blank and section.settings.highlights_color_desktop != 'rgba(0,0,0,0)' -%}
+      --scheme-highlights: {{section.settings.highlights_color_desktop}};
+      --scheme-buttons-background: {{section.settings.highlights_color_desktop}};
+      --scheme-buttons-label: {{section.settings.highlights_contrast_desktop}};
+    {%- endif -%}
+  }
+  {%- if section.settings.text_color_desktop != blank and section.settings.text_color_desktop != 'rgba(0,0,0,0)' -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .shop-name {
+      color: {{section.settings.text_color_desktop}};
+    }
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content input::placeholder {color: {{section.settings.text_color_desktop}};}
+  {%- endif -%}
+  {%- if section.settings.logo_desktop != blank -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .logo.img img.main {opacity: 0;}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .logo.img img.scroll-logo.desktop {opacity: 1;}
+  {%- elsif section.settings.logo_svg_color_desktop != blank and section.settings.logo_svg_color_desktop != 'rgba(0,0,0,0)' -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .logo svg {--logo-color: {{section.settings.logo_svg_color_desktop}};}
+  {%- endif -%}
+  {%- if section.settings.hide_border_desktop -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content {border-color: transparent;}
+  {%- endif -%}
+  {%- if section.settings.hide_shadow_desktop -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content.shadow-true:after {opacity: 0;}
+  {%- endif -%}
+}
+@media (max-width: {{settings.breakpoint_tablet}}) {
+  {%- if section.settings.background_mobile != blank and section.settings.background_mobile != 'rgba(0,0,0,0)' -%}
+    {%- assign backgroundOpacityMobile = section.settings.background_opacity_mobile | divided_by: 100.00 -%}
+    .header-outer .header-content,
+    .header-outer .header-content .menu-bottom-wrapper {background-color: {{section.settings.background_mobile | color_modify: 'alpha', backgroundOpacityMobile}};}
+  {%- endif -%}
+  {%- if section.settings.background_gradient_mobile != blank -%}
+    .header-outer .header-content,
+    .header-outer .header-content .menu-bottom-wrapper {background-image: {{section.settings.background_gradient_mobile}}; background-origin: border-box;}
+  {%- endif -%}
+  .header-outer{{revertOnHover}}{{revertColors}} .header-content,
+  .header-outer{{revertOnHover}}{{revertColors}} .header-content .menu-bottom-wrapper {
+    {%- if section.settings.text_color_mobile != blank and section.settings.text_color_mobile != 'rgba(0,0,0,0)' -%}
+      color: {{section.settings.text_color_mobile}}; --scheme-icons-color: {{section.settings.text_color_mobile}};
+    {%- endif -%}
+    {%- if section.settings.highlights_color_mobile != blank and section.settings.highlights_color_mobile != 'rgba(0,0,0,0)' -%}
+      --scheme-highlights: {{section.settings.highlights_color_mobile}};
+      --scheme-buttons-background: {{section.settings.highlights_color_mobile}};
+      --scheme-buttons-label: {{section.settings.highlights_contrast_mobile}};
+    {%- endif -%}
+  }
+  {%- if section.settings.text_color_mobile != blank and section.settings.text_color_mobile != 'rgba(0,0,0,0)' -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .shop-name {
+      color: {{section.settings.text_color_mobile}};
+    }
+  {%- endif -%}
+  {%- if section.settings.logo_mobile != blank -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .logo.img img.main {opacity: 0;}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .logo.img img.scroll-logo.mobile {opacity: 1;}
+  {%- elsif section.settings.logo_svg_color_mobile != blank and section.settings.logo_svg_color_mobile != 'rgba(0,0,0,0)' -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content .logo svg {--logo-color: {{section.settings.logo_svg_color_mobile}};}
+  {%- endif -%}
+  {%- if section.settings.hide_border_mobile -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content {border-color: transparent;}
+  {%- endif -%}
+  {%- if section.settings.hide_shadow_mobile -%}
+    .header-outer{{revertOnHover}}{{revertColors}} .header-content.shadow-true:after {opacity: 0;}
+  {%- endif -%}
+}
+</style>
+{%- if section.settings.logo_desktop != blank or section.settings.logo_mobile != blank -%}
+  <script>
+    document.querySelector('header .logo.img a').insertAdjacentHTML('beforeend', `
+      {%- if section.settings.logo_desktop != blank -%}
+        <img aria-hidden="true" class="scroll-logo desktop {% if section.settings.logo_mobile == section.settings.logo_desktop %}mobile{% endif %}" src="{{section.settings.logo_desktop | image_url: width: 400}}" alt="" width="{{ section.settings.logo_desktop.width }}" height="{{ section.settings.logo_desktop.height }}" />
+      {%- endif -%}
+      {%- if section.settings.logo_mobile != blank and section.settings.logo_mobile != section.settings.logo_desktop -%}
+        <img aria-hidden="true" class="scroll-logo mobile" src="{{section.settings.logo_mobile | image_url: width: 400}}" alt="" width="{{ section.settings.logo_mobile.width }}" height="{{ section.settings.logo_mobile.height }}" />
+      {%- endif -%}
+    `);
+  </script>
+{%- endif -%}
+
+{%- if request.design_mode and section.location == 'template' -%}
+    {% comment %}validation-disable:checkHardcodedText{% endcomment %}
+    <div class="header-style-position-warning scheme error-msg"{% if request.design_mode %} hidden{% endif %}>
+      <p class="p2">
+        Header Style must be the 2nd section in the page template. <br>
+        It is currently section <span data-header-style-index>{{ section.index }}</span>. <br>
+        Keep the first section first so it can skip lazy loading, and keep this section second so its CSS loads early enough to avoid header LCP and CLS issues.
+      </p>
+    </div>
+    <style>
+      .header-style-position-warning {position: fixed; z-index: 100000; padding: 2em; box-shadow: 0 0 4px 4px currentColor; max-width: 90vw; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;}
+    </style>
+    {%- if request.design_mode -%}
+      {%- comment -%}section.index is nil in the theme editor. Position is the order of template sections inside #main-content.{%- endcomment -%}
+      <script>
+        (function() {
+          var sectionId = 'shopify-section-{{ section.id }}';
+          function updateHeaderStylePosition() {
+            var sectionEl = document.getElementById(sectionId);
+            var main = document.getElementById('main-content');
+            if (!sectionEl || !main || !main.contains(sectionEl)) return;
+            var branch = sectionEl;
+            while (branch.parentElement && branch.parentElement !== main) branch = branch.parentElement;
+            var index = 1;
+            var sibling = branch;
+            while ((sibling = sibling.previousElementSibling)) {
+              if (sibling.classList.contains('shopify-section') || sibling.querySelector('.shopify-section')) index++;
+            }
+            var warning = sectionEl.querySelector('.header-style-position-warning');
+            if (!warning) return;
+            var indexNode = warning.querySelector('[data-header-style-index]');
+            if (indexNode) indexNode.textContent = index;
+            warning.hidden = index === 2;
+          }
+          if (!document.documentElement.hasAttribute('data-header-style-position')) {
+            document.documentElement.setAttribute('data-header-style-position', '');
+            ['shopify:section:load', 'shopify:section:unload', 'shopify:section:reorder'].forEach(function(eventName) {
+              document.addEventListener(eventName, function() {
+                requestAnimationFrame(updateHeaderStylePosition);
+              });
+            });
+          }
+          updateHeaderStylePosition();
+        })();
+      </script>
+    {%- endif -%}
+    {% comment %}validation-enable:checkHardcodedText{% endcomment %}
+{%- endif -%}
+
+{% schema %}
+  {
+    "name": "Header style",
+    "limit": 1,
+    "class": "shopify-section-header-style type-header-style",
+    "tag": "section",
+    "presets": [
+      {
+        "name": "Header style"
+      }
+    ],
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "WARNING: Use this section as the 2nd section in the page template. That way the first section can ignore lazyloading. Also, being the 2nd section, the necessary CSS loads as soon as possible to minimize LCP and CLS issues in the Header."
+      },
+      {
+        "type": "paragraph",
+        "content": "The initial state of the Header can be edited through this Section. If a color is left empty/transparent, the value will be ignored and the default color will be used."
+      },
+      {
+        "type": "checkbox",
+        "id": "revert_colors_hover",
+        "label": "Change colors back to the original on hover",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "revert_colors_scroll",
+        "label": "Change colors back to the original on scroll",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Desktop"
+      },
+      {
+        "type": "checkbox",
+        "id": "over_hero_desktop",
+        "label": "Header overlaps the first section",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "background_desktop",
+        "label": "Background"
+      },
+      {
+        "type": "range",
+        "id": "background_opacity_desktop",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "label": "Background opacity",
+        "default": 50
+      },
+      {
+        "type": "color_background",
+        "id": "background_gradient_desktop",
+        "label": "Background gradient",
+        "info": "Layered over the background color while the header is over the hero."
+      },
+      {
+        "type": "color",
+        "id": "text_color_desktop",
+        "label": "Text and icons"
+      },
+      {
+        "type": "color",
+        "id": "highlights_color_desktop",
+        "label": "Highlights",
+        "info": "Used for links on hover, and buttons"
+      },
+      {
+        "type": "color",
+        "id": "highlights_contrast_desktop",
+        "label": "Highlights contrast",
+        "info": "Used for buttons labels"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_desktop",
+        "label": "Logo"
+      },
+      {
+        "type": "color",
+        "id": "logo_svg_color_desktop",
+        "label": "Logo SVG color",
+        "info": "If the original logo in the Header section is an SVG, and the image above this field is empty."
+      },
+      {
+        "type": "checkbox",
+        "id": "hide_border_desktop",
+        "label": "Hide border",
+        "info": "If the default header has a border"
+      },
+      {
+        "type": "checkbox",
+        "id": "hide_shadow_desktop",
+        "label": "Hide shadow",
+        "info": "If the default header has a shadow",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Mobile"
+      },
+      {
+        "type": "checkbox",
+        "id": "over_hero_mobile",
+        "label": "Header overlaps the first section",
+        "default": false
+      },
+      {
+        "type": "color",
+        "id": "background_mobile",
+        "label": "Background"
+      },
+      {
+        "type": "range",
+        "id": "background_opacity_mobile",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "label": "Background opacity",
+        "default": 50
+      },
+      {
+        "type": "color_background",
+        "id": "background_gradient_mobile",
+        "label": "Background gradient",
+        "info": "Layered over the background color while the header is over the hero."
+      },
+      {
+        "type": "color",
+        "id": "text_color_mobile",
+        "label": "Text and icons"
+      },
+      {
+        "type": "color",
+        "id": "highlights_color_mobile",
+        "label": "Highlights",
+        "info": "Used for links on hover, and buttons."
+      },
+      {
+        "type": "color",
+        "id": "highlights_contrast_mobile",
+        "label": "Highlights contrast",
+        "info": "Used for buttons labels"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_mobile",
+        "label": "Logo"
+      },
+      {
+        "type": "color",
+        "id": "logo_svg_color_mobile",
+        "label": "Logo SVG color",
+        "info": "If the original logo in the Header section is an SVG, and the image above this field is empty."
+      },
+      {
+        "type": "checkbox",
+        "id": "hide_border_mobile",
+        "label": "Hide border",
+        "info": "If the default header has a border"
+      },
+      {
+        "type": "checkbox",
+        "id": "hide_shadow_mobile",
+        "label": "Hide shadow",
+        "info": "If the default header has a shadow"
+      }
+    ]
+  }
+{% endschema %}

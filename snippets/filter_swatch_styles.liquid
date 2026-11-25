@@ -1,0 +1,30 @@
+{% doc %}
+  Scoped native swatch CSS for collection/search filter swatches. One background rule per .color-swatch.{filter}-{value}.
+
+  @param {object} source - Collection or search object with filters
+  @param {object} section - Parent section object
+{% enddoc %}
+
+{%- assign scopeSelector = '#shopify-section-' | append: section.id -%}
+{%- capture swatchRules -%}
+{%- for filter in source.filters -%}
+  {%- if filter.type == 'list' -%}
+    {%- assign filterHandle = filter.label | handle -%}
+    {%- for value in filter.values -%}
+      {%- if filter.presentation == 'swatch' -%}
+        {%- if value.swatch.image or value.swatch.color -%}
+          {%- assign valueHandle = value.label | handle -%}
+.color-swatch.{{ filterHandle }}-{{ valueHandle }}{background{% if value.swatch.image %}-image:url('{{ value.swatch.image | image_url: width: 80 }}'){% else %}-color:{{ value.swatch.color }}{% endif %};}
+        {%- endif -%}
+      {%- elsif filter.presentation == 'image' and value.image -%}
+        {%- assign valueHandle = value.label | handle -%}
+.color-swatch.{{ filterHandle }}-{{ valueHandle }}{background-image:url('{{ value.image | image_url: width: 80 }}');}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign swatchRules = swatchRules | strip -%}
+{%- if swatchRules != blank -%}
+<style>{{ scopeSelector }} { {{ swatchRules }} }</style>
+{%- endif -%}

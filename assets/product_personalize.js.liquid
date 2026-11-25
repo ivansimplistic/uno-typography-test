@@ -1,0 +1,238 @@
+if(!customElements.get('personalize-form')) {
+  class PersonalizeForm extends HTMLElement {
+    constructor() {
+      super();
+
+      this.mainElement = this.closest('.product-main-element');
+      const mainElement = this.mainElement;
+      const info = this.closest('.main-product-info') || mainElement;
+      if (!info) {
+        return;
+      }
+      const container = this.closest('.personalize-module');
+      // The info node stays in place and its innerHTML is replaced. Keep only fields still inside it.
+      const fields = (info.personalizeFields || []).filter(field => field.isConnected && info.contains(field));
+      info.personalizeFields = fields;
+      const form = container ? container.querySelector('.personalize-form') : null;
+      const formFieldsContainer = container ? container.querySelector('.personalize-fields-wrap') : null;
+      const toggler = container ? container.querySelector('.personalize-toggle input[type="checkbox"]') : null;
+      const bundleContainer = container ? container.querySelector('.bundle') : null;
+
+      const addField = (field)=>{
+        if (formFieldsContainer && formFieldsContainer.isConnected) {
+          formFieldsContainer.appendChild(field);
+        }
+      }
+      fields.push = (...args)=>{
+        Array.prototype.push.apply(fields, args);
+        args.forEach(addField);
+      }
+
+      fields.forEach((field)=>{
+        addField(field);
+      });
+
+      function handleAttributes() {
+        if (bundleContainer && toggler) {
+          bundleContainer.querySelectorAll('input,select,textarea').forEach(input=>{
+            if (toggler.checked) {
+              if (!input.hasAttribute('name')) {
+                input.setAttribute('name', input.getAttribute('data-name'));
+              }
+            } else {
+              if (input.hasAttribute('name')) {
+                input.removeAttribute('name');
+              }
+            }
+          });
+        }
+      }
+
+      if (container && toggler) {
+        toggler.addEventListener('keydown', (e)=>{
+          if (e.key=='Enter') {
+            e.preventDefault();
+            toggler.click();
+          }
+        });
+        toggler.addEventListener('change', (e)=>{
+          if (toggler.checked) {
+            // Restoring after an info HTML replace. expandable-default-open is already open on the first paint.
+            // $s.expand waits 100ms before setting height, which flashes the panel closed.
+            // The inline styles are the same end state expand leaves, so the first collapse keeps the fields visible.
+            if (e.detail && e.detail.loadingState) {
+              form.classList.add('expandable-default-open');
+              form.style.visibility = 'visible';
+              form.style.overflow = 'visible';
+              form.style.maxHeight = 'none';
+              form.collapsed = false;
+            } else {
+              form.classList.remove('expandable-default-open');
+              $s.expand([form]);
+            }
+          } else {
+            $s.collapse([form]);
+            form.classList.remove('expandable-default-open');
+          }
+          handleAttributes();
+          mainElement.dispatchEvent(new CustomEvent('bundleChange'));
+        });
+        container.addEventListener('keydown', (e)=>{
+          if (e.key=='Enter' && e.target.type != 'file' && e.target.tagName != 'BUTTON') {
+            e.preventDefault();
+          }
+        })
+      }
+
+      if (bundleContainer && mainElement) {
+        this._boundHandleItemsQuantity = function(e) {
+          const item = bundleContainer.querySelector('.bundle-item');
+          const bundleItem = item.querySelector('input[value="related_multiple"]');
+          if (bundleItem) {
+            const quantity = item.querySelector('[data-name*="[quantity]"]');
+            quantity.value = e.detail.quantity;
+          }
+          mainElement.dispatchEvent(new CustomEvent('bundleChange'));
+        };
+      }
+    }
+
+    connectedCallback() {
+      if (this._boundHandleItemsQuantity && this.mainElement) {
+        this.mainElement.addEventListener('quantityChange', this._boundHandleItemsQuantity);
+      }
+    }
+
+    disconnectedCallback() {
+      if (this._boundHandleItemsQuantity && this.mainElement) {
+        this.mainElement.removeEventListener('quantityChange', this._boundHandleItemsQuantity);
+      }
+    }
+  }
+  customElements.define('personalize-form', PersonalizeForm);
+
+  class PersonalizeField extends HTMLElement {
+    constructor() {
+      super();
+      const info = this.closest('.main-product-info') || this.closest('.product-main-element');
+      const field = this;
+      if (!info || field._personalizeRegistered) {
+        return;
+      }
+      field._personalizeRegistered = true;
+      (info.personalizeFields = info.personalizeFields || []).push(field);
+      const fields = info.personalizeFields;
+      const toggler = info.querySelector('.personalize-toggle input[type="checkbox"]');
+      const observers = {};
+      const textInput = this.querySelector('input[type="text"], textarea');
+      const maxlength = textInput ? textInput.getAttribute('maxlength') / 1 : 0;
+      const optionValue = this.querySelector('.option-value');
+
+      let visible = null;
+      this.hook = function(event, handler) {
+        observers[event] = observers[event] || [];
+        if (observers[event].indexOf(handler)==-1) {
+          observers[event].push(handler);
+        }
+      }
+      function emit(event) {
+        (observers[event] || []).forEach(handler=>handler());
+      }
+
+      toggler?.addEventListener('change', handleAttributes);
+
+      function fieldUIUpdate() {
+        if (maxlength) {
+          const counter = field.querySelector('.char-count');
+          if (counter) {
+            counter.textContent = '(' + textInput.value.length + '/' + maxlength + ')';
+          }
+        }
+        if (optionValue) {
+          const selectedInput = field.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked, select');
+          optionValue.textContent = selectedInput ? selectedInput.value : (textInput ? textInput.value : '');
+        }
+      }
+      function onFieldEdit() {
+        fieldUIUpdate();
+        emit('change');
+      }
+      field.addEventListener('input', onFieldEdit);
+      field.addEventListener('change', onFieldEdit);
+
+      const fileInput = field.querySelector('input[type="file"]');
+      if (fileInput) {
+        const fileClear = field.querySelector('.file-clear');
+        if (fileClear) {
+          const syncFileClear = ()=>{
+            fileClear.hidden = !fileInput.files.length;
+          };
+          fileInput.addEventListener('change', syncFileClear);
+          fileClear.addEventListener('click', ()=>{
+            fileInput.value = '';
+            fileInput.dispatchEvent(new Event('change', {bubbles: true}));
+          });
+          syncFileClear();
+        }
+      }
+
+      field.getValue = function() {
+        const input = visible ? field.querySelector('input[type="checkbox"]:checked, input[type="radio"]:checked, input[type="text"], input[type="file"], select, textarea') : null;
+        return input ? input.value : null;
+      }
+
+      //begin helper functions, used from eval(field.dataset.condition)
+
+      const valueof = function(propName) {
+        const dependencyField = fields.find(x=>propName==x.dataset.key);
+        if (dependencyField) {
+          dependencyField.hook('change', visibility);
+          return dependencyField.getValue();
+        }
+        return null;
+      }
+
+      //end helper functions
+
+      function handleAttributes() {
+        field.querySelectorAll('input,select,textarea').forEach(input=>{
+          if (visible && (!toggler || toggler.checked)) {
+            if (!input.hasAttribute('name')) {
+              input.setAttribute('name', input.getAttribute('data-name'));
+            }
+          } else {
+            if (input.hasAttribute('name')) {
+              input.removeAttribute('name');
+            }
+          }
+        });
+      }
+
+      function visibility() {
+        const prevVisible = visible;
+        visible = true;
+
+        if (visible && field.dataset.condition) {
+          visible = eval(field.dataset.condition);
+        }
+
+        field.style.display = visible!=false ? '' : 'none';
+        if (prevVisible !== visible) {
+          emit('change');
+          handleAttributes();
+        }
+      }
+
+      this.refresh = function() {
+        fieldUIUpdate();
+        visibility();
+        handleAttributes();
+      };
+
+      fieldUIUpdate();
+      visibility();
+      field.classList.add('initialized');
+    }
+  }
+  customElements.define('personalize-field', PersonalizeField);
+}

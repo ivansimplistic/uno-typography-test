@@ -1,0 +1,1506 @@
+class CustomizationAdditionalProduct {
+  constructor(config) {
+    this.config = config;
+    this.elProductForm = null;
+    this.elAdditionalVariantId = null;
+    this.getProductForm();
+    this.elCustomization = document.getElementById('product-customization');
+    if (this.elCustomization) {
+      this.enableBindings();
+    }
+  }
+  enableBindings() {
+    this.elCustomization.addEventListener(this.config.namespace + ':start', e => {
+      this.handleStart(e)
+    });
+    this.elCustomization.addEventListener(this.config.namespace + ':end', e => {
+      this.handleEnd(e)
+    });
+    this.elCustomization.addEventListener(this.config.namespace + ':refresh', e => {
+      this.handleEnd(e);
+      this.handleStart(e);
+    });    
+  }
+  handleStart(e) {
+    this.addAdditionalVariant();
+  }
+  handleEnd() {
+    this.removeAdditionalVariant();
+  }
+  addAdditionalVariant() {
+    var bundleId = this.config.variantId + (new Date().getTime());
+    //TODO: add bundle properties
+    this.elAdditionalVariantId = new PPWInputHidden(this.config.namespace,
+      {
+        name: 'items[1][id]',
+        value: this.config.variantId,
+        id: this.config.namespace + '-additional-variant-id'
+      });
+    this.elProductForm.appendChild(this.elAdditionalVariantId.component)
+    var elAdditionalProperty = new PPWInputHiddenProperty(this.config.namespace, {
+      name: '_bundle_id', 
+      value: bundleId
+    });
+    this.elProductForm.appendChild(elAdditionalProperty.component)
+
+    elAdditionalProperty = new PPWInputHiddenProperty(this.config.namespace, {
+      name: '_bundle_id', 
+      value: bundleId,
+      index: 1
+    });
+    this.elProductForm.appendChild(elAdditionalProperty.component)
+
+    elAdditionalProperty = new PPWInputHiddenProperty(this.config.namespace, {
+      name: '_bundle_item', 
+      value: 'main'
+    });
+    this.elProductForm.appendChild(elAdditionalProperty.component)
+
+    elAdditionalProperty = new PPWInputHiddenProperty(this.config.namespace, {
+      name: '_bundle_item', 
+      value: 'related_multiple',
+      index: 1
+    });
+    this.elProductForm.appendChild(elAdditionalProperty.component)
+  }
+  removeAdditionalVariant() {
+    var elAdditionalVariantId = document.getElementById(this.config.namespace + '-additional-variant-id')
+    if (elAdditionalVariantId) {
+      elAdditionalVariantId.remove()
+    }
+  }
+  getProductForm() {
+    try {
+      this.elProductForm = document.querySelector(this.config.formSelector);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+class CustomizationVariantsManager {
+  constructor(config) {
+    this.config = config;
+    this.elTrigger = document.querySelector('.' + this.config.namespace + '-trigger');
+    var elVariants = document.querySelector('product-variants');
+    if (elVariants) {
+      var mainElement = elVariants.closest('.product-main-element');
+      if (mainElement) {
+        mainElement.addEventListener('variantChange', e => {
+          this.checkVariantAvailability(this.config.optionName, this.config.optionValue);
+        })
+      }
+    }
+  }
+  checkVariantAvailability(optionName, optionValue) {
+    var select = document.querySelector('product-dropdown[data-label=' + optionName + '] select');
+    var option = Array.from(select.options).find(x => x.value == optionValue);
+    if (option) {
+      this.elTrigger.disabled = false;
+    } else {
+      this.elTrigger.disabled = true;
+    }
+  }
+}
+class CustomizationAlternativeVariant {
+  constructor(config) {
+    this.config = config;
+    this.availableVariants = null;
+    this.variants = this.config.variants;
+    this.optionIndex = this.config.optionIndex;
+    this.optionName = this.config.optionName;
+    this.optionValue = this.config.optionValue;
+    this.elVariantSelectors = null;
+    
+    this.startAvailableVariantsCheck();
+
+    this.originalOptionValue = this.getOriginalOptionValue(this.config.optionName);
+    
+    this.elCustomization = document.getElementById('product-customization');
+    if (this.elCustomization) {
+      this.enableBindings();
+    }
+  }
+  startAvailableVariantsCheck() {
+    this.availableVariants = this.variants.filter(v => v['option' + this.optionIndex] == this.optionValue);
+    this.elVariantSelectors = document.querySelectorAll('product-variants [data-option]');
+  }
+  restoreVariantsAvailability(e, optionName, optionValue) {
+    Array.from(this.elVariantSelectors).filter(variantSelector => {
+        return parseInt(variantSelector.dataset.option) != parseInt(this.optionIndex)
+      })
+      .forEach(variantSelector => {
+        if (variantSelector.tagName == 'PRODUCT-SWATCH') {
+          var swatches = variantSelector.querySelectorAll('.swatch');
+          Array.from(swatches).forEach(swatch => swatch.classList.remove('hide'));
+        } else if (variantSelector.tagName == 'PRODUCT-DROPDOWN') {
+          var select = variantSelector.querySelector('select');
+          if (select) {
+            Array.from(select.options).forEach(option => option.disabled = false)
+          }
+        }
+      })
+  }
+  handleVariantsAvailability(e, optionName, optionValue) {
+    Array.from(this.elVariantSelectors).filter(variantSelector => {
+      return parseInt(variantSelector.dataset.option) != parseInt(this.optionIndex)
+    })
+    .forEach(variantSelector => {
+      if (variantSelector.tagName == 'PRODUCT-SWATCH') {
+        var swatches = variantSelector.querySelectorAll('.swatch');
+        Array.from(swatches).forEach(swatch => {
+          var input = swatch.querySelector('input');
+          var availableVariant = this.availableVariants.find(v => v['option'+variantSelector.dataset.option] == input.value);
+          if (availableVariant) {
+            swatch.classList.remove('hide')
+          } else {
+            swatch.classList.add('hide')
+          }
+        })
+      } else if (variantSelector.tagName == 'PRODUCT-DROPDOWN') {
+        var select = variantSelector.querySelector('select');
+        if (select) {
+          Array.from(select.options).forEach(option => {
+            var availableVariant = this.availableVariants.find(v => v['option' + variantSelector.dataset.option] == option.value);
+            if (availableVariant) {
+              option.disabled = false;
+            } else {
+              option.disabled = true;
+            }
+          })
+        }
+      }
+    });
+  }
+  enableBindings() {
+    this.elCustomization.addEventListener(this.config.namespace + ':start', e => {
+      this.handleVariantsAvailability(e, this.optionName, this.optionValue);
+      this.handleChange(e, this.optionName, this.optionValue)
+    });
+    this.elCustomization.addEventListener(this.config.namespace + ':end', e => {
+      this.restoreVariantsAvailability(e, this.optionName, this.optionValue);
+      this.handleChange(e, this.config.optionName, this.originalOptionValue)
+    });
+  }
+  handleChange(e, optionName, optionValue) {
+    var select = document.querySelector('product-dropdown[data-label=' + optionName + '] select');
+    if (select) {
+      var newValueIndex = Array.from(select.options).findIndex(x => x.value == optionValue);
+      if (newValueIndex >= 0) {
+        select.selectedIndex = newValueIndex;
+      }
+      select.dispatchEvent(new Event('change', {
+        bubbles: true
+      }));
+    }
+  }
+  getOriginalOptionValue(optionName) {
+    var value;
+    var select = document.querySelector('product-dropdown[data-label=' + optionName + '] select');
+    if (select) {
+      value = select.value;
+    }
+    return value;
+  }
+}
+
+class ComponentProductCustomization extends HTMLElement {
+  constructor() {
+    super();
+
+    this.config = null;
+
+    // Parent Elements
+    this.elTriggerParent = null;
+    this.elProductForm = null;
+    this.elAddToCartButton = null;
+
+    // Trigger
+    this.elTrigger = null;
+
+    // Canvas
+    this.elPopup = null;
+    this.elImgWrapper = null;
+    this.elCustom = null;
+    this.elCustomText = null;
+    this.elCustomization = null;
+    this.elCustomizationForm = null;
+    this.elCustomizedAlert = null;
+
+    // Other
+    this.elPanelStyle = null;
+    this.elPanelColors = null;
+    this.elPanelFonts = null;
+    this.elPanelMonograms = null;
+    this.elPanelInputMultiline = null;
+    this.elPanelInputSingle = null;
+    this.elDone = null;
+
+    // Support
+    this.started = false;
+    this.srcImage = null;
+    this.monogramChars = [];
+    this.textLines = [];
+
+    
+    this.buildConfig();
+    this.getTriggerParent();
+    this.getProductGallery();
+    this.getProductForm();
+    var elVariantId = this.elProductForm.querySelector('[data-variant-id]');
+    elVariantId.name = 'id';
+
+    this.getAddToCartButton();
+    this.createMarkup();
+    this.startVariantCheck();
+
+    if (this.config.mode == 'inline') {
+      window.addEventListener('resize', e => {
+        this.updateWrapperSize();
+      });
+    }
+
+  }
+
+  updateActiveImage() {
+    this.srcImage = this.getActiveImage();
+    //TODO: filter by size displayed:
+    //Example: var width = Math.ceil(img.width / 100) * 100;
+    //img.setAttribute('srcset', image ? $s.imgUrlFilter(image.src, width+'x') : this.defaultImage)
+    this.elImgWrapper.src = this.srcImage;
+  }
+  
+  triggerStart() {
+    if (!this.started) {
+      
+      this.started = true;
+      this.updateActiveImage();
+
+      if (this.config.mode == 'inline') {
+        this.updateWrapperSize();
+        this.elCustom.classList.add('active')
+      } else if (this.config.mode == 'popup') {
+        this.elTrigger.parentNode.insertBefore(this.elCustomizedAlert, this.elTrigger.nextSibling);
+        $s.openModal(this.elPopup, 'ppw-popup-open', {
+          onClose: () => {
+            this.triggerEnd();
+          }
+        });
+      }
+      this.applySelectedOptions();
+      this.elCustomizationForm.classList.add('active');
+      this.disableATC();
+      var styleSelected = document.querySelector('[name="style-selector"]:checked');
+      if (styleSelected && styleSelected.value == 'text') {
+        this.validateMultiline();
+      } else if (styleSelected && styleSelected.value == 'monogram' && this.config.personalization.style.monogram.enabled) {
+        this.validateMonogram();
+      }
+
+      this.elAddToCartButton.addEventListener('click', e => {
+        this.dispatchEvent(new CustomEvent(this.config.namespace + ':refresh', {
+          bubbles: true
+        }));
+      });
+    }
+
+    this.dispatchEvent(new CustomEvent("ppw:start", {
+      bubbles: true
+    }));
+  }
+
+  triggerEnd() {
+    this.started = false;
+
+    if (this.config.mode == 'inline') {
+      this.elCustom.classList.remove('active');
+      // this.elProductGallery.classList.remove('ppw-hide');
+      this.elCustomizationForm.classList.remove('active');
+    } else if (this.config.mode == 'popup') {
+      
+    }
+
+    if (this.config.product.mode == 'automatic' && this.config.mode == 'inline') {
+      this.removeFormProperties();
+      this.dispatchEvent(new CustomEvent("ppw:end", {
+        bubbles: true
+      }));
+    }
+
+    this.enableATC();
+  }
+
+  applySelectedOptions() {
+    if (this.config.personalization.style.enabled) {
+      var selectedStyle;
+      if (this.config.personalization.style.mode == 'select') {
+        selectedStyle = this.elPanelStyle.querySelector('select');
+      } else if (this.config.personalization.style.mode == 'checkbox') {
+        selectedStyle = this.elPanelStyle.querySelector('input[type=radio]:checked');
+      }
+      if (selectedStyle) this.handleOptionChange({ target: selectedStyle });
+    }
+    if (this.config.personalization.colors.enabled) {
+      var selectedColor;
+      if (this.config.personalization.colors.mode == 'select') {
+        selectedColor = this.elPanelColors.querySelector('select');
+      } else if (this.config.personalization.colors.mode == 'checkbox') {
+        selectedColor = this.elPanelColors.querySelector('input[type=radio]:checked');
+      }
+    }
+    if (selectedColor) this.handleOptionChange({ target: selectedColor });
+    var selectedFont;
+    if (this.config.personalization.fonts.mode == 'select') {
+      selectedFont = this.elPanelFonts.querySelector('select');
+    } else if (this.config.personalization.fonts.mode == 'checkbox') {
+      selectedFont = this.elPanelFonts.querySelector('input[type=radio]:checked');
+    }
+    if (selectedFont) this.handleOptionChange({ target: selectedFont });
+    var selectedMonogram;
+    if (this.config.personalization.monograms.mode == 'select') {
+      selectedMonogram = this.elPanelMonograms.querySelector('select');
+    } else if (this.config.personalization.monograms.mode == 'checkbox') {
+      selectedMonogram = this.elPanelMonograms.querySelector('input[type=radio]:checked');
+    }
+    if (selectedMonogram) this.handleOptionChange({ target: selectedMonogram });
+  }
+
+  disableATC() {
+    this.elAddToCartButton.disabled = true;
+  }
+
+  enableATC() {
+    this.elAddToCartButton.disabled = false;
+  }
+
+  /**
+   * Inputs
+   *-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+   */
+
+  containsEmojis(input, includeBasic) {
+
+    if (typeof includeBasic == "undefined")
+      includeBasic = true;
+
+    for (var c of input) {
+      var cHex = ("" + c).codePointAt(0).toString(16);
+      var lHex = cHex.length;
+      if (lHex > 3) {
+
+        var prefix = cHex.substring(0, 2);
+
+        if (lHex == 5 && prefix == "1f") {
+          return true;
+        }
+
+        if (includeBasic && lHex == 4) {
+          if (["20", "21", "23", "24", "25", "26", "27", "2B", "29", "30", "32"].indexOf(prefix) > -1)
+            return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+   handleOptionChange(e) {
+     var event = e.detail && e.detail.emitterEvent || e;
+     var name = event.target.name;
+     var value = event.target.value;
+     if (name == 'style-selector') {
+      this.applyClass(this.elCustom, 'style-', value);
+      this.applyClass(this.elCustomizationForm, 'style-', value);
+      if (value == 'text') {
+        this.validateMultiline();
+      } else if (value == 'monogram' && this.config.personalization.style.monogram.enabled) {
+        this.validateMonogram();
+      }
+     } else if (name == 'color-selector') {
+       this.applyClass(this.elCustom, 'color-', value);
+     } else if (name == 'font-selector') {
+       this.applyClass(this.elCustom, 'font-', value);
+     } else if (name == 'monogram-selector') {
+       this.applyClass(this.elCustom, 'monogram-', value);
+     }
+     if (this.config.product.mode == 'automatic') {
+       this.updateFormProperties(event.target.name);
+     }
+   }
+
+   filterMonogramAllowedCharacters(input) {
+     var cursorPos = input.selectionStart || 0;
+     var letters = [];
+     var regex = new RegExp(/[a-z]*/);
+     for (var i=0; i<input.value.length; i++) {
+       if (input.value[i].toLowerCase().match(regex)[0]) {
+        letters.push(input.value[i].toUpperCase());
+       } else {
+         if (i<=input.selectionStart) {
+           --cursorPos;
+         }
+       }
+     }
+     var newValue = letters.join('');
+     if (newValue != input.value) {
+      input.value = newValue
+      input.selectionStart = input.selectionEnd = cursorPos;
+     }
+   }
+
+   processInputMonogram(value) {
+     this.monogramChars.forEach(s => s.innerHTML = '')
+     var inputString = value;
+     for (var c = 0; c < inputString.length; c++) {
+       var char = inputString[c];
+       var elSpan = this.monogramChars[c];
+       elSpan.innerHTML = char;
+     }
+     if (this.config.product.mode == 'automatic') {
+       this.updateFormPropertyMonogram();
+     }
+     this.validateMonogram();
+   }
+
+   processInputText(value, i) {
+     var elLine = this.textLines[i];
+     elLine.innerHTML = value;
+    if (this.config.product.mode == 'automatic') {
+      this.updateFormPropertyText();
+    }
+    this.validateMultiline();
+   }
+
+   validateMultiline() {
+     if (this.textLines[0].innerHTML != '' && !this.containsEmojis(this.textLines[0].innerHTML)) {
+       this.enableATC();
+     } else {
+       this.disableATC();
+     }
+   }
+
+   validateMonogram() {
+     var mgChars = this.getMonogramChars();
+     if (mgChars.length == this.config.personalization.style.monogram.maxChars && !this.containsEmojis(mgChars)) {
+       this.enableATC();
+     } else {
+       this.disableATC();
+     }
+     
+   }
+
+   getMonogramChars () {
+    var s = '';
+    this.monogramChars.forEach(c => c.innerHTML ? s += c.innerHTML : s += '');
+    return s;
+   }
+
+   removeFormProperty(name) {
+    var elProp = this.elProductForm.querySelector('.' + this.config.namespace + '-' + name);
+    if (elProp) {
+      elProp.remove();
+    }
+   }
+
+   addFormProperty(name, value, itemIndex) {
+     this.removeFormProperty(name);
+     var params = {
+       name: name,
+       value: value
+     };
+     if (itemIndex != undefined) {
+     params['index'] = itemIndex;
+     }
+     var elProp = new PPWInputHiddenProperty(this.config.namespace, params);
+     this.elProductForm.appendChild(elProp.component);
+   }
+
+   updateFormProperties(except) {
+    if (this.config.personalization.style.enabled) {
+      var selectedStyle;
+      if (this.config.personalization.style.mode == 'select') {
+        selectedStyle = this.elPanelStyle.querySelector('select');
+      } else if (this.config.personalization.style.mode == 'checkbox') {
+        selectedStyle = this.elPanelStyle.querySelector('input[type=radio]:checked');
+      }
+      if (selectedStyle) this.addFormProperty('Style', selectedStyle.value, this.config.propertiesItemIndex);
+    }
+    if (this.config.personalization.colors.enabled) {
+      var selectedColor;
+      if (this.config.personalization.colors.mode == 'select') {
+        selectedColor = this.elPanelColors.querySelector('select');
+      } else if (this.config.personalization.colors.mode == 'checkbox') {
+        selectedColor = this.elPanelColors.querySelector('input[type=radio]:checked');
+      }
+      if (selectedColor) this.addFormProperty('Color', selectedColor.value, this.config.propertiesItemIndex);
+    }
+     
+    if (this.elCustomizationForm.classList.contains('style-text')) {
+      var selectedFont;
+      if (this.config.personalization.fonts.mode == 'select') {
+        selectedFont = this.elPanelFonts.querySelector('select');
+      } else if (this.config.personalization.fonts.mode == 'checkbox') {
+        selectedFont = this.elPanelFonts.querySelector('input[type=radio]:checked');
+      }
+      if (selectedFont) this.addFormProperty('Font', selectedFont.value, this.config.propertiesItemIndex);
+      this.updateFormPropertyText();
+    } else if (this.elCustomizationForm.classList.contains('style-monogram')) {
+      var selectedMonogram;
+      if (this.config.personalization.monograms.mode == 'select') {
+        selectedMonogram = this.elPanelMonograms.querySelector('select');
+      } else if (this.config.personalization.monograms.mode == 'checkbox') {
+        selectedMonogram = this.elPanelMonograms.querySelector('input[type=radio]:checked');
+      }
+      if (selectedMonogram) this.addFormProperty('Font', selectedMonogram.value, this.config.propertiesItemIndex);
+      this.updateFormPropertyMonogram();
+    }
+   }
+
+   updateFormPropertyMonogram() {
+     this.removeFormProperty('Line1');
+     this.removeFormProperty('Line2');
+     var elText = this.elPanelInputSingle.querySelector('input[type=text]');
+     if (elText) {
+      this.addFormProperty('Text', elText.value, this.config.propertiesItemIndex);
+     }
+   }
+
+   updateFormPropertyText() {
+     this.removeFormProperty('Text');
+     var elTexts = this.elPanelInputMultiline.querySelectorAll('input[type=text');
+     if (elTexts) {
+       Array.from(elTexts).forEach((t, i) => {
+         this.addFormProperty("Line" + (i+1), t.value, this.config.propertiesItemIndex);
+       });
+     }
+   }
+
+   removeFormProperties() {
+     var elProps = this.elProductForm.querySelectorAll('.' + this.config.namespace + '-prop');
+     Array.from(elProps).forEach(p => p.remove());
+   }
+
+  /**
+   * Support
+   *-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+   */
+
+   getActiveImage() {
+     var elImg = document.querySelector(this.config.parent.activeImageSelector);
+     if (elImg.classList.contains('lazyloaded') || elImg.classList.contains('lazyload')) {
+       return elImg.currentSrc;
+     } else if (elImg.classList.contains('lazyloading')) {
+       return elImg.dataset.file;
+     } else {
+       return elImg.src;
+     }
+   }
+
+   getProductGalleryRect() {
+     var bodyRect = document.body.getBoundingClientRect();
+     var elemRect = this.elProductGallery.getBoundingClientRect();
+     var offsetTop = elemRect.top - bodyRect.top;
+     return {
+       top: offsetTop,
+       left: elemRect.left,
+       width: elemRect.width,
+       height: elemRect.height
+     }
+   }
+
+
+   updateWrapperSize() {
+     /*
+     var productGalleryRect = this.getProductGalleryRect();
+     this.elCustom.style.top = productGalleryRect.top + 'px';
+     this.elCustom.style.left = productGalleryRect.left + 'px';
+     this.elCustom.style.width = productGalleryRect.width + 'px';
+     this.elCustom.style.height = productGalleryRect.height + 'px';
+     */
+   }
+
+   /**
+  * Classes support
+  *-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+  */
+   startVariantCheck() {
+     var elVariants = document.querySelector('product-variants');
+     if (elVariants) {
+       var mainElement = elVariants.closest('.product-main-element');
+       if (mainElement) {
+         mainElement.addEventListener('variantChange', e => {
+          // this timeout waits for the slider to load so we can get the right active image
+          setTimeout(() => {
+            this.updateActiveImage();
+          }, 500) 
+         })
+       }
+     }
+   }
+   
+  removeClass(element, classNamespace) {
+    var c = Array.from(element.classList).find(c => c.indexOf(classNamespace) == 0);
+    if (c && element.classList.contains(c)) element.classList.remove(c);
+  }
+
+  applyClass(el, ns, value) {
+    this.removeClass(el, ns);
+    el.classList.add(ns + value)
+  }
+  /**
+   * Config
+   *-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+   */
+
+  buildConfig() {
+    var dataConfig;
+    try {
+      dataConfig = this.children.length > 0 ? JSON.parse(this.children[0].innerHTML) : JSON.parse('{}');
+      this.config = dataConfig;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  getTriggerParent() {
+    try {
+      this.elTriggerParent = document.querySelector(this.config.parent.triggerParentSelector);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  getProductGallery() {
+    try {
+      this.elProductGallery = document.querySelector(this.config.parent.productGallerySelector);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  getProductForm() {
+    try {
+      this.elProductForm = document.querySelector(this.config.product.formSelector);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  getAddToCartButton() {
+    try {
+      this.elAddToCartButton = document.querySelector(this.config.product.addToCartButtonSelector);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  
+
+  /**
+   * Markup Creators
+   *-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+   */
+  createTrigger() {
+    // trigger element
+    if (this.config.trigger.type == 'button') {
+      this.elTrigger = (new PPWButton(this.config.namespace, {
+        caption: this.config.trigger.caption,
+        classes: ['trigger']
+      })).component;
+      // this.elTrigger = this.createTriggerButton();
+      this.elTrigger.addEventListener('click', e => {
+        e.preventDefault();
+        this.triggerStart();
+      }, false);
+    } else {
+      // this.elTrigger = this.createTriggerChexkbox();
+      this.elTrigger = (new PPWOption(this.config.namespace, {
+        name: 'trigger',
+        value: 'trigger',
+        caption: this.config.trigger.caption,
+        parentClasses: ['trigger-option'],
+        classes: [],
+        checked: false,
+        type: 'checkbox'
+      })).component;
+      this.elTrigger.addEventListener('change', e => {
+        e.preventDefault();
+        if(e.target.checked) {
+          this.triggerStart();
+        } else {
+          this.triggerEnd();
+        }
+      })
+    }
+    if (this.config.trigger.injectTo) {
+      var elTriggerReference = document.querySelector(this.config.trigger.injectTo.selector);
+      if (this.config.trigger.injectTo.mode == 'after') {
+        elTriggerReference.parentNode.insertBefore(this.elTrigger, elTriggerReference.nextSibling);
+      } else if (this.config.trigger.injectTo.mode == 'before') {
+        elTriggerReference.parentNode.insertBefore(this.elTrigger, elTriggerReference);
+      }
+    } else {
+      this.elTriggerParent.appendChild(this.elTrigger);
+    }
+    
+  }
+
+  createCustomizationForm() {
+    // customization form
+    var elForm = new PPWCustomizationForm(this.config.namespace, {
+      style: this.config.personalization.style,
+      colors: this.config.personalization.colors,
+      fonts: this.config.personalization.fonts,
+      monograms: this.config.personalization.monograms,
+      mode: this.config.mode
+    });
+    elForm.component.addEventListener('ppw:change', e => {
+      this.handleOptionChange(e);
+    });
+    elForm.component.addEventListener('ppw:input', e => {
+      if (e.target.classList.contains('ppw-panel-input-multiline')) {
+        this.processInputText(e.detail.emitterEvent.target.value, e.detail.emitterEvent.target.dataset.lineIndex)
+      } else if (e.target.classList.contains('ppw-panel-input')) {
+        this.filterMonogramAllowedCharacters(e.detail.emitterEvent.target);
+        this.processInputMonogram(e.detail.emitterEvent.target.value)
+      }
+    })
+    this.elCustomizationForm = elForm.component;
+    this.elPanelStyle = elForm.data.elPanelStyle;
+    this.elPanelColors = elForm.data.elPanelColors;
+    this.elPanelFonts = elForm.data.elPanelFonts;
+    this.elPanelMonograms = elForm.data.elPanelMonograms;
+    this.elPanelInputMultiline = elForm.data.elPanelInputMultiline;
+    this.elPanelInputSingle = elForm.data.elPanelInputSingle;
+
+    if (this.config.parent.customizationForm && this.config.parent.customizationForm == 'after-trigger') {
+      this.elTrigger.parentNode.insertBefore(this.elCustomizationForm, this.elTrigger.nextSibling);
+    } else {
+      this.elTriggerParent.appendChild(this.elCustomizationForm);
+    }
+  }
+
+  createCustomizationWidget() {
+    var elCustomizationCanvas = new PPWCustomizationCanvas(this.config.namespace, {
+      mode: this.config.mode,
+      textMaxLines: this.config.personalization.style.text.maxLines,
+      monogramMaxChars: this.config.personalization.style.monogram.maxChars,
+      monogramEnabled: this.config.personalization.style.monogram.enabled,
+    });
+    this.elCustom = elCustomizationCanvas.component;
+    this.elCustomText = elCustomizationCanvas.data.elCustomText;
+    this.elImgWrapper = elCustomizationCanvas.data.elImgWrapper;
+    this.monogramChars = elCustomizationCanvas.data.monogramChars;
+    this.textLines = elCustomizationCanvas.data.textLines;
+
+    if (this.config.mode == 'popup') {
+      var elPopupWrapper = new PPWPopup(this.config.namespace, {
+        canvas: this.elCustom,
+        form: this.elCustomizationForm,
+      });
+      this.elPopup = elPopupWrapper.data.elPopup;
+      document.body.appendChild(elPopupWrapper.component);
+    } else {
+      document.querySelector('product-gallery').appendChild(this.elCustom);
+    }
+    this.elCustomization = elCustomizationCanvas.component;
+  }
+
+  createCustomizedAlert() {
+
+    var elCustomizedAlert = new PPWCustomizedAlert(this.config.namespace, {
+      caption: this.config.alert.text + '&nbsp;'
+    });
+    
+    elCustomizedAlert.data.elRemove.addEventListener('click', e => {
+      e.preventDefault();
+      this.removeFormProperties();
+      this.elCustomizedAlert.remove();
+      this.dispatchEvent(new CustomEvent("ppw:end", {
+        bubbles: true
+      }));
+    }, false)
+    this.elCustomizedAlert = elCustomizedAlert.component;
+  }
+
+  createMarkup() {
+    this.createTrigger();
+    this.createCustomizationForm();
+    this.createCustomizationWidget();
+    if (this.config.mode == 'popup') {
+      this.createCustomizedAlert();
+    }
+
+    this.dispatchEvent(new CustomEvent("ppw:mounted", {
+      bubbles: true
+    }));
+
+  }
+}
+class NodeElement { 
+  component = null;
+  data = {};
+  constructor(ns) {
+    this.namespace = ns;
+  }
+  createNode(options) {
+    if (options.tag == null) return null;
+    var node = document.createElement(options.tag);
+    if (options.classes) {
+      node.classList.add(...options.classes);
+    }
+    if (options.name) {
+      node.name = options.name;
+    }
+    if (options.type) {
+      node.type = options.type;
+    }
+    if (options.innerHTML) {
+      node.innerHTML = options.innerHTML;
+    }
+    if (options.innerText) {
+      node.innerText = options.innerText;
+    }
+    if (options.ariaLabel) {
+      node.ariaLabel = options.ariaLabel;
+    }
+    if (options.src) {
+      node.src = options.src;
+    }
+    if (options.id) {
+      node.id = options.id;
+    }
+    if (options.styles) {
+      for (var k in options.styles) {
+        node.style[k] = options.styles[k]
+      }
+    }
+    if (options.value) {
+      node.value = options.value;
+    }
+    if (options.maxlength) {
+      node.maxLength = options.maxlength;
+    }
+    if (options.checked) {
+      node.checked = 'checked'
+    }
+    if (options.selected) {
+      node.selected = 'selected'
+    }
+    if (options.placeholder) {
+      node.placeholder = options.placeholder;
+    }
+    if (options.for) {
+      node.setAttribute('for', options.for);
+    }
+    if (options.dataset) {
+      for (var k in options.dataset) {
+        node.dataset[k] = options.dataset[k]
+      }
+    }
+    if (options.styleVars) {
+      options.styleVars.forEach(styleVar => {
+        node.style.setProperty(styleVar.name, styleVar.value);
+      })
+    }
+    return node;
+  }
+  namespacedClass(cl) {
+    return this.namespace + '-' + cl;
+  }
+  exposeComponent(c) {
+    this.component = c;
+  }
+  exposeData(d) {
+    this.data = d;
+  }
+}
+
+class PPWPopup extends NodeElement {
+  
+  constructor(ns, options) {
+    super(ns);
+    var elPopupContainer = this.createNode({
+      tag: 'div',
+      classes: ['hide']
+    });
+    var elPopup = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('popup')]
+    });
+    var elPopupWrapper = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('popup-wrapper'), 'flex', 'align-items-stretch', 'justify-content-between', 'small--direction-column']
+    })
+    var elPopupImageWrapper = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('img-wrapper'), 'one-half', 'small--one-whole', 'flex', 'align-items-center', 'justify-content-center']
+    });
+    var elPopupControlsWrapper = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('controls-wrapper'), 'one-half', 'small--one-whole']
+    })
+
+    elPopupImageWrapper.appendChild(options.canvas);
+    elPopupControlsWrapper.appendChild(options.form);
+
+    elPopupWrapper.appendChild(elPopupImageWrapper);
+    elPopupWrapper.appendChild(elPopupControlsWrapper);
+    elPopup.appendChild(elPopupWrapper);
+
+    elPopupContainer.appendChild(elPopup);
+    
+    this.exposeData({
+      elPopup: elPopup
+    })
+    this.exposeComponent(elPopupContainer);
+  }
+}
+class PPWCustomizationCanvas extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+
+    var monogramChars = [];
+    var textLines = [];
+
+    var elCustom = this.createNode({
+      tag: 'div',
+      classes: [ns, this.namespacedClass('wrapper'), ('mode-' + options.mode), ('lines-' + options.monogramMaxChars)],
+    });
+    var elCanvas = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('canvas')]
+    });
+    elCustom.appendChild(elCanvas);
+
+    var elCustomText = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('custom-text')]
+    });
+    elCanvas.appendChild(elCustomText);
+
+    // create spans for monograms
+    if (options.monogramEnabled) {
+      for (var i = 0; i < options.monogramMaxChars; i++) {
+        var elSpan = this.createNode({
+          tag: 'span',
+          classes: [this.namespacedClass('char'), this.namespacedClass('monogram'), 'char-' + (i + 1)]
+        });
+        elCustomText.appendChild(elSpan);
+        monogramChars.push(elSpan);
+      }
+    }
+    // create spans for multilines
+    for (var i = 0; i < options.textMaxLines; i++) {
+      var elDiv = this.createNode({
+        tag: 'div',
+        classes: [this.namespacedClass('line'), this.namespacedClass('text'), 'line-' + (i + 1)]
+      });
+      elCustomText.appendChild(elDiv);
+      textLines.push(elDiv);
+    }
+    var elImgWrapper = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('img-wrapper')]
+    })
+    var elImg = this.createNode({
+      tag: 'img',
+      src: null
+    });
+    elImgWrapper.appendChild(elImg);
+    elCanvas.appendChild(elImgWrapper);
+
+    this.exposeData({
+      elCustomText: elCustomText,
+      elImgWrapper: elImg,
+      monogramChars: monogramChars,
+      textLines: textLines
+    });
+    this.exposeComponent(elCustom);
+  }
+}
+class PPWCustomizationForm extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+
+    var elForm = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('form')]
+    });
+    
+    if (options.style.enabled) {
+      var panelStyle = new PPWPanelStyle(ns, {
+        mode: options.style.mode,
+        title: options.style.title,
+        text: options.style.text,
+        monogram: options.style.monogram,
+        default: options.style.default,
+      });
+      this.data.elPanelStyle = panelStyle.component;
+      elForm.appendChild(panelStyle.component);
+    }
+
+    if (options.colors.enabled) {
+      var panelColors = new PPWPanelOptions(ns, {
+        title: options.colors.title,
+        mode: options.colors.mode,
+        options: options.colors.options,
+        inputName: 'color-selector',
+        inputNamespace: 'color',
+        classes: ['panel-colors'],
+      });
+      this.data.elPanelColors = panelColors.component;
+      elForm.appendChild(panelColors.component);
+    }
+    if (options.fonts.enabled) {
+      var panelFonts = new PPWPanelOptions(ns, {
+        title: options.fonts.title,
+        mode: options.fonts.mode,
+        options: options.fonts.options,
+        inputName: 'font-selector',
+        inputNamespace: 'font',
+        classes: ['panel-fonts'],
+      });
+      this.data.elPanelFonts = panelFonts.component;
+      elForm.appendChild(panelFonts.component);
+    }
+    
+    
+    var inputMultiple = new PPWPanelInput(ns, {
+      title: lngg.component_product_personalization_js__enter_text_label,
+      classes: [this.namespacedClass('panel-input-multiline')],
+      lines: [{
+          maxChars: options.style.text.maxCharsLine1,
+          placeholder: options.style.text.placeholderLine1,
+          counter: options.fonts.counter,
+        },
+        {
+          maxChars: options.style.text.maxCharsLine2,
+          placeholder: options.style.text.placeholderLine2,
+          counter: options.fonts.counter,
+        }
+      ],
+      showValidation: options.fonts.validation,
+      validationMessage: options.fonts.validationMessage
+    });
+    this.data.elPanelInputMultiline = inputMultiple.component;
+    elForm.appendChild(inputMultiple.component);
+
+    if (options.monograms.enabled) {
+      var panelMonograms = new PPWPanelOptions(ns, {
+        title: options.monograms.title,
+        mode: options.monograms.mode,
+        options: options.monograms.options,
+        inputName: 'monogram-selector',
+        inputNamespace: 'monogram',
+        classes: ['panel-monograms'],
+      });
+      this.data.elPanelMonograms = panelMonograms.component;
+      elForm.appendChild(panelMonograms.component);
+
+      var inputSingle = new PPWPanelInput(ns, {
+        title: lngg.component_product_personalization_js__enter_monogram_label,
+        classes: [this.namespacedClass('panel-input')],
+        lines: [{
+          maxChars: options.style.monogram.maxChars,
+          placeholder: options.style.monogram.placeholder,
+          counter: options.monograms.counter,
+        }],
+        showValidation: options.monograms.validation,
+        validationMessage: options.monograms.validationMessage
+      });
+      this.data.elPanelInputSingle = inputSingle.component;
+      elForm.appendChild(inputSingle.component);
+    }
+
+    if (options.mode == 'popup') {
+      var elClose = this.createNode({
+        tag: 'button',
+        ariaLabel: 'Close',
+        innerHTML: 'Close',
+        classes: ['btn', 'v1']
+      });
+      elClose.addEventListener('click', e => {
+        e.target.closest('.tingle-modal').querySelector('.tingle-modal__close').click()
+      })
+      elForm.append(elClose);
+    } else {
+      var elScrollUpWarning = this.createNode({
+        tag: 'div',
+        classes: [this.namespacedClass('scroll-warning'), 'large--hide', 'medium--show', 'small--show'],
+        innerHTML: 'Scroll up to preview'
+      });
+      //TODO: add click action to Scroll up 'button'
+      elForm.append(elScrollUpWarning);
+    }
+
+    this.exposeComponent(elForm);
+
+  }
+}
+class PPWPanelInput extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+
+    var panel = new PPWPanel(ns, {
+      title: options.title,
+      classes: [...options.classes],
+      validation: options.showValidation,
+      validationText: options.validationMessage
+    })
+    var elInputsWrapper = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('inputs-wrapper')]
+    });
+    for (var i = 0; i < options.lines.length; i++) {
+      var elInputWrapper = this.createNode({
+        tag: 'div',
+        classes: [this.namespacedClass('input-wrapper')]
+      });
+      var elInput = this.createNode({
+        tag: 'input',
+        type: 'text',
+        name: 'custom-text-line-' + (i+1),
+        maxlength: options.lines[i].maxChars,
+        placeholder: options.lines[i].placeholder,
+        dataset: { lineIndex : i, maxChars:options.lines[i].maxChars  }
+      });
+      if (options.lines[i].counter) {
+        var elCounter = this.createNode({
+          tag: 'div',
+          classes: [this.namespacedClass('counter'), 'counter-' + (i+1)],
+          innerHTML: '0/' + options.lines[i].maxChars
+        });
+      }
+      elInputWrapper.appendChild(elInput);
+      if (elCounter) elInputWrapper.appendChild(elCounter);
+      elInputsWrapper.appendChild(elInputWrapper);
+      elInput.addEventListener('keyup', e => {
+        // options.processInput(e, e.target.dataset.lineIndex);
+        
+        
+
+        // fix for chrome mobile (maxlength not working)
+        if (parseInt(e.target.value.length) > parseInt(e.target.dataset.maxChars)) {
+          e.preventDefault();
+          e.target.value = e.target.value.substr(0, parseInt(e.target.dataset.maxChars))
+        } else {
+          panel.component.dispatchEvent(new CustomEvent("ppw:input", {
+            bubbles: true,
+            detail: {
+              emitterEvent: e,
+              lineIndex: e.target.dataset.lineIndex
+            }
+          }));
+        }
+
+        var elCounter = e.target.parentNode.querySelector('.' + this.namespacedClass('counter'));
+        if (elCounter) {
+          elCounter.innerHTML = e.target.value.length + '/' + e.target.dataset.maxChars
+        }
+      });
+    }
+    panel.data.elOptions.appendChild(elInputsWrapper);
+    this.exposeComponent(panel.component);
+  }
+}
+class PPWPanelOptions extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+    var panel = new PPWPanel(ns, {
+      title: options.title,
+      classes: options.classes.map(c => this.namespacedClass(c))
+    });
+    if (options.mode == 'select') {
+      var selectOptions = options.options.map(option => {
+        return {
+          value: option.id,
+          name: option.name,
+          selected: option.default
+        }
+      });
+      var elSelect = new PPWSelect(ns, {
+        name: options.inputName,
+        classes: [this.namespacedClass('options')],
+        options: selectOptions
+      });
+      panel.data.elOptions.appendChild(elSelect.component);
+      elSelect.component.addEventListener('change', e => {
+        // options.handleSelect(e);
+        panel.component.dispatchEvent(new CustomEvent("ppw:change", {
+          bubbles: true,
+          detail: {
+            emitterEvent: e
+          }
+        }));
+      });
+    } else if (options.mode == 'checkbox') {
+      options.options.forEach(option => {
+        var elOption = new PPWOption(ns, {
+          name: options.inputName,
+          value: option.id,
+          caption: option.name,
+          classes: [options.inputNamespace + '-' + option.id],
+          checked: option.default
+        });
+        panel.data.elOptions.appendChild(elOption.component);
+        elOption.component.addEventListener('change', e => {
+          // options.handleCheckbox(e);
+          panel.component.dispatchEvent(new CustomEvent("ppw:change", {
+            bubbles: true,
+            detail: {
+              emitterEvent: e
+            }
+          }));
+        })
+      })
+    }
+    this.exposeComponent(panel.component);
+  }
+}
+class PPWPanelStyle extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+
+    var panel = new PPWPanel(ns, {
+      title: options.title,
+      classes: [this.namespacedClass('panel-style')]
+    });
+    if (options.mode == 'checkbox') {
+      if (options.text.enabled) {
+        var elementOptionText = new PPWOption(ns, {
+          name: 'style-selector',
+          value: 'text',
+          caption: 'Text',
+          classes: ['style-text'],
+          checked: options.default == 'text'
+        });
+        panel.data.elOptions.appendChild(elementOptionText.component);
+        elementOptionText.component.addEventListener('change', e => {
+          // options.handleCheckbox(e);
+          panel.component.dispatchEvent(new CustomEvent("ppw:change", {
+            bubbles: true,
+            detail: {
+              emitterEvent: e
+            }
+          }));
+        });
+      }
+      if (options.monogram.enabled) {
+        var elementOptionMonogram = new PPWOption(ns, {
+          name: 'style-selector',
+          value: 'monogram',
+          caption: 'Monogram',
+          classes: ['style-monogram'],
+          checked: options.default == 'monogram'
+        })
+        panel.data.elOptions.appendChild(elementOptionMonogram.component);
+        elementOptionMonogram.component.addEventListener('change', e => {
+          // options.handleCheckbox(e);
+          panel.component.dispatchEvent(new CustomEvent("ppw:change", {
+            bubbles: true,
+            detail: {
+              emitterEvent: e
+            }
+          }));
+        })
+      }
+    } else if (options.mode == 'select') {
+      var selectOptions = [];
+      if (options.text.enabled) {
+        selectOptions.push({
+          value: 'text',
+          name: 'Text',
+          selected: 'selected'
+        })
+      }
+      if (options.text.enabled) {
+        selectOptions.push({
+          value: 'monogram',
+          name: 'Monogram',
+          selected: false
+        })
+      }
+      var elSelect = new PPWSelect(ns, {
+        name: 'style-selector',
+        classes: [],
+        options: selectOptions
+      })
+      panel.data.elOptions.appendChild(elSelect.component);
+      elSelect.component.addEventListener('change', e => {
+        // options.handleSelect(e);
+        panel.component.dispatchEvent(new CustomEvent("ppw:change", {
+          bubbles: true,
+          detail: {
+            emitterEvent: e
+          }
+        }));
+      });
+    }
+    this.exposeComponent(panel.component);
+  }
+}
+class PPWSelect extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+    var elSelect = this.createNode({
+      tag: 'select',
+      name: options.name,
+      classes: [this.namespacedClass('options'), ...options.classes]
+    });
+    options.options.forEach(option => {
+      var elOption = this.createNode({
+        tag: 'option',
+        value: option.value,
+        innerText: option.name,
+        selected: option.selected
+      });
+      elSelect.appendChild(elOption);
+    });
+   this.exposeComponent(elSelect);
+  }
+}
+class PPWOption extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+
+    var parentClasses = [];
+    if (options.parentClasses) {
+      parentClasses = options.parentClasses.map(c => this.namespacedClass(c));
+    }
+    var elOptionWrapper = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('option'), 'flex', 'align-items-center', ...parentClasses]
+    });
+    var elOption = this.createNode({
+      tag: 'input',
+      type: options.type ? options.type : 'radio',
+      name: options.name,
+      value: options.value,
+      id: 'opt-' + options.value,
+      classes: [this.namespacedClass(options.name), ...options.classes, 'visually-hidden'],
+      checked: options.checked
+    });
+    var elCaption = this.createNode({
+      tag: 'label',
+      for: 'opt-' + options.value,
+      innerHTML: options.caption
+    });
+    elOptionWrapper.appendChild(elOption);
+    elOptionWrapper.appendChild(elCaption);
+    this.exposeComponent(elOptionWrapper);
+  }
+}
+class PPWPanel extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+    var elPanel = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('panel'), ...options.classes]
+    });
+    
+    var titleConfig = {
+      tag: 'div',
+      classes: [this.namespacedClass('title')],
+      innerHTML: '<div class="small-label">' + options.title + '</div>'
+    };
+    if (options.validation) {
+      titleConfig.classes = [...titleConfig.classes, 'flex', 'align-items-center']
+    }
+    
+    var elTitle = this.createNode(titleConfig);
+
+    if (options.validation) {
+      var elValidation = this.createNode({
+        tag: 'div',
+        classes: [this.namespacedClass('validation'), 'flex', 'align-items-center', 'justify-content-center'],
+      });
+      var elValidationInner = this.createNode({
+        tag: 'span',
+        innerHTML: '?'
+      })
+      elValidation.appendChild(elValidationInner)
+      elTitle.appendChild(elValidation);
+      var elValidationText = this.createNode({
+        tag: 'div',
+        classes: [this.namespacedClass('validation-text')],
+        innerHTML: options.validationText
+      });
+      elValidation.appendChild(elValidationText)
+    }
+
+
+    elPanel.appendChild(elTitle);
+    var elOptions = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('options'), 'flex', 'align-items-center', 'flex-wrap']
+    })
+    elPanel.appendChild(elOptions);
+    this.exposeComponent(elPanel);
+    this.exposeData({
+      elOptions: elOptions
+    })
+  }
+}
+class PPWButton extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+    var additionalClasses = options.classes ? options.classes.map ( c => this.namespacedClass(c)) : []
+    var elButton = this.createNode({
+      tag: 'button',
+      classes: ['btn', 'v1', ...additionalClasses],
+      innerHTML: options.caption,
+      ariaLabel: options.caption.replace(/<[^>]*>?/gm, ''),
+    });
+    this.exposeComponent(elButton)
+  }
+}
+class PPWInputHiddenProperty extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+    var elInputHidden = this.createNode({
+      tag: 'input',
+      type: 'hidden',
+      classes: [this.namespacedClass('prop'), this.namespacedClass(options.name)],
+      name: (options.index!=undefined ? 'items[' + options.index + '][properties[' + options.name + ']]' : 'properties[' + options.name + ']'),
+      value: options.value
+    });
+    this.exposeComponent(elInputHidden);
+  }
+}
+class PPWInputHidden extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+    var elInputHidden = this.createNode({
+      tag: 'input',
+      type: 'hidden',
+      classes: [this.namespacedClass('prop'), this.namespacedClass(options.name)],
+      name: options.name,
+      value: options.value
+    });
+    this.exposeComponent(elInputHidden);
+  }
+}
+class PPWCustomizedAlert extends NodeElement {
+  constructor(ns, options) {
+    super(ns);
+    var elCustomizedAlert = this.createNode({
+      tag: 'div',
+      classes: [this.namespacedClass('customization-alert')]
+    });
+    var elRemove = new PPWButton(ns, {
+      caption: 'Remove',
+      classes: ['remove']
+    });
+    var elSpan = this.createNode({
+      tag: 'span',
+      innerHTML: options.caption
+    });
+    elCustomizedAlert.appendChild(elSpan);
+    elCustomizedAlert.appendChild(elRemove.component);
+    this.exposeData({
+      elRemove: elRemove.component
+    })
+    this.exposeComponent(elCustomizedAlert);
+  }
+}
+customElements.define('product-customization', ComponentProductCustomization);

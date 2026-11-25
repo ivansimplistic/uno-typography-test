@@ -1,0 +1,10 @@
+{% layout none %}
+{% paginate collection.products by 10 %}
+  {%- for product in collection.products -%}
+    {%- unless product.metafields.seo.hidden == 1 -%}
+      <div class="tb-multi-item keen-slider-slide">
+        {%- render 'product_card_atc', productCard: product -%}
+      </div>
+    {%- endunless -%}
+  {%- endfor -%}
+{% endpaginate %}

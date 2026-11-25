@@ -1,0 +1,258 @@
+---
+description: $s API, Custom Elements, AJAX injection, and JS conventions for UNO
+globs: "assets/**/*.js, assets/**/*.js.liquid"
+alwaysApply: false
+---
+
+# JS Component
+
+---
+
+## Two JS Patterns — Know When to Use Each
+
+### Pattern A: `$s` Global Singleton (for shared utilities)
+
+Add to `window.$s` in `assets/global.js.liquid` only when the utility is:
+- Needed across multiple sections/components
+- A pure function with no DOM dependency (e.g., `debounce`, `formatMoney`)
+- A theme-wide side effect (e.g., `openModal`, `cartSynchronize`)
+
+**Never** add section-specific logic to `$s`.
+
+### Pattern B: Custom Web Component (for every interactive UI element)
+
+All interactive UI must be a Custom Element. File lives in `assets/` as `{name}.js` or `{name}.js.liquid`.
+
+```js
+class MyComponent extends HTMLElement {
+  connectedCallback() {
+    // initialization here
+  }
+
+  disconnectedCallback() {
+    // cleanup listeners here
+  }
+}
+customElements.define('my-component', MyComponent);
+```
+
+---
+
+## `$s` API — Full Reference
+
+Use these existing methods; do NOT reinvent them:
+
+| Method | Purpose |
+|--------|---------|
+| `$s.debounce(fn, wait)` | Debounce function |
+| `$s.throttle(fn, limit)` | Throttle function |
+| `$s.scrollToElement(el, offset, behavior)` | Scroll with header offset compensation |
+| `$s.trapFocus(container, el)` | Stack-based focus trap (accessibility) |
+| `$s.removeTrapFocus()` | Pop focus trap stack |
+| `$s.openModal(content, css, opts)` | tingle.js modal |
+| `$s.closeModal()` | Close modal |
+| `$s.expand(panels)` / `$s.collapse(panels)` / `$s.toggle(panels)` | Animated panel |
+| `$s.showOverlay()` / `$s.hideOverlay()` | Page overlay |
+| `$s.showLoadingOverlay()` / `$s.hideLoadingOverlay()` | Loading spinner |
+| `$s.get(params)` / `$s.getJson(params)` / `$s.post(params)` | HTTP fetch wrappers |
+| `$s.getProducts(handles)` | Fetch product data by handle array |
+| `$s.fetchSectionsByIds(url, ids)` | Batch-fetch sections (chunks of 5 — Shopify limit) |
+| `$s.formatMoney(cents, format)` | Format price with currency conversion |
+| `$s.toCartCurrency(value)` | Convert to cart currency |
+| `$s.updateDynamicContent(container, html, selectors)` | Diff DOM by `[data-dynamic-content]` |
+| `$s.globalEval(html)` | Execute `<script>` tags from injected HTML |
+| `$s.addToCartSuccess()` / `$s.addToCartFail(data)` | ATC result handlers |
+| `$s.checkout(trigger, discountCode)` | Navigate to checkout |
+| `$s.cartSynchronize(cart)` | Hash-based cross-tab cart sync |
+| `$s.media.isLarge` / `.isMediumDown` / `.isSmall` / `.isMedium` | Responsive state |
+| `$s.matchHeight(elements)` | Equalize heights |
+| `$s.handleize(str)` | Handleize string |
+| `$s.digestMessage(message)` | SHA-256 async hash |
+| `$s.extend(target, source)` | Deep merge JS objects |
+| `$s.isVisible(element)` / `$s.isInViewport(element)` | Visibility checks |
+| `$s.calcEmToPx(el, emValue)` / `$s.calcRemToPx(remValue)` | Unit conversion helpers |
+| `$s.pauseAllMedia(container)` / `$s.pauseMedia(media)` / `$s.playMedia(media)` / `$s.resumeMedia(container)` | Pause/play YouTube, Vimeo, video, 3D model; `pauseMedia` marks playing HTML5 videos with `pausedWhilePlaying`, `resumeMedia` plays those |
+| `$s.hideScroll()` / `$s.showScroll()` | Body scroll lock |
+| `$s.preloadPage(url, getAsJson)` | Cached page prefetch |
+| `$s.getDataFromUrls(urls)` | Parallel fetch multiple URLs |
+| `window.$` | `document.querySelector` alias — NOT jQuery |
+
+---
+
+## AJAX Section Injection Pattern
+
+**Critical:** Always call `$s.globalEval(html)` after injecting Shopify section HTML. Without it, custom elements and inline scripts inside the injected content will NOT initialize.
+
+```js
+$s.getJson({
+  url: '?sections=my-section-id',
+  success: function(data) {
+    const html = data['my-section-id'];
+    document.body.insertAdjacentHTML('beforeend', html);
+    $s.globalEval(html);  // REQUIRED — do not omit
+  }
+});
+```
+
+---
+
+## `[data-dynamic-content]` Convention
+
+`$s.updateDynamicContent` replaces DOM nodes identified by `[data-dynamic-content]` attributes.
+
+- `data-dynamic-content="name"` — replaced on every update
+- `data-dynamic-content="once:name"` — replaced only on FIRST update; subsequent calls skip it
+
+Use `once:` for checkout buttons and other one-time-load elements (omitting it causes performance regressions — see v1.3.63 fix).
+
+---
+
+## i18n: All Strings via `window.lngg`
+
+Never hardcode user-visible strings in JS. Use `window.lngg.{key}` — see `locales.md` for the full convention.
+
+---
+
+## `.js.liquid` Files — Liquid in JS
+
+Use `.js.liquid` when you need Shopify context at render time:
+- `window.routes` (checkout URL, cart URL, etc.)
+- `settings.*` (theme settings flags)
+- `lngg.*` (translated strings) — but prefer `layout_common_scripts.liquid` for this
+
+```js
+// In assets/my_feature.js.liquid
+var isEnabled = {{ settings.my_feature_enabled | json }};
+var cartUrl = {{ routes.cart_url | json }};
+```
+
+**Note:** `.js.liquid` files are parsed as Liquid by Shopify CDN but AS JS by Theme Check. The `.theme-check.yml` ignores `LiquidHTMLSyntaxError` for `assets/*.js.liquid` because of this.
+
+---
+
+## Responsive Checks in JS
+
+Use `$s.media` for breakpoint-aware logic, NOT `window.matchMedia` directly:
+```js
+if ($s.media.isLarge) {
+  // desktop-only behavior
+}
+if ($s.media.isMediumDown) {
+  // tablet + mobile
+}
+```
+
+To react to breakpoint changes, listen to the `mediaChange` event on `window`:
+```js
+window.addEventListener('mediaChange', function() {
+  if ($s.media.isLarge) {
+    // recalculate layout for desktop
+  }
+});
+```
+
+---
+
+## Inline Scripts in Section Files
+
+For small amounts of section-specific JS (under 10 lines), use `<script type="module">` inline instead of a separate file. Module scripts load deferred by design and guarantee that `defer`-loaded libraries (like `$s`) are available:
+
+```liquid
+<script type="module">
+  const section = document.querySelector('#shopify-section-{{ section.id }}');
+  window.sectionSettings = {{ section.settings | json }};
+</script>
+```
+
+**Rules:**
+- Under 10 lines → inline `<script type="module">` is acceptable
+- 10 or more lines → dedicated `assets/{name}.js.liquid` file with `defer`
+- Inline blocks: OK for passing Liquid data to `window` globals; do NOT put event listeners or DOM queries inline
+
+---
+
+## Passing Liquid Data to JS
+
+Always use the `| json` filter — never manually construct JS strings from Liquid values:
+
+```liquid
+{% comment %} ✅ As a data attribute {% endcomment %}
+<div data-product="{{ product | json | escape }}"></div>
+
+{% comment %} ✅ As a window global {% endcomment %}
+<script type="module">
+  window.cartSettings = {
+    cartType: {{ settings.cart_type | json }},
+    moneyFormat: {{ shop.money_format | json }}
+  };
+</script>
+```
+
+---
+
+## Section Scoping
+
+Always scope JS queries to the section container — not global class selectors:
+
+```js
+// ✅ Correct — scoped to this section instance
+const section = document.querySelector('#shopify-section-{{ section.id }}');
+const items = section.querySelectorAll('[data-item]');
+
+// ❌ Wrong — selects ALL instances on the page
+const items = document.querySelectorAll('.my-item');
+```
+
+---
+
+## Shopify Design Mode
+
+The theme editor runs with `Shopify.designMode === true`. AJAX-deferred sections (side cart, mobile menu, mega menus) must be pre-rendered in the editor — they aren't triggered by user interaction in design mode.
+
+In `theme.liquid`, pre-render them conditionally:
+```liquid
+{%- if request.design_mode -%}
+  {% section 'mobile_menu' %}
+  {% section 'side_cart' %}
+{%- endif -%}
+```
+
+In JS, gate editor-only behavior behind the flag:
+```js
+if (Shopify.designMode) {
+  // skip deferred loading, pre-initialize components, etc.
+}
+```
+
+---
+
+## Timers — Prefer MutationObserver or Promise
+
+Avoid `setInterval` and `setTimeout` for UI-reactive logic. They cause glitches and delayed updates. Use `MutationObserver` or Promises instead:
+
+```js
+// ❌ Polling — unpredictable timing, causes flicker
+setTimeout(() => updatePrice(), 300);
+
+// ✅ React to DOM changes immediately
+const observer = new MutationObserver(() => updatePrice());
+observer.observe(priceContainer, { childList: true, subtree: true });
+```
+
+Use `setTimeout` only for intentional delays (e.g., animation sequencing), never for waiting on DOM state.
+
+---
+
+## Anti-Patterns
+
+- ❌ `console.log`, `console.debug`, or `debugger` (enforced by CI)
+- ❌ jQuery (`$()`) — `window.$` is `querySelector`, not jQuery
+- ❌ Forgetting `$s.globalEval(html)` after AJAX injection
+- ❌ Hardcoded user-visible strings in JS (use `lngg.*`)
+- ❌ Using `window.matchMedia` instead of `$s.media.*`
+- ❌ Fetching more than 5 sections in one `?sections=` request (Shopify limit — use `$s.fetchSectionsByIds`)
+- ❌ Using `setInterval`/`setTimeout` to wait for DOM state — use `MutationObserver`
+- ❌ Global class selectors (`document.querySelectorAll('.my-class')`) — always scope to `#shopify-section-{id}`
+- ❌ Manually constructing JS strings from Liquid values — always use `| json`
+- ❌ Putting 10+ lines of logic in an inline `<script>` block — use a `.js.liquid` asset file
+- ❌ Using `var` — use `const`/`let`

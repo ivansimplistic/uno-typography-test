@@ -1,0 +1,143 @@
+/**
+---------------------------------------------------------------
+CUSTOM FONTS
+---------------------------------------------------------------
+**/
+@font-face {
+  font-family: 'Round_Monogram_Right';
+  src: url({{ 'Round_Monogram_Right.woff2' | asset_url }}) format('woff2'),
+      url({{ 'Round_Monogram_Right.woff' | asset_url }}) format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Round_Monogram_Left';
+  src: url({{ 'Round_Monogram_Left.woff2' | asset_url }}) format('woff2'),
+      url({{ 'Round_Monogram_Left.woff' | asset_url }}) format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Round_Monogram_Center';
+  src: url({{ 'Round_Monogram_Center.woff2' | asset_url }}) format('woff2'),
+      url({{ 'Round_Monogram_Center.woff' | asset_url }}) format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}    
+
+
+/**
+---------------------------------------------------------------
+GENERAL STYLES
+---------------------------------------------------------------
+**/
+.ppw-hide {visibility: hidden !important;}
+.ppw-trigger {margin-bottom: 3rem;}
+.ppw-trigger-option {margin-bottom: 3rem;}
+.ppw-trigger-option input { margin-bottom: 0; margin-right: .5em; -moz-appearance:initial; }
+.ppw-trigger-option input + label {display: inline-block; width: auto; font-size: 1.5rem; font-family: {{settings.button_family}}; border: {{settings.button_border_thickness}}px solid; border-radius: {{settings.button_radius}}em; padding-left: {{settings.button_padding_horizontal}}em; padding-right: {{settings.button_padding_horizontal}}em; padding-top: {{settings.button_padding_vertical}}em; padding-bottom: {{settings.button_padding_vertical}}em; text-transform: {{settings.button_transform}}; letter-spacing: {{settings.button_letter_spacing | divided_by: 10.00}}em; font-weight: {{settings.button_text_thickness}}; {% if settings.button_shadow != 'none' %}box-shadow: 2px 2px {{settings.button_shadow}} rgba(0,0,0,0.2);{% endif %} display: inline-block; line-height: 1; text-align: center; text-decoration: none; cursor: pointer; -webkit-transition: all var(--animation-speed-fast) ease-out; -moz-transition: all var(--animation-speed-fast) ease-out; -o-transition: all var(--animation-speed-fast) ease-out; -ms-transition: all var(--animation-speed-fast) ease-out; transition: all var(--animation-speed-fast) ease-out;}
+.ppw-trigger-option input:checked + label { background-color: var(--scheme-text-color); color: var(--scheme-background-color); }
+.ppw-trigger-option.disabled input + label,
+.ppw-trigger-option input:disabled + label { cursor: default; border-color: #aaa; color: #aaa;  }
+.ppw-trigger.btn {--scheme-buttons-label: var(--scheme-background-color); --scheme-buttons-background: var(--scheme-text-color);}
+
+.ppw-form { margin: 3rem 0; }
+
+@media (min-width: {{settings.breakpoint_tablet | plus: 1}}px) {
+.ppw-panel:not(.ppw-panel-input).ppw-panel.ppw-panel-style,
+.ppw-panel.ppw-panel-colors,
+.ppw-panel.ppw-panel-monograms,
+.ppw-panel.ppw-panel-fonts { display: flex; }
+.ppw-panel.ppw-panel-style .ppw-title,
+.ppw-panel.ppw-panel-colors .ppw-title,
+.ppw-panel.ppw-panel-monograms .ppw-title,
+.ppw-panel.ppw-panel-fonts .ppw-title {width: 5.5em; flex-shrink: 0;}
+}
+
+.ppw-blocker { width: 100%; height: 6rem; position: absolute;; }
+
+/**
+---------------------------------------------------------------
+CUSTOMIZATION WRAPPER
+---------------------------------------------------------------
+**/
+.ppw.ppw-wrapper .ppw-canvas { width: 100%; height: 100%; position: relative; }
+.ppw.ppw-wrapper .ppw-canvas .ppw-img-wrapper { width: 100%; height: 100%; overflow: hidden; position: relative; }
+.ppw.ppw-wrapper .ppw-canvas img { width: 100%; }
+.ppw.ppw-wrapper .ppw-canvas .ppw-custom-text { text-shadow: 1px 1px 1px rgb(255 255 255 / 40%); position: absolute; top: var(--pos-top); left: var(--pos-left); transform: translate(-50%, -50%); z-index: 10; }
+/* WRAPPER INLINE */
+.ppw.ppw-wrapper.mode-inline { position: absolute; top:50%; left: 50%; width: 80%; transform: translate(-50%, -50%); box-shadow: 0px 0px 1.5em 0.6em #969595;  z-index: 20; display: none; }
+{% comment %}
+inline preview disabled because it doesn't look good
+.ppw.ppw-wrapper.mode-inline.active { display: block; }
+{% endcomment %}
+/* WRAPPER POPUP */
+.ppw-popup { width: 98rem; z-index: 100000; max-width: 100%;}
+.ppw-popup .ppw-controls-wrapper {padding: 2em;}
+.ppw-popup .ppw.ppw-wrapper .ppw-canvas img {height: 100%; object-fit: cover;}
+.ppw-popup .ppw.ppw-wrapper {height: 100%;}
+.ppw-popup .ppw.ppw-wrapper .ppw-canvas .ppw-img-wrapper {height: 100%;}
+
+@media (min-width: {{settings.breakpoint_mobile | plus: 1}}px) {
+.ppw-popup .ppw-popup-wrapper {max-height: 95vh;}
+.ppw-popup .ppw-controls-wrapper {max-height: 95vh; overflow-y: auto;}
+.ppw-popup-open .tingle-modal__close {top: 0.5em; right: 0.5em;}
+}
+@media all and (max-width: {{ settings.breakpoint_mobile}}) {
+  .ppw-popup { width: 100%; height: 100%; }
+  .ppw-popup .ppw-controls-wrapper { padding: 1em; }
+}
+
+
+/** CUSTOM **/
+.ppw.ppw-wrapper.style-text .ppw-text { font-family: var(--font-family); font-size: var(--font-size); color: var(--color); }
+.ppw.ppw-wrapper.style-monogram .ppw-monogram { font-family: var(--font-family); font-size: var(--font-size); color: var(--color); }
+.ppw.ppw-wrapper.style-monogram .ppw-text { display: none; }
+.ppw.ppw-wrapper .ppw-text { text-align: center; } 
+.ppw.ppw-wrapper.style-text .ppw-monogram { display: none; }
+.ppw.ppw-wrapper.monogram-vertical span { display: block; text-align: center; }
+.ppw.ppw-wrapper.monogram-vertical span::after { display: block; content: ''; width: 5rem; height: 5px; background: var(--color); margin: .3em 0 .1em; }
+.ppw.ppw-wrapper.monogram-vertical span:last-of-type:after { display: none; }
+
+
+/**
+---------------------------------------------------------------
+CUSTOMIZATION FORM (INJECTED)
+---------------------------------------------------------------
+**/
+.ppw-form { display: none; }
+.ppw-form.active { display: block; }
+/* panels */
+.ppw-panel { margin: 1em 0; }
+.ppw-panel .ppw-title {margin: 1em 0 0.5em;}
+.ppw-panel .ppw-options {flex: 1; justify-content: flex-end;}
+.ppw-panel .ppw-options .field,
+.ppw-panel .ppw-options select {max-width: 32rem;}
+.ppw-panel .ppw-option {display: inline-block; margin-right: .8em; margin-bottom: .5em;}
+.ppw-panel .ppw-option label {border-radius: 5em; border: 1px solid rgba(0,0,0,.1); padding: 0.2em 1em; -webkit-transition: all var(--animation-speed-fast) linear; -moz-transition: all var(--animation-speed-fast) linear; -o-transition: all var(--animation-speed-fast) linear; -ms-transition: all var(--animation-speed-fast) linear; transition: all var(--animation-speed-fast) linear;}
+.not-mobile .ppw-panel .ppw-option input:not(:checked) + label:hover {border-color: rgba(0,0,0,.5);}
+.ppw-panel .ppw-option input:checked + label {border-color: var(--scheme-background-color); box-shadow: 0 0 0 2px;}
+
+.ppw-panel .ppw-inputs-wrapper {position: relative; border-radius: {{settings.fields_border_radius}}em; width: 100%; }
+.ppw-panel .ppw-inputs-wrapper:before {content: ''; position: absolute; top: 0; left: 0; right: 0; border-radius: inherit; bottom: 0; border: {{settings.fields_border_thickness}}px solid; opacity: {{settings.fields_border_opacity | divided_by: 100.00}};}
+.ppw-panel .ppw-inputs-wrapper .ppw-input-wrapper { position: relative; padding: 0 var(--fields-padding-horizontal); }
+.ppw-panel .ppw-inputs-wrapper .ppw-input-wrapper .ppw-counter { font-size: .7em; color: #999; position: absolute;  z-index: 1; top: 50%; right: var(--fields-padding-horizontal); transform: translateY(-50%); text-align: right; }
+.ppw-panel .ppw-inputs-wrapper .ppw-input-wrapper input { outline: none !important; outline-width: 0 !important; border: 0; background: transparent; border-bottom: 1px solid rgba(0,0,0,0.1); padding-left: 0; padding-right: 2em; }
+.ppw-panel .ppw-inputs-wrapper .ppw-input-wrapper input::placeholder { font-size: .9em; color: #999; }
+.ppw-panel .ppw-inputs-wrapper .ppw-input-wrapper:last-child input { border: 0;  }
+.ppw-panel .ppw-title .ppw-validation { cursor: pointer; position: relative; display: inline-block; position: relative; top: -0.1em; color: var(--scheme-background-color); background: var(--scheme-text-color); border-radius: 50%; width: 1.8rem; height: 1.8rem; line-height: 1em; text-align: center; margin-left: .5em; font-weight: 700; font-size: .8em; padding: .3em; }
+.ppw-panel .ppw-title .ppw-validation .ppw-validation-text { position: absolute; top: -0.2em; font-size: 1.3rem; font-weight: 400; visibility: hidden; line-height: 1.4; opacity: 0; color: var(--scheme-background-color); background: var(--scheme-text-color); border-radius: .3em; padding: .2em .7em; z-index: 2; left: calc(100% + 0.5em); max-width: min(20em, 80vw); width: max-content; -webkit-transition: all 0.2s linear; -moz-transition: all 0.2s linear; -o-transition: all 0.2s linear; -ms-transition: all 0.2s linear; transition: all 0.2s linear;}
+.not-mobile .ppw-panel .ppw-title .ppw-validation:hover .ppw-validation-text { visibility: visible; opacity: 1;}
+.ppw-panel .ppw-title .ppw-validation .ppw-validation-text ul { padding: 0; margin: 0; list-style-type: none; font-size: .8em; text-align: left; }
+.ppw-panel .ppw-title .ppw-validation .ppw-validation-text ul li { margin: .5em 0; }
+.ppw-form.style-text .ppw-panel-monograms { display: none; }
+.ppw-form.style-text .ppw-panel-input { display: none; }
+.ppw-form.style-monogram .ppw-panel-fonts { display: none; }
+.ppw-form.style-monogram .ppw-panel-input-multiline { display: none; }
+.btn + .ppw-customization-alert {margin-top: -1.5rem;}
+.ppw-customization-alert {margin-bottom: 3rem; font-weight: 700;}
+.ppw-customization-alert .btn {border: 0; padding: 0; font-size: inherit; font-weight: 400; box-shadow: none; background: transparent; color: var(--scheme-text-color); text-decoration: underline;}
+.ppw-scroll-warning { text-align: center; text-transform: uppercase; font-weight: bold; letter-spacing: .025em; font-size: .9em; padding: 0.5em;color: #6f9dab;}

@@ -1,0 +1,61 @@
+<script src="{{ 'recently_viewed.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign cardsColorScheme = ''
+  unless block.settings.ignore_color_scheme
+    assign cardsColorScheme = block.settings.cards_color_scheme | prepend: 'color-'
+  endunless
+-%}
+<recently-viewed
+  data-async-source
+  data-product-handle="{{ product.handle }}"
+  data-limit="{{ block.settings.limit | default: 10 }}"
+  data-mode="display"
+  data-content-color-scheme=""
+  data-cards-color-scheme="{{ cardsColorScheme }}"
+  data-filter-label="{{ block.settings.filter_label | escape }}"
+  {% if section.location == 'template' %}data-card-title-heading{% endif %}
+  {{ block.shopify_attributes }}
+></recently-viewed>
+{% schema %}
+{
+  "name": "Recently Viewed Cards",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Recently Viewed Cards",
+      "blocks": []
+    }
+  ],
+  "settings": [
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "u",
+      "label": "Products limit",
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "filter_label",
+      "label": "Filter label",
+      "info": "Used when the parent Grid/Slider has block filters enabled. Blocks that share the same label are grouped. Leave blank to group them under Others."
+    },
+    {
+      "type": "checkbox",
+      "id": "ignore_color_scheme",
+      "label": "Cards inherit color scheme",
+      "default": true
+    },
+    {
+      "visible_if": "{{ block.settings.ignore_color_scheme == false }}",
+      "type": "color_scheme",
+      "id": "cards_color_scheme",
+      "label": "Cards color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

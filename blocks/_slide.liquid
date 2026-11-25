@@ -1,0 +1,27 @@
+<div class="tb-multi-item keen-slider-slide" id="block-{{ block.id }}" data-filter-label="{{ block.settings.filter_label | escape }}" {{ block.shopify_attributes }}>
+  <div class="grid">
+  {%- content_for 'blocks' -%}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Custom Slide",
+  "tag": null,
+  "blocks": [{"type": "@app"}, {"type": "@theme"}],
+  "presets": [
+    {
+      "name": "Custom Slide",
+      "blocks": [
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "filter_label",
+      "label": "Filter label",
+      "info": "Used when the parent Grid/Slider has block filters enabled. Blocks that share the same label are grouped. Leave blank to group them under Others."
+    }
+  ]
+}
+{% endschema %}

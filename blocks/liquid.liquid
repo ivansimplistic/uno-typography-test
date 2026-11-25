@@ -1,0 +1,31 @@
+<div class="grid-item{% if block.settings.auto_width %} tb-item{% endif %}"{% if block.settings.auto_width %} style="--width-desktop: auto; --width-tablet: auto; --width-mobile: auto;"{% endif %}>
+  {%- render 'richtext_blocks', blockType: 'content_liquid', block: block -%}
+</div>
+{% schema %}
+{
+  "name": "Liquid code",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Liquid code",
+      "category": "Content",
+      "blocks": [
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "liquid",
+      "label": "Liquid code"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_width",
+      "label": "Auto width",
+      "default": false,
+      "info": "Sizes the block to its content. Off keeps the full row."
+    }
+  ]
+}
+{% endschema %}

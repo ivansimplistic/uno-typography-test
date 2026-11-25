@@ -1,0 +1,105 @@
+if (!customElements.get('recently-viewed')) {
+  class RecentlyViewed extends HTMLElement {
+
+    /**
+      * Stores product handles in a cookie and injects recently viewed cards
+      * into the parent slider/grid (async source marker).
+      */
+    constructor() {
+      super();
+
+      this.productHandle = this.dataset.productHandle;
+      this.limit = parseInt(this.dataset.limit, 10) || 10;
+      this.cookieName = 'shopify_recently_viewed';
+      this.recentlyViewed = this.getRecentlyViewed();
+      this.recordRecentlyViewed(this.productHandle);
+      if (this.dataset.mode && this.dataset.mode.indexOf('display') > -1) {
+        this.showRecentlyViewed();
+      }
+    }
+
+    recordRecentlyViewed(handle) {
+      if (handle) {
+        var position = this.recentlyViewed.indexOf(handle);
+        if (position === -1) {
+          this.recentlyViewed.unshift(handle);
+        } else {
+          this.recentlyViewed.splice(position, 1);
+          this.recentlyViewed.unshift(handle);
+        }
+        // Keep one extra so display can still show `limit` cards after excluding the current product.
+        this.recentlyViewed = this.recentlyViewed.splice(0, this.limit + 1);
+        this.writeRecentlyViewed();
+      }
+    }
+
+    getRecentlyViewed() {
+      var cookieValue = Cookies.get(this.cookieName);
+      return cookieValue ? cookieValue.split(' ') : [];
+    }
+
+    removeHandle(handle) {
+      var position = this.recentlyViewed.indexOf(handle);
+      if (position !== -1) {
+        this.recentlyViewed.splice(position, 1);
+        this.writeRecentlyViewed();
+      }
+    }
+    
+    writeRecentlyViewed() {
+      Cookies.set(this.cookieName, this.recentlyViewed.join(" "), { expires: 7 });
+    }
+
+    showRecentlyViewed() {
+      var awaitRoot = this.closest('[data-await-async-sources]');
+      var itemsContent = this.closest('.items-wrapper');
+      var handles = this.recentlyViewed
+        .filter(x => x != this.productHandle)
+        .slice(0, this.limit);
+      var handlesUrls = handles.map(handle=>{return { handle, url: routes.products_url + '/' + handle + '?sections=product_card_ajax'}});
+      var urls = handlesUrls.map(x=>{ return x.url});
+
+      $s.getDataFromUrls(urls).then(data=> {
+        var html = '';
+        handlesUrls.forEach(x=>{
+          var handle = x.handle;
+          var url = x.url;
+          var parser = new DOMParser();
+          if (data[url]) {
+            try {
+              var ajaxHtml = JSON.parse(data[url]).product_card_ajax;
+              var itemDoc = parser.parseFromString(ajaxHtml, 'text/html');
+              var wrap = itemDoc.querySelector('.product-card-ajax');
+              var slide = wrap && wrap.querySelector('.keen-slider-slide, .tb-multi-item, .grid-item');
+              if (!slide && wrap) slide = wrap.firstElementChild;
+              if (slide) {
+                var card = slide.querySelector('.product-card');
+                if (card) {
+                  $s.asyncCards.applyColorScheme(card, this.dataset.cardsColorScheme, this.dataset.contentColorScheme);
+                  if (this.hasAttribute('data-card-title-heading')) $s.asyncCards.applyTitleHeading(card);
+                }
+                $s.asyncCards.stampFilterLabel(slide, this);
+                html += slide.outerHTML;
+              } else {
+                this.removeHandle(handle);
+              }
+            } catch (e) {
+              console.error(e);
+            }
+          } else {
+            this.removeHandle(handle);
+          }
+        });
+        if (html != '' && itemsContent) {
+          html = itemsContent.classList.contains('keen-slider') ? html : html.replaceAll('keen-slider-slide', 'grid-item');
+          this.insertAdjacentHTML('beforebegin', html);
+        }
+        $s.asyncCards.notifyFiltersUpdated(this);
+        this.remove();
+        $s.asyncCards.settleSliderSource(awaitRoot);
+      });
+    }
+
+  }
+  customElements.define('recently-viewed', RecentlyViewed);
+}

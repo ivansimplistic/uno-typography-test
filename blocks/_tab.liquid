@@ -1,0 +1,64 @@
+{%- liquid
+  if block.settings.title != blank
+    assign tabTitle = block.settings.title | strip
+  else
+    assign tabTitle = 'tabs.list_label' | t
+  endif
+-%}
+<button
+  class="util-tab"
+  type="button"
+  role="tab"
+  aria-selected="false"
+  tabindex="-1"
+  id="btn-{{ block.id }}"
+  aria-controls="panel-{{ block.id }}"
+  {{ block.shopify_attributes }}
+>{{ tabTitle }}</button>
+{% comment %}Split marker consumed by parent tabs block to separate buttons from panels{% endcomment %}
+<!--@uno-tabs-split-->
+<div
+  tabindex="0"
+  role="tabpanel"
+  id="panel-{{ block.id }}"
+  aria-labelledby="btn-{{ block.id }}"
+  hidden="hidden"
+>
+  <div class="tab-content richtext-wrap">
+    <div class="grid">{% content_for 'blocks' %}</div>
+  </div>
+</div>
+<!--@uno-tabs-split-->
+
+{% schema %}
+{
+  "name": "Tab",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "@theme"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tab",
+      "blocks": [
+        {
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Tab label",
+      "default": "Tab"
+    }
+  ]
+}
+{% endschema %}

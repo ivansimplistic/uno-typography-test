@@ -1,0 +1,128 @@
+---
+description: UNO add-on feature flags, conditional asset loading, and app integration patterns
+globs: "assets/auto_addons*, assets/cross_up_sells*, assets/bundles*, assets/bundle_builder*, layout/theme.liquid, config/settings_schema.json"
+alwaysApply: false
+---
+
+# Add-On Integration
+
+---
+
+## Add-On Architecture
+
+Add-ons are **opt-in, isolated features** controlled entirely by theme settings flags. The base theme loads nothing by default. Each add-on has:
+1. A boolean setting in `config/settings_schema.json`
+2. Conditional asset loading in `layout/theme.liquid`
+3. One or more `.js.liquid` files in `assets/`
+4. Optional CSS in `assets/`
+
+---
+
+## Available Add-Ons
+
+| Add-On | Setting Flag | Assets Loaded |
+|--------|-------------|--------------|
+| Promotions | `settings.promo_enable_addon` | `auto_addons.js` |
+| Cross-sell / Up-sell | `settings.upsells_enable_addon` | `cross_up_sells.js`, `bundles.js` |
+| Personalization | `settings.personalization_enable_addon` | `bundles.js` |
+| Bundle Builder | `settings.bundlebuilder_enable_addon` | `bundle_builder.css`, `bundle_builder.js` |
+| Subscriptions | `settings.subscriptions_enabled` | (logic inside `global.js.liquid`) |
+
+---
+
+## Conditional Loading Pattern
+
+In `layout/theme.liquid`:
+```liquid
+{% if settings.promo_enable_addon %}
+  <script src="{{ 'auto_addons.js' | asset_url }}" defer="defer"></script>
+{% endif %}
+
+{% if settings.upsells_enable_addon %}
+  <script src="{{ 'cross_up_sells.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'bundles.js' | asset_url }}" defer="defer"></script>
+{% endif %}
+```
+
+Note: `bundles.js` is shared between the upsells and personalization add-ons. When both flags are on, it loads only once because Shopify deduplicates assets by URL.
+
+---
+
+## Subscriptions (Selling Plans)
+
+The subscriptions add-on is embedded in `global.js.liquid` rather than a separate file because it integrates with the core cart flow. When `settings.subscriptions_enabled`:
+- Selling plan selectors appear on the PDP
+- Cart line items include `selling_plan` attribute
+- Works with ReCharge and Shopify native Selling Plans
+
+**Do not move the selling plan logic to a separate file** without updating the conditional loading and ensuring `global.js.liquid` still works without it.
+
+---
+
+## `bundles.js` — Shared Bundle Logic
+
+`bundles.js.liquid` is used by both cross-sell/upsell and personalization add-ons. It defines the `product-bundle-price` custom element and bundle validation logic.
+
+Bundle validation:
+- Runs automatically on cart updates
+- Removes incomplete bundles (missing required products from a bundle set)
+- Has a corresponding Shopify UI Extension for checkout-level validation
+
+---
+
+## Adding a New Add-On
+
+1. Create `assets/my_addon.js.liquid` (and `my_addon.css` if needed)
+2. Add a boolean setting to `config/settings_schema.json`:
+   ```json
+   {
+     "type": "checkbox",
+     "id": "my_addon_enable",
+     "label": "t:settings_schema.my_addon.enable_label",
+     "default": false,
+     "info": "t:settings_schema.my_addon.enable_info"
+   }
+   ```
+3. Add conditional loading in `layout/theme.liquid`:
+   ```liquid
+   {% if settings.my_addon_enable %}
+     <script src="{{ 'my_addon.js' | asset_url }}" defer="defer"></script>
+   {% endif %}
+   ```
+4. Add the label and info strings to `locales/en.default.json`
+5. Update `CHANGELOG.md`
+
+**Default must always be `false`** — new add-ons should never auto-enable on existing client stores.
+
+---
+
+## App Integration (Shopify Apps)
+
+For Shopify App integrations (reviews, subscriptions, wishlists, etc.):
+- Use `type: "@app"` blocks in section schemas to allow app block placement
+- App-specific CSS/JS is loaded by the app itself via the Shopify app extension system
+- DO NOT hardcode app-specific logic in base theme files
+- If an app requires Liquid markup, add it as an optional include guarded by a setting flag
+
+**Exception:** Shopify's native Search & Discovery app powers collection filters — its integration is baked into `collection_main.liquid` and is always active.
+
+---
+
+## Promotions Add-On (`auto_addons.js`)
+
+Handles automatic promotions (BOGO, free gift, tiered discounts). It:
+- Listens to cart events
+- Makes cart AJAX calls to apply/remove promotions
+- Updates the side cart UI via `$s.updateDynamicContent`
+
+If you add UI elements that interact with cart totals, ensure they work when this add-on is both enabled and disabled.
+
+---
+
+## Anti-Patterns
+
+- ❌ Add-on setting defaulting to `true` — always `false`
+- ❌ Mixing add-on logic with base theme logic in non-add-on files
+- ❌ Assuming `bundles.js` is always loaded — it's only loaded when upsells or personalization are on
+- ❌ Hardcoding app-specific API keys or identifiers in theme files
+- ❌ Loading add-on assets unconditionally in `theme.liquid`

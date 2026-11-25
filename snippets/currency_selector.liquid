@@ -1,0 +1,107 @@
+{%- if localization.available_countries.size > 1 -%}
+  {%- assign formId = section.id | split: '__' | last | prepend: 'currency_selector_' -%}
+  {%- form 'localization', id: formId, class: 'localization-selector' -%}
+    <div class="localization-selector-content">
+      <select name="country_code" id="CountrySelector-{{ formId }}" class="localization-currency label-cover" aria-label="{{ 'currency_selector.change_currency_caption' | t | escape }}">
+        {%- if settings.currency_selector_group_by_market -%}
+          {%- liquid
+            assign selectedKey = localization.country.market.id | append: ':' | append: localization.country.currency.iso_code
+            assign keysCsv = ''
+            assign seenKeys = ''
+            assign metaCsv = ''
+
+            for country in localization.available_countries
+              assign groupKey = country.market.id | append: ':' | append: country.currency.iso_code
+              assign keysCsv = keysCsv | append: groupKey | append: ','
+
+              assign groupToken = '|' | append: groupKey | append: '|'
+              unless seenKeys contains groupToken
+                assign seenKeys = seenKeys | append: groupToken
+                assign metaCsv = metaCsv | append: groupKey | append: '~~' | append: country.iso_code | append: '~~' | append: country.name | append: '~~' | append: country.currency.iso_code | append: '~~' | append: country.currency.symbol | append: '~~' | append: country.market.handle | append: '||'
+              endunless
+            endfor
+
+            assign uniqueKeys = keysCsv | split: ',' | uniq
+            assign metaEntries = metaCsv | split: '||'
+          -%}
+          {%- for groupKey in uniqueKeys -%}
+            {%- if groupKey == blank -%}
+              {%- continue -%}
+            {%- endif -%}
+            {%- liquid
+              assign haystack = ',' | append: keysCsv
+              assign needle = ',' | append: groupKey | append: ','
+              assign groupCount = haystack | split: needle | size | minus: 1
+
+              assign optionIso = ''
+              assign optionName = ''
+              assign optionCurrency = ''
+              assign optionSymbol = ''
+              assign optionHandle = ''
+              for meta in metaEntries
+                if meta == blank
+                  continue
+                endif
+                assign fields = meta | split: '~~'
+                if fields[0] == groupKey
+                  assign optionIso = fields[1]
+                  assign optionName = fields[2]
+                  assign optionCurrency = fields[3]
+                  assign optionSymbol = fields[4]
+                  assign optionHandle = fields[5]
+                  break
+                endif
+              endfor
+
+              assign inGroup = false
+              if groupKey == selectedKey
+                assign inGroup = true
+                assign optionIso = localization.country.iso_code
+              endif
+            -%}
+            <option value="{{ optionIso }}"{% if inGroup %} selected="selected"{% endif %}>
+              {%- if groupCount > 1 -%}
+                {%- liquid
+                  assign marketLabel = optionHandle | replace: '-', ' '
+                  if marketLabel.size <= 3
+                    assign marketLabel = marketLabel | upcase
+                  else
+                    assign words = marketLabel | split: ' '
+                    assign marketLabel = ''
+                    for word in words
+                      assign wordLabel = word | capitalize
+                      assign marketLabel = marketLabel | append: wordLabel
+                      unless forloop.last
+                        assign marketLabel = marketLabel | append: ' '
+                      endunless
+                    endfor
+                  endif
+                -%}
+                {{ marketLabel }} ({{ optionCurrency }} {{ optionSymbol }})
+              {%- else -%}
+                {{ optionName }} ({{ optionCurrency }} {{ optionSymbol }})
+              {%- endif -%}
+            </option>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for country in localization.available_countries -%}
+            <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected="selected"{% endif %}>
+              {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+            </option>
+          {%- endfor -%}
+        {%- endif -%}
+      </select>
+      <label for="CountrySelector-{{ formId }}" class="flex align-items-center">
+        <img alt="{{ localization.country.currency.iso_code | escape }}" src="https://cdn.shopify.com/shopifycloud/web/assets/v1/{% render 'icons_flags', iso_code: localization.country.currency.iso_code %}" width="32" height="24" />
+        <span>{{ localization.country.currency.iso_code }}</span>
+        {%- render 'icons', icon: 'chevron-down' -%}
+      </label>
+    </div>
+    <input type="hidden" name="return_to" value="{{ request.path }}">
+    <script type="module">
+      document.getElementById('CountrySelector-{{ formId }}').addEventListener('change', (e) => {
+        e.target.form.submit()
+      })
+    </script>
+  {%- endform -%}
+{%- endif -%}

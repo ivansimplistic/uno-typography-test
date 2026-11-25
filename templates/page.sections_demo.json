@@ -1,0 +1,871 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "demo_page_hero": {
+      "type": "page_hero",
+      "blocks": {
+        "breadcrumb": {
+          "type": "breadcrumb",
+          "settings": {
+            "placement": "inside",
+            "color_scheme": "scheme-1",
+            "color_scheme_mobile": "scheme-1"
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {
+            "title": "Page Hero [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>"
+          }
+        },
+        "text": {
+          "type": "richtext",
+          "settings": {
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "buttons": {
+          "type": "button",
+          "settings": {
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button_2": "Link style",
+            "link_2": "/",
+            "cta_style2": "link"
+          }
+        }
+      },
+      "block_order": [
+        "breadcrumb",
+        "title",
+        "text",
+        "buttons"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_richtext": {
+      "type": "richtext",
+      "blocks": {
+        "badge": {
+          "type": "content_badge",
+          "settings": {
+            "badge": "Highlight badge",
+            "style": "pill"
+          }
+        },
+        "eyebrow": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Eyebrow</p>",
+            "text_style": "subheading"
+          }
+        },
+        "title": {
+          "type": "content_title",
+          "settings": {
+            "title": "Richtext [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>"
+          }
+        },
+        "text": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Body with [[highlight]] and a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "buttons": {
+          "type": "content_button",
+          "settings": {
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button_2": "Link style",
+            "link_2": "/",
+            "cta_style2": "link"
+          }
+        },
+        "accordion": {
+          "type": "accordion_item",
+          "settings": {
+            "title": "Accordion with [hi]highlight[/hi]",
+            "content": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "liquid": {
+          "type": "content_liquid",
+          "settings": {
+            "liquid": "<p>Liquid HTML: <span class=\"highlight\">highlight</span> and <span class=\"muted-text\">muted</span>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "badge",
+        "eyebrow",
+        "title",
+        "text",
+        "buttons",
+        "accordion",
+        "liquid"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_image_text": {
+      "type": "image_text",
+      "blocks": {
+        "badge": {
+          "type": "content_badge",
+          "settings": {
+            "badge": "Highlight badge",
+            "style": "pill"
+          }
+        },
+        "eyebrow": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Eyebrow</p>",
+            "text_style": "subheading"
+          }
+        },
+        "title": {
+          "type": "content_title",
+          "settings": {
+            "title": "Image+Text [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>"
+          }
+        },
+        "text": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Body with [[highlight]] and a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "buttons": {
+          "type": "content_button",
+          "settings": {
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button_2": "Link style",
+            "link_2": "/",
+            "cta_style2": "link"
+          }
+        }
+      },
+      "block_order": [
+        "badge",
+        "eyebrow",
+        "title",
+        "text",
+        "buttons"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_collage": {
+      "type": "collage",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "title": "Collage [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Link style",
+            "cta_style": "link",
+            "content_color_scheme": "scheme-1",
+            "tint_opacity": 0
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "title": "Collage [hi]highlight[/hi] and [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "cta_style": "btn",
+            "content_color_scheme": "scheme-1",
+            "tint_opacity": 0
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "title": "Collage [hi]highlight[/hi] and [mu]muted[/mu]",
+            "button": "Shop Now",
+            "cta_style": "btn",
+            "content_color_scheme": "scheme-1",
+            "tint_opacity": 0
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "title": "Collage [mu]muted[/mu] item",
+            "content_color_scheme": "scheme-1",
+            "tint_opacity": 0
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "settings": {
+        "title": "Collage [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Button",
+        "link": "/",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_banner": {
+      "type": "banner",
+      "blocks": {
+        "badge": {
+          "type": "content_badge",
+          "settings": {
+            "badge": "Highlight badge",
+            "style": "pill"
+          }
+        },
+        "eyebrow": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Eyebrow</p>",
+            "text_style": "subheading"
+          }
+        },
+        "title": {
+          "type": "content_title",
+          "settings": {
+            "title": "Banner [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>"
+          }
+        },
+        "text": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Body with [[highlight]] and a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "buttons": {
+          "type": "content_button",
+          "settings": {
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button_2": "Button V2",
+            "link_2": "/",
+            "cta_style2": "btn v2"
+          }
+        }
+      },
+      "block_order": [
+        "badge",
+        "eyebrow",
+        "title",
+        "text",
+        "buttons"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1"
+      }
+    },
+    "demo_compact_banner": {
+      "type": "compact_banner",
+      "blocks": {
+        "badge": {
+          "type": "content_badge",
+          "settings": {
+            "badge": "Highlight badge",
+            "style": "pill"
+          }
+        },
+        "title": {
+          "type": "content_title",
+          "settings": {
+            "title": "Compact Banner [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>"
+          }
+        },
+        "text": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Body with [[highlight]] and a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "buttons": {
+          "type": "content_button",
+          "settings": {
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button_2": "Link style",
+            "link_2": "/",
+            "cta_style2": "link"
+          }
+        }
+      },
+      "block_order": [
+        "badge",
+        "title",
+        "text",
+        "buttons"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_hero_carousel": {
+      "type": "hero_carousel",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Eyebrow",
+            "title": "Hero Carousel [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button2": "Button V2",
+            "link2": "/",
+            "cta_style2": "btn v2",
+            "content_color_scheme_desktop": "scheme-1",
+            "content_color_scheme_mobile": "scheme-1",
+            "tint_opacity": 0
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "title": "Hero Carousel [hi]highlight[/hi] and [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Link style",
+            "link": "/",
+            "cta_style": "link",
+            "content_color_scheme_desktop": "scheme-1",
+            "content_color_scheme_mobile": "scheme-1",
+            "tint_opacity": 0
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1"
+      }
+    },
+    "demo_accordion": {
+      "type": "accordion",
+      "blocks": {
+        "heading_a": {
+          "type": "heading",
+          "settings": {
+            "title": "Category A"
+          }
+        },
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "title": "Item with [hi]highlight[/hi]",
+            "content": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "title": "Item with [mu]muted[/mu]",
+            "content": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "heading_b": {
+          "type": "heading",
+          "settings": {
+            "title": "Category B"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "title": "Another item",
+            "content": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_a",
+        "item_1",
+        "item_2",
+        "heading_b",
+        "item_3"
+      ],
+      "settings": {
+        "title": "Accordion [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Button",
+        "link": "/",
+        "button_style": "btn",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_info_cards": {
+      "type": "info_cards",
+      "blocks": {
+        "card_1": {
+          "type": "item",
+          "settings": {
+            "title": "Info Cards [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/"
+          }
+        },
+        "card_2": {
+          "type": "item",
+          "settings": {
+            "title": "Info Cards [hi]highlight[/hi]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/"
+          }
+        },
+        "card_3": {
+          "type": "item",
+          "settings": {
+            "title": "Info Cards [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/"
+          }
+        },
+        "card_4": {
+          "type": "item",
+          "settings": {
+            "title": "Info Cards [hi]highlight[/hi]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3",
+        "card_4"
+      ],
+      "settings": {
+        "title": "Info Cards [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Button V2",
+        "link": "/",
+        "button_style": "btn v2",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "title": "Testimonials [hi]highlight[/hi] and [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "author": "Loki Bright"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "title": "Testimonials [hi]highlight[/hi]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "author": "Michelle Star"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "title": "Testimonials [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "author": "Paul Smith"
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "author": "Brandy Silver"
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "settings": {
+        "title": "Testimonials [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Link style",
+        "link": "/",
+        "button_style": "link",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_scrolling_text": {
+      "type": "scrolling_text",
+      "blocks": {
+        "content_1": {
+          "type": "content",
+          "settings": {
+            "text": "<p>[hi]highlight[/hi]</p>"
+          }
+        },
+        "content_2": {
+          "type": "content",
+          "settings": {
+            "text": "<p>[mu]muted[/mu]</p>"
+          }
+        },
+        "content_3": {
+          "type": "content",
+          "settings": {
+            "text": "<p><a href=\"/\">link</a></p>"
+          }
+        }
+      },
+      "block_order": [
+        "content_1",
+        "content_2",
+        "content_3"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    },
+    "demo_separator": {
+      "type": "separator",
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    },
+    "demo_decorative_image": {
+      "type": "decorative_image",
+      "blocks": {
+        "image_1": {
+          "type": "image_item",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "image_1"
+      ],
+      "settings": {}
+    },
+    "demo_before_after": {
+      "type": "before_after",
+      "blocks": {
+        "badge": {
+          "type": "content_badge",
+          "settings": {
+            "badge": "Highlight badge",
+            "style": "pill"
+          }
+        },
+        "eyebrow": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Eyebrow</p>",
+            "text_style": "subheading"
+          }
+        },
+        "title": {
+          "type": "content_title",
+          "settings": {
+            "title": "Before After [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>"
+          }
+        },
+        "text": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Body with [[highlight]] and a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "buttons": {
+          "type": "content_button",
+          "settings": {
+            "button": "Button",
+            "link": "/",
+            "cta_style": "btn",
+            "button_2": "Link style",
+            "link_2": "/",
+            "cta_style2": "link"
+          }
+        }
+      },
+      "block_order": [
+        "badge",
+        "eyebrow",
+        "title",
+        "text",
+        "buttons"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_media_feed": {
+      "type": "media_feed",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {}
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {}
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {}
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "settings": {
+        "title": "Media Feed [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+        "button": "Button",
+        "link": "/",
+        "button_style": "btn",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1"
+      }
+    },
+    "demo_timeline": {
+      "type": "timeline",
+      "blocks": {
+        "block_1": {
+          "type": "block",
+          "settings": {
+            "eyebrow": "1990",
+            "title": "Timeline [hi]highlight[/hi] and [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "block_2": {
+          "type": "block",
+          "settings": {
+            "eyebrow": "2000",
+            "title": "Timeline [hi]highlight[/hi]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "block_3": {
+          "type": "block",
+          "settings": {
+            "eyebrow": "2010",
+            "title": "Timeline [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        },
+        "block_4": {
+          "type": "block",
+          "settings": {
+            "eyebrow": "2020",
+            "title": "Timeline [hi]highlight[/hi]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "block_1",
+        "block_2",
+        "block_3",
+        "block_4"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_image_text_multi": {
+      "type": "image_text_multi",
+      "blocks": {
+        "tab_1": {
+          "type": "tab_content",
+          "settings": {
+            "title": "Tab 1",
+            "content_title": "Image+Text Multi [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/"
+          }
+        },
+        "tab_2": {
+          "type": "tab_content",
+          "settings": {
+            "title": "Tab 2",
+            "content_title": "Image+Text Multi [hi]highlight[/hi] and [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/"
+          }
+        }
+      },
+      "block_order": [
+        "tab_1",
+        "tab_2"
+      ],
+      "settings": {
+        "title": "Image+Text Multi [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_richtext_multi": {
+      "type": "richtext_multi",
+      "blocks": {
+        "tab_1": {
+          "type": "tab_content",
+          "settings": {
+            "title": "Tab 1",
+            "content_title": "Richtext Multi [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/"
+          }
+        },
+        "tab_2": {
+          "type": "tab_content",
+          "settings": {
+            "title": "Tab 2",
+            "content_title": "Richtext Multi [hi]highlight[/hi] and [mu]muted[/mu]",
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "button": "Button",
+            "link": "/"
+          }
+        }
+      },
+      "block_order": [
+        "tab_1",
+        "tab_2"
+      ],
+      "settings": {
+        "title": "Richtext Multi [hi]highlight[/hi] and [mu]muted[/mu] <svg aria-hidden=\"true\" role=\"presentation\" class=\"icon icon-arrow-right\" viewBox=\"0 0 32 32\"><path class=\"stroke\" d=\"M15,5,26.2,16,15,27M5.8,16H26.2\"/></svg>",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1"
+      }
+    },
+    "demo_navigation_bar": {
+      "type": "navigation_bar",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "text": "[hi]Highlight[/hi]",
+            "link": "/"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "text": "[mu]Muted[/mu]",
+            "link": "/"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "text": "Link item",
+            "link": "/"
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "items_color_scheme": "scheme-1",
+        "visibility": "all",
+        "page_scope": "all"
+      }
+    },
+    "demo_announcement_bar": {
+      "type": "announcement_bar",
+      "blocks": {
+        "line_1": {
+          "type": "announcement",
+          "settings": {
+            "text": "<p>Body with a <a href=\"/\">link</a>.</p>",
+            "link": "/"
+          }
+        }
+      },
+      "block_order": [
+        "line_1"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "demo_page_hero",
+    "demo_announcement_bar",
+    "demo_richtext",
+    "demo_image_text",
+    "demo_collage",
+    "demo_banner",
+    "demo_compact_banner",
+    "demo_hero_carousel",
+    "demo_accordion",
+    "demo_info_cards",
+    "demo_testimonials",
+    "demo_scrolling_text",
+    "demo_separator",
+    "demo_decorative_image",
+    "demo_before_after",
+    "demo_media_feed",
+    "demo_timeline",
+    "demo_image_text_multi",
+    "demo_richtext_multi",
+    "demo_navigation_bar"
+  ]
+}

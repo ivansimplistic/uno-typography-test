@@ -1,0 +1,40 @@
+{%- if request.design_mode or section.blocks.size > 0 -%}
+  {%- capture blocksContent -%}
+    {% content_for 'blocks' %}
+  {%- endcapture -%}
+  <div id="search-empty-root">
+    {% render 'theme_blocks_wrapper', blocksContent: blocksContent %}
+  </div>
+{%- endif -%}
+
+{% if request.design_mode %}
+  {% render 'theme_editor_visibility',
+    sectionId: section.id,
+    stateKey: 'search-empty-editor-open',
+    targetSelector: '#search-bar',
+    controllerName: 'HeaderSearch',
+    openMethod: 'showSearchBar',
+    closeMethod: 'hideSearchBar',
+    openWithoutAnimation: true
+  %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Search empty content",
+  "class": "type-search-empty",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "section_color_scheme",
+      "label": "Container color scheme",
+      "default": "scheme-1",
+      "info": "Only visible when the section is not full width, or the section top/bottom paddings are enabled."
+    }
+  ],
+  "blocks": [
+    { "type": "_search_last_terms" },
+    { "type": "@theme" }
+  ]
+}
+{% endschema %}

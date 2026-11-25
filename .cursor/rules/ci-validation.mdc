@@ -1,0 +1,190 @@
+---
+description: validate-theme.js rules, Theme Check config, suppression syntax, and commit hook for UNO
+globs: "validate-theme.js, validate-theme.cfg, .theme-check.yml, .githooks/**, .github/workflows/ci.yml, sections/**/*.liquid, snippets/**/*.liquid, blocks/**/*.liquid, layout/**/*.liquid, assets/**/*.js, assets/**/*.js.liquid, assets/**/*.css, assets/**/*.css.liquid, templates/**/*.json, config/settings_data.json"
+alwaysApply: false
+---
+
+# CI Validation
+
+---
+
+## CI Pipeline (`.github/workflows/ci.yml`)
+
+Runs on every push to any branch:
+
+1. **Shopify Theme Check** (`shopify/theme-check-action@v2`)
+   - `--fail-level warning` — warnings AND errors both fail CI
+   - Compared against `main` branch
+   - Configuration: `.theme-check.yml`
+
+2. **Custom Validator** (`node validate-theme.js`)
+   - Runs even if Theme Check failed (`if: always()`)
+   - No extra dependencies — pure Node.js
+
+---
+
+## `validate-theme.js` — Enabled Checks
+
+| Check | What it validates |
+|-------|------------------|
+| `checkHardcodedText` | User-visible text in `sections/`, `snippets/`, and `blocks/` `.liquid` files must be in `locales/en.default.json` |
+| `checkFontFamily` | `font-family` declarations must use CSS vars, Liquid, generics, or approved font names only |
+| `checkConsoleDebug` | No `console.log`, `console.debug`, or `debugger` in `.liquid` or `.js`/`.js.liquid` files |
+| `checkCssClassNaming` | CSS class names must not contain underscores (in both markup and CSS files) |
+| `checkJsonCustomCss` | No hex colors or hardcoded font families in `custom_css` fields in `templates/*.json` |
+
+**Currently DISABLED (but documented):**
+- `checkHexColors` — would flag hardcoded hex colors
+- `checkInlineStyles` — would restrict `style=""` attribute content
+
+---
+
+## What `validate-theme.js` scans
+
+The custom validator does not walk the whole theme. `checkFile` only runs on:
+
+- `sections/`, `snippets/`, and `blocks/` — `.liquid`
+- `assets/` — `.js`, `.js.liquid`, `.css`, `.css.liquid`
+- `templates/` — `.json` (`checkJsonCustomCss`)
+- `config/settings_data.json`
+
+`layout/theme.liquid` is outside that set. Editing it still matters for Shopify Theme Check, which scans the theme, including `layout/`. Run both after a layout change. A clean `validate-theme.js` run does not mean `theme.liquid` was checked by the custom rules.
+
+---
+
+## Running the Custom Validator Locally
+
+**Default (whole theme, same breadth as CI):**
+
+```bash
+node validate-theme.js
+```
+
+**After editing specific files (recommended for agents):** pass `--files` with paths **relative to the theme root**, comma-separated (no spaces around commas). Run from the theme root, or add `-p /path/to/theme` when the working directory is not the theme root.
+
+```bash
+node validate-theme.js --files snippets/file1.liquid,snippets/snippet2.liquid
+```
+
+Exits with code `2` when errors are found. Output includes:
+- Total error count
+- Summary per check type
+- File and line number for each error
+
+---
+
+## `.theme-check.yml` — Key Overrides
+
+```yaml
+extends: theme-check:recommended
+
+# lazysizes is intentionally used (not Shopify native lazy loading)
+DeprecateBgsizes: { enabled: false }
+DeprecateLazysizes: { enabled: false }
+
+# .js.liquid files intentionally mix Liquid + JS syntax
+LiquidHTMLSyntaxError:
+  enabled: true
+  ignore: [assets/*.js.liquid]
+
+# Liquid variable names must be camelCase
+VariableName:
+  enabled: true
+  format: camelCase
+
+# Remote assets allowed (third-party fonts, etc.)
+RemoteAsset: { enabled: false }
+
+# ValidVisibleIf disabled — doesn't work for section blocks
+ValidVisibleIf: { enabled: false }
+```
+
+---
+
+## How to Suppress Validator Errors
+
+### Inline suppression (region-based, preferred)
+
+In HTML/Liquid:
+```html
+<!-- validation-disable:checkConsoleDebug -->
+...code with console.log...
+<!-- validation-enable:checkConsoleDebug -->
+```
+
+In CSS/JS:
+```js
+/* validation-disable:checkHardcodedText */
+...hardcoded string...
+/* validation-enable:checkHardcodedText */
+```
+
+In Liquid:
+```liquid
+{% comment %}validation-disable:checkFontFamily{% endcomment %}
+...
+{% comment %}validation-enable:checkFontFamily{% endcomment %}
+```
+
+Disable all checks for a region: `...-disable:all` / `...-enable:all`
+
+### File-level suppression (for third-party files only)
+
+Add glob patterns to `FILE_IGNORES` in `validate-theme.cfg` (project root). `validate-theme.js` reads that file; it does not keep the ignore list inline.
+```json
+"FILE_IGNORES": {
+  "assets/photoswipe.css": ["checkCssClassNaming"],
+  "assets/third-party-lib.js": "all"
+}
+```
+
+**Never add first-party files to `FILE_IGNORES`**. Inline suppression is correct for those.
+
+---
+
+## Common CI Failure Causes and Fixes
+
+| Error | Cause | Fix |
+|-------|-------|-----|
+| `checkHardcodedText` in section | Raw text between HTML tags | Move to `locales/en.default.json` + use `{{ 'key' | t }}` |
+| `checkHardcodedText` in schema label | `"label": "My Label"` | Change to `"label": "t:sections.x.y"` and add key to locales |
+| `checkFontFamily` | Hardcoded font name | Use `var(--body-font-family)` or approved generic |
+| `checkConsoleDebug` | `console.log` left in code | Remove before commit |
+| `checkCssClassNaming` | `class="my_class"` | Rename to `class="my-class"` |
+| `VariableName` (Theme Check) | `{% assign my_var = ... %}` | Rename to `{% assign myVar = ... %}` |
+
+---
+
+## Commit Hook
+
+`.githooks/pre-commit` rebuilds the settings finder index when `build-settings-finder-index.js` is in the repo:
+
+```bash
+node ./build-settings-finder-index.js
+```
+
+If `assets/settings_finder_index.js` changes, the hook stages it in that commit. A checkout without the script is unchanged. Merge commits and rebases skip it. `git commit -- path` cannot take the extra file: the hook stops and asks for a commit of the index, without a path list.
+
+`.githooks/commit-msg` requires JIRA prefix format:
+```
+PROJ-123, Description of the change
+```
+
+Register the hooks after cloning:
+```bash
+git config core.hooksPath .githooks
+# Or run the setup script:
+./setup_after_cloning_repo.sh
+```
+
+Merge commits are automatically skipped by the message hook. `--no-verify` skips both hooks.
+
+---
+
+## Anti-Patterns
+
+- ❌ Adding permanent `validation-disable` guards without a code comment explaining why
+- ❌ Adding first-party files to `FILE_IGNORES` instead of fixing the issue inline
+- ❌ Committing without running `node validate-theme.js` locally first
+- ❌ Committing with `console.log` or `debugger` statements
+- ❌ Bypassing the commit hook with `--no-verify`

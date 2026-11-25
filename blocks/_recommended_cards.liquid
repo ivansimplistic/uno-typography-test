@@ -1,0 +1,90 @@
+<script src="{{ 'recommended_products.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign cardsColorScheme = ''
+  unless block.settings.ignore_color_scheme
+    assign cardsColorScheme = block.settings.cards_color_scheme | prepend: 'color-'
+  endunless
+-%}
+<recommended-products
+  data-async-source
+  data-recommendations-url="{{ routes.product_recommendations_url }}"
+  data-product-ids="{{ block.settings.product.id | default: product.id | default: cart.items[0].product.id }}"
+  data-limit="{{ block.settings.limit | default: 10 }}"
+  data-intent="{{ block.settings.recommendation_intent }}"
+  data-content-color-scheme=""
+  data-cards-color-scheme="{{ cardsColorScheme }}"
+  data-filter-label="{{ block.settings.filter_label | escape }}"
+  {% if section.location == 'template' %}data-card-title-heading{% endif %}
+  {{ block.shopify_attributes }}
+></recommended-products>
+{% schema %}
+{
+  "name": "Recommended Cards",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Recommended Cards",
+      "blocks": []
+    }
+  ],
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "Optional. Falls back to the current page product, then to the most recently added cart product. The slider stays hidden when all three are empty."
+    },
+    {
+      "type": "radio",
+      "id": "recommendation_intent",
+      "label": "Intent",
+      "options": [
+        {
+          "value": "related",
+          "label": "Related products"
+        },
+        {
+          "value": "complementary",
+          "label": "Complementary products"
+        },
+        {
+          "value": "mixed",
+          "label": "Complementary + related"
+        }
+      ],
+      "default": "related",
+      "info": "Mixed requests both intents for the chosen product. [Learn more](https://shopify.dev/docs/themes/product-merchandising/recommendations)"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "u",
+      "label": "Products limit",
+      "default": 10,
+      "info": "Maximum returned by the Recommendations API is 10."
+    },
+    {
+      "type": "text",
+      "id": "filter_label",
+      "label": "Filter label",
+      "info": "Used when the parent Grid/Slider has block filters enabled. Blocks that share the same label are grouped. Leave blank to group them under Others."
+    },
+    {
+      "type": "checkbox",
+      "id": "ignore_color_scheme",
+      "label": "Cards inherit color scheme",
+      "default": true
+    },
+    {
+      "visible_if": "{{ block.settings.ignore_color_scheme == false }}",
+      "type": "color_scheme",
+      "id": "cards_color_scheme",
+      "label": "Cards color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

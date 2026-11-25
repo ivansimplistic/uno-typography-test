@@ -1,0 +1,419 @@
+<style>
+  #shopify-section-{{ section.id }} > * {display: none;}
+  .settings-finder-dialog .tingle-modal-box {width: min(40em, 100%); height: min(34em, calc(100vh - 4em)); display: flex; flex-direction: column;}
+  .settings-finder-dialog .tingle-modal-box__content {display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;}
+  .settings-finder {position: relative; display: flex; flex-direction: column; flex: 1 1 auto; width: 100%; min-height: 0; padding: 1.5em 1.25em; overflow: hidden;}
+  .settings-finder > .settings-finder-head,
+  .settings-finder > .settings-finder-types,
+  .settings-finder > .field,
+  .settings-finder > .settings-finder-status {flex-shrink: 0;}
+  .settings-finder-head {display: flex; align-items: center; justify-content: space-between; gap: 0.75em; margin-bottom: 0.85em;}
+  .settings-finder-head h2 {margin: 0;}
+  .settings-finder-info-open,
+  .settings-finder-info-close {flex: 0 0 auto; width: 1.75em; height: 1.75em; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; font: inherit; line-height: 1; cursor: pointer;}
+  .settings-finder-info-close {position: absolute; top: 0.85em; right: 0.85em; border-radius: 0.25em;}
+  .settings-finder-help {position: absolute; inset: 0; z-index: 2; overflow: auto; padding: 1.25em 3em 1.25em 1.25em; background: var(--scheme-background-color); color: var(--scheme-text-color);}
+  .settings-finder-help[hidden] {display: none;}
+  .settings-finder-help p {margin: 0 0 0.85em;}
+  .settings-finder-help p:last-child {margin-bottom: 0;}
+  .settings-finder .settings-finder-types {display: flex; flex-wrap: wrap; gap: 0.35em 1.25em; margin: 0 0 0.85em;}
+  .settings-finder .settings-finder-types label {display: flex; align-items: center; gap: 0.4em; cursor: pointer;}
+  .settings-finder > .field {width: 100%;}
+  .settings-finder .settings-finder-status:empty {display: none;}
+  .settings-finder .settings-finder-status {margin: 0.75em 0 0;}
+  .settings-finder .settings-finder-list {flex: 1 1 auto; min-height: 0; list-style: none; margin: 0.75em 0 0; padding: 0; overflow: auto;}
+  .settings-finder .settings-finder-row {padding: 0.75em 0; border-bottom: 1px solid var(--scheme-borders-color);}
+  .settings-finder .settings-finder-path {display: flex; align-items: baseline; gap: 0.55em; font-weight: 700;}
+  .settings-finder .settings-finder-path > span:last-child {min-width: 0;}
+  .settings-finder .settings-finder-kind {flex: 0 0 auto; padding: 0.2em 0.45em; border: 1px solid currentColor; border-radius: 0.25em; font-size: 0.65em; font-weight: 700; letter-spacing: 0.04em; line-height: 1.2; text-transform: uppercase;}
+  .settings-finder .settings-finder-kind-theme {background: var(--scheme-text-color); color: var(--scheme-background-color); border-color: var(--scheme-text-color);}
+  .settings-finder .settings-finder-kind-block {border-style: dashed;}
+  .settings-finder .settings-finder-meta {display: flex; gap: 0.6em; align-items: baseline; margin-top: 0.2em; font-size: 0.85em;}
+  .settings-finder .settings-finder-tag {flex: 0 0 4.2em; font-size: 0.75em; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75;}
+  .settings-finder .settings-finder-path,
+  .settings-finder .settings-finder-meta span:last-child {overflow-wrap: anywhere;}
+  .settings-finder .settings-finder-id,
+  .settings-finder .settings-finder-raw {font-family: monospace;}
+  .settings-finder .settings-finder-option {font-weight: 700;}
+  .settings-finder .settings-finder-more {opacity: 0.75;}
+</style>
+
+<script src="{{ 'settings_finder_index.js' | asset_url }}" defer></script>
+<settings-finder class="settings-finder scheme color-scheme-1">
+  <div class="settings-finder-head">
+    <h2 class="h3">Settings Finder</h2>
+    <button type="button" class="settings-finder-info-open" data-settings-finder-info-open>i</button>
+  </div>
+  <div class="settings-finder-types" data-settings-finder-types>
+    <label><input type="checkbox" data-settings-finder-type="theme" checked> Theme settings</label>
+    <label><input type="checkbox" data-settings-finder-type="schema" checked> Sections & blocks</label>
+  </div>
+  <div class="field">
+    <input type="search" id="settings-finder-query" data-settings-finder-query autocomplete="off" placeholder="Search settings">
+    <label for="settings-finder-query">Search settings</label>
+  </div>
+  <p class="settings-finder-status" data-settings-finder-status></p>
+  <ul class="settings-finder-list" data-settings-finder-list></ul>
+  <div class="settings-finder-help" data-settings-finder-help hidden>
+    <button type="button" class="settings-finder-info-close" data-settings-finder-info-close>X</button>
+    <p>Settings Finder looks up a setting without opening every panel.</p>
+    <p>Type a few words. A result shows up when those words are found in one place: the name of a theme settings group, a section, or a block, or the setting's name, id, heading, help text, option, or saved value.</p>
+    <p>Words in different places do not combine. "Banner title" matches only when one place contains both words. Two words out of three in that place are enough. One word out of two is not.</p>
+    <p>A match on a group, section, or block name shows that item, not every setting inside it. A match on the setting itself shows the setting. If the words are in the help text or in an option, that text is shown under the result.</p>
+    <p>Results with more of your words come first. The same words in a name or an id come before the same words found only in the help text. The list stops at the best 100.</p>
+    <p>Theme settings and Sections &amp; blocks can be turned off to narrow the search.</p>
+  </div>
+  <script type="application/json" data-settings-finder-values>{{ settings | json }}</script>
+</settings-finder>
+
+<script type="module">
+  if (!customElements.get('settings-finder')) {
+    const VALUE_LIMIT = 120;
+    const RESULT_LIMIT = 100;
+    const MIN_MATCH_RATIO = 0.66;
+    const INFO_MATCH_WEIGHT = 0.9;
+    const EMPTY_MESSAGE = 'Type a setting name, group, id, or value.';
+    const NO_RESULTS_MESSAGE = 'No matching settings.';
+    const NO_TYPE_MESSAGE = 'Select Theme settings or Sections & blocks.';
+    const UNAVAILABLE_MESSAGE = 'Value unavailable';
+    const TYPES_STORAGE_KEY = 'settingsFinderTypes';
+
+    class SettingsFinder extends HTMLElement {
+      constructor() {
+        super();
+        this.onInput = () => this.render();
+        this.onTypesChange = () => {
+          writeTypeState(this.typeChecked('theme'), this.typeChecked('schema'));
+          this.render();
+        };
+      }
+
+      connectedCallback() {
+        this.queryInput = this.querySelector('[data-settings-finder-query]');
+        this.types = this.querySelector('[data-settings-finder-types]');
+        this.status = this.querySelector('[data-settings-finder-status]');
+        this.list = this.querySelector('[data-settings-finder-list]');
+        if (!this.index) {
+          this.index = window.settingsFinderIndex || [];
+          this.values = JSON.parse(this.querySelector('[data-settings-finder-values]').textContent);
+          this.standaloneBlocks = standaloneBlockNames(this.index);
+        }
+        const stored = readTypeState() || {};
+        this.types.querySelector('[data-settings-finder-type="theme"]').checked = stored.theme !== false;
+        this.types.querySelector('[data-settings-finder-type="schema"]').checked = stored.schema !== false;
+        this.queryInput.addEventListener('input', this.onInput);
+        this.types.addEventListener('change', this.onTypesChange);
+        this.help = this.querySelector('[data-settings-finder-help]');
+        this.onHelpOpen = () => { this.help.hidden = false; };
+        this.onHelpClose = () => { this.help.hidden = true; };
+        this.querySelector('[data-settings-finder-info-open]').addEventListener('click', this.onHelpOpen);
+        this.querySelector('[data-settings-finder-info-close]').addEventListener('click', this.onHelpClose);
+        this.render();
+      }
+
+      disconnectedCallback() {
+        this.queryInput.removeEventListener('input', this.onInput);
+        this.types.removeEventListener('change', this.onTypesChange);
+        this.querySelector('[data-settings-finder-info-open]').removeEventListener('click', this.onHelpOpen);
+        this.querySelector('[data-settings-finder-info-close]').removeEventListener('click', this.onHelpClose);
+      }
+
+      typeChecked(type) {
+        return this.types.querySelector('[data-settings-finder-type="' + type + '"]').checked;
+      }
+
+      render() {
+        const words = this.queryInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        this.list.replaceChildren();
+        if (!words.length) {
+          this.status.textContent = EMPTY_MESSAGE;
+          return;
+        }
+        const includeTheme = this.typeChecked('theme');
+        const includeSchema = this.typeChecked('schema');
+        if (!includeTheme && !includeSchema) {
+          this.status.textContent = NO_TYPE_MESSAGE;
+          return;
+        }
+        const groups = new Map();
+        const blocks = new Map();
+        const settings = [];
+        for (let i = 0; i < this.index.length; i++) {
+          const entry = this.index[i];
+          if (entry.source ? !includeSchema : !includeTheme) continue;
+          const groupScore = fieldScore(entry.group, words, 1);
+          const blockScore = fieldScore(entry.block, words, 1);
+          const settingScore = settingFieldScore(entry, words, entry.source ? null : this.values[entry.id]);
+          if (groupScore) {
+            const kind = groupKind(entry, this.standaloneBlocks);
+            keepBest(groups, kind + '\n' + entry.group, {entry: entry, score: groupScore, index: i, mode: 'group', kind: kind});
+          }
+          if (blockScore && entry.block) {
+            keepBest(blocks, entry.group + '\n' + entry.block, {entry: entry, score: blockScore, index: i, mode: 'block', kind: 'block'});
+          }
+          if (settingScore) settings.push({entry: entry, score: settingScore, index: i, mode: 'setting', kind: entry.source || 'theme'});
+        }
+        const ranked = Array.from(groups.values()).concat(Array.from(blocks.values()), settings);
+        if (!ranked.length) {
+          this.status.textContent = NO_RESULTS_MESSAGE;
+          return;
+        }
+        ranked.sort((a, b) => b.score - a.score || a.index - b.index);
+        const matches = ranked.slice(0, RESULT_LIMIT);
+        this.status.textContent = '';
+        const rows = matches.map((item) => this.buildRow(item, words));
+        if (ranked.length > RESULT_LIMIT) {
+          const note = document.createElement('li');
+          note.className = 'settings-finder-row settings-finder-more';
+          note.textContent = 'Showing the best 100 of ' + ranked.length + '.';
+          rows.push(note);
+        }
+        this.list.replaceChildren(...rows);
+      }
+
+      buildRow(item, words) {
+        const entry = item.entry;
+        const row = document.createElement('li');
+        row.className = 'settings-finder-row';
+
+        const path = document.createElement('div');
+        path.className = 'settings-finder-path';
+        const badge = document.createElement('span');
+        badge.className = 'settings-finder-kind settings-finder-kind-' + item.kind;
+        badge.textContent = item.kind;
+        const label = document.createElement('span');
+        const parts = [entry.group];
+        if (item.mode === 'block') parts.push(entry.block);
+        if (item.mode === 'setting') {
+          if (entry.block) parts.push(entry.block);
+          if (entry.header) parts.push(entry.header);
+          parts.push(entry.label);
+        }
+        label.textContent = parts.join(' \u2192 ');
+        path.append(badge, label);
+        row.append(path);
+        if (item.mode !== 'setting') return row;
+
+        row.append(metaRow('id', entry.id, 'settings-finder-id'));
+        const currentValue = entry.source ? null : this.values[entry.id];
+        if (!entry.source) appendValueRows(row, entry, currentValue);
+        appendHiddenMatchRows(row, entry, words, currentValue);
+        return row;
+      }
+    }
+
+    function readTypeState() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(TYPES_STORAGE_KEY));
+        if (!stored || typeof stored !== 'object') return null;
+        return stored;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function writeTypeState(theme, schema) {
+      try {
+        localStorage.setItem(TYPES_STORAGE_KEY, JSON.stringify({theme: theme, schema: schema}));
+      } catch (error) {}
+    }
+
+    function standaloneBlockNames(index) {
+      const names = new Set();
+      index.forEach((entry) => {
+        if (entry.source === 'block' && !entry.block && entry.group) names.add(entry.group);
+      });
+      return names;
+    }
+
+    function groupKind(entry, standaloneBlocks) {
+      if (!entry.source) return 'theme';
+      if (entry.source === 'block' && (!entry.block || standaloneBlocks.has(entry.group))) return 'block';
+      return 'section';
+    }
+
+    function keepBest(map, key, row) {
+      const prev = map.get(key);
+      if (!prev || row.score > prev.score || (row.score === prev.score && row.index < prev.index)) map.set(key, row);
+    }
+
+    function wordHits(text, words) {
+      if (text == null || text === '') return 0;
+      const lower = String(text).toLowerCase();
+      let matched = 0;
+      words.forEach((word) => {
+        if (lower.includes(word)) matched++;
+      });
+      return matched;
+    }
+
+    function fieldScore(text, words, weight) {
+      const matched = wordHits(text, words);
+      if (!matched || matched / words.length < MIN_MATCH_RATIO) return 0;
+      return matched * weight;
+    }
+
+    function settingFieldScore(entry, words, value) {
+      let best = fieldScore(entry.header, words, 1);
+      best = Math.max(best, fieldScore(entry.label, words, 1));
+      best = Math.max(best, fieldScore(entry.id, words, 1));
+      best = Math.max(best, fieldScore(entry.info, words, INFO_MATCH_WEIGHT));
+      if (value != null && !isUnavailableValue(value)) best = Math.max(best, fieldScore(settingValueText(value), words, 1));
+      if (entry.options) {
+        entry.options.forEach((option) => {
+          best = Math.max(best, fieldScore(option.label, words, 1));
+          best = Math.max(best, fieldScore(option.value, words, 1));
+        });
+      }
+      return best;
+    }
+
+    function settingValueText(value) {
+      if (value == null || isUnavailableValue(value)) return '';
+      if (typeof value === 'string') return value;
+      if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+      return JSON.stringify(value);
+    }
+
+    function matchedOption(entry, value) {
+      if (!entry.options || value == null || isUnavailableValue(value)) return null;
+      const raw = String(value);
+      return entry.options.find((option) => String(option.value) === raw) || null;
+    }
+
+    function truncate(text) {
+      if (text.length <= VALUE_LIMIT) return text;
+      return text.slice(0, VALUE_LIMIT) + '\u2026';
+    }
+
+    function shownSearchText(entry, value) {
+      const parts = [entry.group, entry.block, entry.header, entry.label, entry.id];
+      if (!entry.source && value != null && !isUnavailableValue(value)) {
+        parts.push(settingValueText(value));
+        const option = matchedOption(entry, value);
+        if (option) parts.push(option.label);
+      }
+      return parts.filter((part) => part != null && part !== '').join('\n').toLowerCase();
+    }
+
+    function snippetAround(text, words) {
+      const lower = text.toLowerCase();
+      let at = -1;
+      let wordLength = 0;
+      words.forEach((word) => {
+        const found = lower.indexOf(word);
+        if (found === -1 || (at !== -1 && found >= at)) return;
+        at = found;
+        wordLength = word.length;
+      });
+      if (at === -1) return '';
+      let start = Math.max(0, at - 36);
+      if (start > 0) {
+        const space = text.lastIndexOf(' ', at);
+        if (space >= start) start = space + 1;
+      }
+      let end = Math.min(text.length, Math.max(at + wordLength, start + VALUE_LIMIT));
+      if (end - start > VALUE_LIMIT) end = start + VALUE_LIMIT;
+      if (end < at + wordLength) end = Math.min(text.length, at + wordLength);
+      if (end < text.length) {
+        const space = text.lastIndexOf(' ', end);
+        if (space > at + wordLength) end = space;
+      }
+      let slice = text.slice(start, end).trim();
+      if (start > 0) slice = '\u2026' + slice;
+      if (end < text.length) slice += '\u2026';
+      return slice;
+    }
+
+    function appendHiddenMatchRows(row, entry, words, value) {
+      const hiddenWords = words.filter((word) => !shownSearchText(entry, value).includes(word));
+      if (!hiddenWords.length) return;
+      const info = entry.info || '';
+      let covered = '';
+      if (hiddenWords.some((word) => info.toLowerCase().includes(word))) {
+        const snippet = snippetAround(info, hiddenWords);
+        row.append(metaRow('info', snippet, ''));
+        covered = snippet.toLowerCase();
+      }
+      const optionWords = hiddenWords.filter((word) => !covered.includes(word));
+      if (!optionWords.length || !entry.options) return;
+      const shown = !entry.source ? matchedOption(entry, value) : null;
+      entry.options.forEach((option) => {
+        if (shown && String(option.value) === String(shown.value)) return;
+        const label = option.label || '';
+        const raw = String(option.value);
+        const labelHit = optionWords.some((word) => label.toLowerCase().includes(word));
+        const valueHit = optionWords.some((word) => raw.toLowerCase().includes(word));
+        if (!labelHit && !valueHit) return;
+        row.append(metaRow('option', truncate(label || raw), 'settings-finder-option'));
+        if (valueHit && !labelHit) row.append(metaRow('value', truncate(raw), 'settings-finder-raw'));
+      });
+    }
+
+    function metaRow(tag, text, valueClass) {
+      const row = document.createElement('div');
+      row.className = 'settings-finder-meta';
+      const tagEl = document.createElement('span');
+      tagEl.className = 'settings-finder-tag';
+      tagEl.textContent = tag;
+      const valueEl = document.createElement('span');
+      if (valueClass) valueEl.className = valueClass;
+      valueEl.textContent = text;
+      row.append(tagEl, valueEl);
+      return row;
+    }
+
+    function appendValueRows(row, entry, value) {
+      if (value == null) return;
+      if (isUnavailableValue(value)) {
+        row.append(metaRow('value', UNAVAILABLE_MESSAGE, ''));
+        return;
+      }
+      const option = matchedOption(entry, value);
+      const rawFull = settingValueText(value);
+      if (option) {
+        row.append(metaRow('option', truncate(option.label), 'settings-finder-option'));
+        if (option.label !== rawFull) row.append(metaRow('value', truncate(rawFull), 'settings-finder-raw'));
+        return;
+      }
+      if (rawFull) row.append(metaRow('value', truncate(rawFull), 'settings-finder-raw'));
+    }
+
+    function isUnavailableValue(value) {
+      if (Array.isArray(value)) {
+        return value.length > 0 && value.every((item) => item && typeof item === 'object' && typeof item.error === 'string');
+      }
+      return typeof value === 'object' && typeof value.error === 'string';
+    }
+
+    customElements.define('settings-finder', SettingsFinder);
+
+    function bindSettingsFinder(section) {
+      let modal;
+      section.addEventListener('shopify:section:select', () => {
+        const content = section.querySelector('settings-finder');
+        if (!content) return;
+        modal = $s.openModal(content, 'settings-finder-dialog', {closeMethods: []});
+        const input = content.querySelector('[data-settings-finder-query]');
+        if (input) input.focus();
+      });
+      section.addEventListener('shopify:section:deselect', () => {
+        if (modal) modal.close();
+      });
+    }
+
+    const settingsFinderSection = document.querySelector('.type-settings-finder');
+    if (settingsFinderSection && settingsFinderSection.dataset.settingsFinderBound != 'true') {
+      settingsFinderSection.dataset.settingsFinderBound = 'true';
+      bindSettingsFinder(settingsFinderSection);
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Settings Finder",
+  "class": "type-settings-finder",
+  "settings": []
+}
+{% endschema %}

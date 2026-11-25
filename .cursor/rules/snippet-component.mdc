@@ -1,0 +1,249 @@
+---
+description: Snippet types, structure snippets, card components, render scope, and LiquidDoc for UNO
+globs: snippets/**/*.liquid
+alwaysApply: false
+---
+
+# Snippet Component
+
+---
+
+## Two Types of Snippets
+
+| Type | Purpose | Examples |
+|------|---------|---------|
+| **Component snippets** | Render a self-contained UI unit | `product_card.liquid`, `article_card.liquid`, `util_accordion.liquid` |
+| **Structure snippets** | Provide shared section scaffolding | `section_multi_item_structure.liquid`, `section_banner_structure.liquid` |
+| **Data snippets** | Embed structured data for JS | `product_json_data.liquid` |
+| **Layout snippets** | Global layout utilities | `layout_common_scripts.liquid`, `breadcrumbs.liquid` |
+
+---
+
+## Structure Snippets — Use These, Don't Reinvent
+
+For common section layouts, always delegate to these:
+
+| Snippet | Use for |
+|---------|--------|
+| `section_multi_item_structure.liquid` | Grids of product/collection/article cards with carousel option |
+| `section_banner_structure.liquid` | Hero/banner layouts with overlay, image, text positioning |
+| `section_image_text_structure.liquid` | Side-by-side image + text layouts |
+| `section_custom_structure.liquid` | Flexible item lists (info cards, testimonials, etc.) |
+
+When building a new section that fits one of these patterns, render the structure snippet via:
+```liquid
+{% render 'section_multi_item_structure', section: section, products: products %}
+```
+
+---
+
+## Card Components
+
+The three primary card types are shared snippets rendered across sections:
+
+| Snippet | Rendered by |
+|---------|------------|
+| `product_card.liquid` | All product listing contexts |
+| `article_card.liquid` | All blog/article listing contexts |
+| `collection_card.liquid` | All collection listing contexts |
+
+These cards have extensive settings for image height, title style, hover effects, etc. **Do not duplicate card HTML in sections** — always render the card snippet.
+
+---
+
+## Snippet Parameters (Using `render`)
+
+Snippets are called with `render`, which creates an isolated scope. All variables must be passed explicitly:
+
+```liquid
+{% render 'product_card',
+  product: product,
+  section: section,
+  show_quick_view: section.settings.show_quick_view,
+  image_height: section.settings.card_image_height
+%}
+```
+
+**Important:** Shopify's `render` tag creates a new scope. Variables defined in the parent are NOT available in the snippet unless explicitly passed.
+
+---
+
+## `product_json_data.liquid` — Special Data Snippet
+
+This snippet outputs the embedded JSON that powers the PDP variant system:
+```liquid
+{% render 'product_json_data', product: product, section: section %}
+```
+
+It outputs:
+```html
+<script type="application/json" data-product-json="">{ ... }</script>
+```
+
+**Never render this snippet outside of a product page context.** The `product-main` custom element expects exactly one instance of `[data-product-json]` in its parent DOM.
+
+---
+
+## `layout_common_scripts.liquid` — i18n & Routes
+
+This snippet initializes:
+- `window.routes` — all URL routes used by JS
+- `window.lngg` — all translated strings for JS
+- `$s.media` — responsive breakpoint state
+
+It is included in `theme.liquid` once, near the end of `<body>`. Do NOT include it in sections or snippets — it would double-load.
+
+When adding new routes or translated strings for JS, add them to this snippet.
+
+---
+
+## Accordion Component
+
+`util_accordion.liquid` renders a `<util-accordion>` custom element. The `util_accordion.js.liquid` file handles expand/collapse.
+
+**Known issue (v1.3.60):** The rule `accordion:last-child { border: none }` causes accordions inside `.grid-item` wrappers to always lose their bottom border (since they're always last-child inside the grid item). Fix: `:not(.grid-item) > .accordion:last-child`.
+
+When rendering accordions inside grid containers, add a class override if the border is needed.
+
+---
+
+## LiquidDoc — Snippet Documentation
+
+Use `{% doc %}` at the top of every snippet that accepts parameters. It enables IDE hover docs, code completion, and Theme Check validation on `{% render %}` calls. LiquidDoc is for snippets only. Do not add `{% doc %}` to sections or blocks. Sections and blocks document their settings in `{% schema %}`.
+
+### Full syntax
+
+```liquid
+{% doc %}
+  Renders a product card with optional quick view.
+
+  @description Use this for all product listing contexts. Do not duplicate in section files.
+
+  @param {object} product - The product object to display
+  @param {object} section - The parent section object
+  @param {boolean} [show_quick_view] - Whether to show the quick view button (default: false)
+  @param {string} [image_height] - Card image height setting value
+
+  @example
+  {% render 'product_card', product: product, section: section %}
+
+  @example
+  {% render 'product_card',
+    product: product,
+    section: section,
+    show_quick_view: true,
+    image_height: 'medium'
+  %}
+{% enddoc %}
+```
+
+### Tags
+
+| Tag | Required | Purpose |
+|-----|----------|---------|
+| Description (before any `@`) | No | Primary description — appears in hover tooltip |
+| `@description` | No | Additional description anywhere in the block |
+| `@param` | No | Documents an accepted parameter |
+| `@example` | No | Shows a usage example |
+
+### `@param` format
+
+```
+@param {type} name - description          ← required parameter
+@param {type} [name] - description        ← optional parameter
+```
+
+**Supported types:** `{string}`, `{number}`, `{boolean}`, `{object}`
+
+**Do NOT use** `[name=value]` syntax for defaults — write the default in the description text instead:
+```liquid
+@param {boolean} [is_main] - Whether this is the main product page (default: false)
+```
+
+### Where to use it
+
+- **Snippets** — when the snippet accepts parameters
+- **Sections, blocks, and layout files** — do not use `{% doc %}`. Schema documents their settings
+
+### Theme Check integration
+
+When LiquidDoc is present, Theme Check validates every `{% render %}` call for:
+- Missing required parameters (`MissingRenderSnippetArguments`)
+- Unrecognized parameters (`UnrecognizedRenderSnippetArguments`)
+- Type mismatches (`ValidRenderSnippetArgumentTypes`)
+- Duplicate parameters (`DuplicateRenderSnippetArguments`)
+
+### Limitation
+
+Validation only works when the snippet name is a **string literal**. If the name is a variable, all checks are silently disabled:
+
+```liquid
+{% comment %} ✅ Validated {% endcomment %}
+{% render 'product_card', product: product %}
+
+{% comment %} ❌ Not validated — Theme Check can't resolve the name {% endcomment %}
+{% assign snippetName = 'product_card' %}
+{% render snippetName, product: product %}
+```
+
+---
+
+## Safe Fallbacks for Snippet Parameters
+
+Always provide fallback values for parameters that may be nil:
+
+```liquid
+{%- assign displayTitle = block.settings.title | default: product.title -%}
+{%- assign imageToRender = block.settings.image | default: product.featured_image -%}
+```
+
+This prevents blank outputs when optional parameters aren't passed.
+
+---
+
+## `capture` for Complex HTML
+
+Use `{%- capture -%}` to build complex HTML strings before rendering, rather than intermixing control flow and output inline:
+
+```liquid
+{%- capture buttonHtml -%}
+  <a href="{{ section.settings.button_url }}" class="btn">
+    {{ section.settings.button_label }}
+  </a>
+{%- endcapture -%}
+
+{%- unless buttonHtml == blank -%}
+  <div class="section-cta">{{ buttonHtml }}</div>
+{%- endunless -%}
+```
+
+---
+
+## Snippet Naming Prefixes
+
+| Prefix | Purpose |
+|--------|---------|
+| `section_*` | Structural wrappers used by sections |
+| `product_*` | Product-related partials |
+| `collection_*` | Collection-related partials |
+| `util_*` | Utility/helper partials |
+
+---
+
+## Naming Conventions
+
+- File names: `{feature_name}.liquid` or `{component_type}_{name}.liquid`
+- No underscores in CSS classes, but underscores ARE used in file names
+- Liquid variable names inside snippets: `camelCase` (enforced by Theme Check)
+
+---
+
+## Anti-Patterns
+
+- ❌ Duplicating card HTML in section files instead of using card snippets
+- ❌ Recreating section grid layouts instead of using structure snippets
+- ❌ Rendering `layout_common_scripts.liquid` from a section or snippet
+- ❌ Rendering `product_json_data.liquid` outside a product page
+- ❌ Using `include` instead of `render` (deprecated in modern Liquid)
+- ❌ Assuming parent scope variables are available inside `render` — always pass them explicitly
+- ❌ CSS class names with underscores in snippet markup

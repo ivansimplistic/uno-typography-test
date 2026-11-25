@@ -1,0 +1,15 @@
+{%- capture blocksContent -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+{%- render 'mega_menu_content', blocksContent: blocksContent -%}
+
+{% schema %}
+{
+  "name": "Mega Menu 4",
+  "class": "mega-menu-section type-mega-menu-4",
+  "settings": [],
+  "blocks": [
+    { "type": "_megamenu" }
+  ]
+}
+{% endschema %}

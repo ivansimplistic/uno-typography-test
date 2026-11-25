@@ -1,0 +1,195 @@
+---
+description: Structure, schema, asset loading, and conventions for UNO section files
+globs: sections/**/*.liquid
+alwaysApply: false
+---
+
+# Section Authoring
+
+---
+
+## Mandatory Section Structure
+
+Every section file must follow this exact layout order:
+
+1. CSS asset load (synchronous)
+2. Inline `<style>` block for CSS variable overrides scoped to this section
+3. JS asset load (deferred)
+4. HTML markup
+5. `{% schema %}` block
+
+```liquid
+{% comment %} 1. CSS asset load {% endcomment %}
+{{ 'my_section.css' | asset_url | stylesheet_tag }}
+
+{% comment %} 2. CSS variable overrides — scoped to this section {% endcomment %}
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-padding-top: calc(var(--global-sections-padding) * {{ section.settings.section_padding_top | divided_by: 100.0 }});
+    --section-padding-bottom: calc(var(--global-sections-padding) * {{ section.settings.section_padding_bottom | divided_by: 100.0 }});
+  }
+  @media (max-width: {{ settings.breakpoint_tablet }}) {
+    #shopify-section-{{ section.id }} {
+      --section-padding-top: calc(var(--global-sections-padding) * {{ section.settings.section_padding_top_mobile | divided_by: 100.0 }});
+      --section-padding-bottom: calc(var(--global-sections-padding) * {{ section.settings.section_padding_bottom_mobile | divided_by: 100.0 }});
+    }
+  }
+</style>
+
+{% comment %} 3. JS asset load {% endcomment %}
+<script src="{{ 'my_section.js' | asset_url }}" defer="defer"></script>
+
+{% comment %} 4. HTML markup {% endcomment %}
+<div id="shopify-section-{{ section.id }}" class="type-my-section scheme color-{{ section.settings.color_scheme }}">
+  ... content ...
+</div>
+
+{% comment %} 5. Schema {% endcomment %}
+{% schema %}
+{
+  "name": "My Section",
+  "class": "type-my-section",
+  "tag": "section",
+  "presets": [{"name": "My Section"}],
+  "settings": [...]
+}
+{% endschema %}
+```
+
+---
+
+## Image Loading
+
+Image loading for sections, snippets, and blocks is defined in `css-theming.mdc` (eager / LCP, lazysizes, small icons, `section.index`, `disableLazySizes`). That rule attaches for all three file types.
+
+---
+
+## Schema: Required Settings (always include in this order)
+
+```json
+{
+  "type": "color_scheme",
+  "id": "color_scheme",
+  "label": "t:sections.global.color_scheme",
+  "default": "scheme-1"
+},
+{
+  "type": "range",
+  "id": "section_padding_top",
+  "label": "t:sections.global.padding_top",
+  "min": 0, "max": 200, "step": 10, "default": 100
+},
+{
+  "type": "range",
+  "id": "section_padding_bottom",
+  "label": "t:sections.global.padding_bottom",
+  "min": 0, "max": 200, "step": 10, "default": 100
+},
+{
+  "type": "range",
+  "id": "section_padding_top_mobile",
+  "label": "t:sections.global.padding_top_mobile",
+  "min": 0, "max": 200, "step": 10, "default": 100
+},
+{
+  "type": "range",
+  "id": "section_padding_bottom_mobile",
+  "label": "t:sections.global.padding_bottom_mobile",
+  "min": 0, "max": 200, "step": 10, "default": 100
+}
+```
+
+**Rule:** Padding values are percentages of `--global-sections-padding`, NOT raw pixel amounts. `100` = 100%, `50` = 50%.
+
+---
+
+## CSS Class Application
+
+Color scheme is ALWAYS applied as a pair — never one without the other:
+```liquid
+class="scheme color-{{ section.settings.color_scheme }}"
+```
+
+For per-breakpoint scheme switching:
+```liquid
+class="scheme large--color-{{ section.settings.color_scheme_desktop }} medium-down--color-{{ section.settings.color_scheme_mobile }}"
+```
+
+---
+
+## Shared Structure Snippets
+
+Do NOT re-implement grid/card layouts from scratch. Use these snippets:
+
+| Use case | Snippet |
+|----------|---------|
+| Grid of product/collection/article cards | `section_multi_item_structure.liquid` |
+| Banner or hero layout | `section_banner_structure.liquid` |
+| Image + text layout | `section_image_text_structure.liquid` |
+| Flexible item list | `section_custom_structure.liquid` |
+
+---
+
+## Schema Naming Rules
+
+- `"class"` in schema MUST be `"type-{section-name}"` — this is used in global CSS targeting
+- Setting labels MUST use translation keys: `"label": "t:sections.global.padding_top"`
+- Never use raw label strings — they must exist in `locales/en.default.json`
+- Liquid variable names in the section must be `camelCase` (enforced by Theme Check)
+
+---
+
+## Asset Loading Rules
+
+- Section-specific CSS → load via `stylesheet_tag` at top of section file
+- Section-specific JS → load via `<script defer>` at top of section file
+- Non-critical CSS → use the print-media lazy trick:
+  ```liquid
+  <link rel="stylesheet" href="{{ 'section.css' | asset_url }}" media="print" onload="this.media='all'">
+  ```
+- Never load an asset that's already loaded globally in `theme.liquid`
+
+---
+
+## Liquid Patterns
+
+### `{%- liquid -%}` for multiple assignments
+
+Use `{%- liquid -%}` blocks when grouping 3 or more consecutive Liquid operations. For 1–2, individual `{%- assign -%}` tags are fine:
+
+```liquid
+{%- liquid
+  assign productTitle = product.title
+  assign isOnSale = product.compare_at_price > product.price
+  assign badgeLabel = 'general.sale' | t
+-%}
+```
+
+### Comma-separated value comparison
+
+When checking if a value exists in a comma-separated string, normalize first to avoid partial matches:
+
+```liquid
+{%- assign norm = inputValue | strip | replace: ', ', ',' | replace: ' ,', ',' -%}
+{%- assign checkStr = ',' | append: norm | append: ',' -%}
+{%- if checkStr contains ',' | append: targetValue | append: ',' -%}
+  found
+{%- endif -%}
+```
+
+---
+
+## Anti-Patterns to Avoid
+
+- ❌ Hardcoded colors or hex values in the section
+- ❌ Hardcoded `font-family` values
+- ❌ Raw user-visible text (must be in `locales/en.default.json`)
+- ❌ CSS class names with underscores
+- ❌ `console.log`, `console.debug`, or `debugger`
+- ❌ Padding set to pixel values instead of percentages via the range setting
+- ❌ Hover effects without `.not-mobile` guard: use `.not-mobile .element:hover`, never `:hover` alone
+- ❌ Using `<!-- HTML comments -->` inside `.liquid` files — use `{% comment %}` instead
+- ❌ Using `img_url` or `asset_img_url` filters — use `image_url: width: N`
+- ❌ Leaving image output empty when no image is set — use `image_placeholder` snippet
+- ❌ Autoplaying videos before they enter the viewport
+- ❌ Hardcoding Shopify resource IDs (product, variant, collection), tags, or section instance IDs / ID fragments (`section.id contains 'footer_…'`) — use settings, metafields, or the section's own scoped CSS/classes instead, or in the section's Custom CSS field.

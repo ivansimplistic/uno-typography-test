@@ -1,0 +1,169 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "cart_content": {
+      "type": "cart_content",
+      "blocks": {
+        "items-column": {
+          "type": "container",
+          "name": "Content below items / Empty",
+          "static": true,
+          "settings": {
+            "section_color_scheme": "",
+            "box_sizing": "content-box",
+            "positioning": "static",
+            "background_opacity": 100,
+            "flex_direction": "row",
+            "flex_direction_mobile": "row",
+            "align_items": "stretch",
+            "justify_content": "start",
+            "content_align": "center",
+            "width_desktop": 100,
+            "width_tablet": 100,
+            "width_mobile": 100,
+            "grow": false,
+            "blocks_spacing": 2,
+            "blocks_spacing_mobile": 2,
+            "full_width": true,
+            "section_padding_top": 0,
+            "section_padding_bottom": 0,
+            "visibility_liquid": ""
+          },
+          "blocks": {
+            "container_zMWzdE": {
+              "type": "container",
+              "name": "Empty cart",
+              "settings": {
+                "section_color_scheme": "",
+                "box_sizing": "content-box",
+                "positioning": "static",
+                "background_opacity": 100,
+                "flex_direction": "row",
+                "flex_direction_mobile": "row",
+                "align_items": "stretch",
+                "justify_content": "start",
+                "content_align": "left",
+                "width_desktop": 100,
+                "width_tablet": 100,
+                "width_mobile": 100,
+                "grow": false,
+                "blocks_spacing": 2,
+                "blocks_spacing_mobile": 2,
+                "full_width": true,
+                "section_padding_top": 0,
+                "section_padding_bottom": 0,
+                "visibility_liquid": "{% if cart.items.size > 0 %}hide{% endif %}"
+              },
+              "blocks": {
+                "separator_wMjqH7": {
+                  "type": "separator",
+                  "name": "Separator",
+                  "disabled": true,
+                  "settings": {
+                    "border": false,
+                    "padding": 2.5,
+                    "border_mobile": false,
+                    "padding_mobile": 2.5
+                  },
+                  "blocks": {}
+                },
+                "text_JgDmAQ": {
+                  "type": "text",
+                  "name": "Text",
+                  "settings": {
+                    "text": "<p>Your cart is empty</p>",
+                    "text_style": "normal",
+                    "text_size": 2
+                  },
+                  "blocks": {}
+                },
+                "button_9zXtpi": {
+                  "type": "button",
+                  "name": "Button",
+                  "settings": {
+                    "button": "Start shopping",
+                    "link": "shopify://collections/all",
+                    "cta_style": "btn",
+                    "button_2": "",
+                    "link_2": "",
+                    "cta_style2": "btn"
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "separator_wMjqH7",
+                "text_JgDmAQ",
+                "button_9zXtpi"
+              ]
+            }
+          },
+          "block_order": [
+            "container_zMWzdE"
+          ]
+        },
+        "summary-column": {
+          "type": "container",
+          "name": "Content below summary",
+          "disabled": true,
+          "static": true,
+          "settings": {
+            "section_color_scheme": "",
+            "box_sizing": "content-box",
+            "positioning": "static",
+            "background_opacity": 100,
+            "flex_direction": "row",
+            "flex_direction_mobile": "row",
+            "align_items": "stretch",
+            "justify_content": "start",
+            "content_align": "center",
+            "width_desktop": 100,
+            "width_tablet": 100,
+            "width_mobile": 100,
+            "grow": false,
+            "blocks_spacing": 2,
+            "blocks_spacing_mobile": 2,
+            "full_width": true,
+            "section_padding_top": 60,
+            "section_padding_bottom": 0,
+            "visibility_liquid": ""
+          },
+          "blocks": {}
+        }
+      },
+      "settings": {
+        "color_scheme": "",
+        "payment_terms": false,
+        "extras_color_scheme": "",
+        "extras_border": false,
+        "extras_border_radius": 0
+      }
+    },
+    "shipping_calculator": {
+      "type": "shipping_calculator",
+      "disabled": true,
+      "settings": {
+        "shipping_calculator_heading": "Shipping Rates Calculator",
+        "shipping_calculator_default_country": "United States",
+        "shipping_calculator_submit_button_label": "Calculate",
+        "shipping_calculator_submit_button_label_disabled": "Calculating...",
+        "section_color_scheme": "",
+        "content_color_scheme": "",
+        "border_radius": 0,
+        "border": false
+      }
+    }
+  },
+  "order": [
+    "cart_content",
+    "shipping_calculator"
+  ]
+}

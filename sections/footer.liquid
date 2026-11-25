@@ -1,0 +1,114 @@
+<style>
+  @media (min-width: {{settings.breakpoint_tablet | plus: 0.001}}em){
+    #footer {
+      --footer-bottom-padding: calc(var(--global-sections-padding) * {{section.settings.bottom_padding_desktop | divided_by: 100.00}});
+      --footer-links-margin-vertical: {{section.settings.top_menu_margin_vertical}}rem;
+      --footer-links-transform: {{section.settings.top_menu_transform}};
+    }
+  }
+  @media (max-width: {{settings.breakpoint_tablet}}){
+    #footer {
+      --footer-bottom-padding: calc(var(--global-sections-padding) * {{section.settings.bottom_padding_mobile | divided_by: 100.00}});
+      --footer-links-margin-vertical: {{section.settings.top_menu_margin_vertical}}rem;
+    }
+  }
+</style>
+<div id="footer">
+  <div class="wrap">
+    {%- capture blocksContent -%}
+      {% content_for 'blocks' %}
+    {%- endcapture -%}
+    {%- render 'theme_blocks_wrapper', blocksContent: blocksContent -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "type-footer",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Top Part Settings"
+    },
+    {
+      "type": "select",
+      "id": "top_menu_transform",
+      "label": "Links capitalization",
+      "options": [
+        {
+          "value": "none",
+          "label": "Natural"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "top_menu_margin_vertical",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "unit": "rem",
+      "label": "Links top/bottom margin",
+      "default": 0.4
+    },
+    {
+      "type": "header",
+      "content": "Bottom Part Settings"
+    },
+    {
+      "type": "link_list",
+      "id": "bottom_linklist",
+      "label": "Menu"
+    },
+    {
+      "type": "range",
+      "id": "bottom_text_size",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "p",
+      "label": "Text size",
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_types",
+      "label": "Show payment methods"
+    },
+    {
+      "type": "range",
+      "id": "bottom_padding_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Padding (Desktop)",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "bottom_padding_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Padding (Mobile)",
+      "default": 30
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

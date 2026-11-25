@@ -1,0 +1,83 @@
+{%- liquid
+  assign separatorOrientation = block.settings.orientation | default: 'horizontal'
+-%}
+<div class="grid-item separator-item orientation-{{ separatorOrientation }}{% if block.settings.fill_remaining_space and separatorOrientation != 'vertical' %} fill-remaining{% endif %}">
+  {%- render 'richtext_blocks', blockType: 'separator', block: block -%}
+</div>
+{% schema %}
+{
+  "name": "Separator",
+  "tag": null,
+  "presets": [
+    {
+      "name": "Separator",
+      "category": "Content",
+      "blocks": []
+    },
+    {
+      "name": "Vertical separator",
+      "category": "Content",
+      "settings": {
+        "orientation": "vertical",
+        "padding": 1.5,
+        "padding_mobile": 1.5
+      },
+      "blocks": []
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "orientation",
+      "label": "Orientation",
+      "options": [
+        { "value": "horizontal", "label": "Horizontal" },
+        { "value": "vertical", "label": "Vertical" }
+      ],
+      "default": "horizontal"
+    },
+    {
+      "visible_if": "{{ block.settings.orientation == 'horizontal' }}",
+      "type": "checkbox",
+      "id": "fill_remaining_space",
+      "label": "Fill remaining space",
+      "default": false,
+      "info": "One separator takes all the free space, so the content after it sits at the bottom. Two separators share that space. The padding above stays the gap from the content above."
+    },
+    {
+      "type": "checkbox",
+      "id": "border",
+      "label": "Border (Desktop)",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "unit": "rem",
+      "label": "Padding (Desktop)",
+      "default": 2.5,
+      "info": "Space around the line. Unit: rem. For vertical separators this is left/right of the 1px border (total width ≈ padding×2 + 1px)."
+    },
+    {
+      "type": "checkbox",
+      "id": "border_mobile",
+      "label": "Border (Mobile)",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_mobile",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "unit": "rem",
+      "label": "Padding (Mobile)",
+      "default": 2.5,
+      "info": "Same as desktop padding; unit is rem."
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,71 @@
+header .item .mega-menu {box-shadow: none;}
+.mega-menu {font-family: var(--body-font-family); font-size: calc(1.5rem * calc(var(--font-body-scale))); white-space: normal !important; position: absolute; top: 100%; left: 0 !important; width: 100%; z-index: 1000;}
+.mega-menu .container:not(.tb-container) {padding: 0;}
+.mega-menu p {margin: 0; text-transform: none;}
+.mega-menu a {text-transform: none;}
+.mega-menu .mega-menu-content {display: -ms-flexbox; display: flex; display: -webkit-box; display: -webkit-flex; justify-content: center; margin: 0 auto; }
+.mega-menu .mega-menu-content > .theme-blocks {width: 100%; background: transparent;}
+.mega-menu .mega-menu-content > .theme-blocks > .grid {display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; width: 100%; margin: 0; gap: 0;}
+.mega-menu .mega-menu-content > .theme-blocks > .grid > .tb-item {flex: 0 1 var(--width-desktop); width: var(--width-desktop); max-width: var(--width-desktop); padding: 0; box-sizing: border-box;}
+.mega-menu .mega-menu-content > .theme-blocks > .grid > .tb-item.grow {flex-grow: 1; max-width: none;}
+.mega-menu .mega-menu-content > .theme-blocks > .grid > .separator-item {flex: 0 0 auto; width: auto; max-width: none; padding: 0; align-self: stretch;}
+.mega-menu .separator-item.orientation-vertical {flex: 0 0 auto; width: auto; max-width: none; align-self: stretch;}
+.mega-menu .separator-item.orientation-vertical > .separator.orientation-vertical {height: auto; min-height: 100%; align-self: stretch;}
+.mega-menu .menu-links .title {margin-bottom: 1rem; padding: 0;}
+.mega-menu .menu-links .menu-links-item {margin-bottom: 0.2em;}
+.mega-menu .menu-links .item {display: table; padding: 0.2em 0;}
+.mega-menu .menu-links .item.sublink {padding: 0; margin-left: 0.75em; opacity: 0.7;}
+.mega-menu .menu-links .item.sublink.third {margin-left: 1.5em; opacity: 0.5;}
+
+header .item .mega-menu .mega-menu-content {max-height: calc(var(--100vh) - var(--initial-header-total-height)); overflow: auto;}
+
+/* Panel is already capped to container/viewport width. Nested .large--container
+   (content-box + page gutter) overflows to the right — same issue as slide-in-modal. */
+.mega-menu .keen-slider-container.large--container,
+.mega-menu .keen-slider-container.large--container-left,
+.mega-menu .keen-slider-container.large--full {
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+}
+.mega-menu .theme-blocks .grid-item {max-width: 100%; min-width: 0;}
+.mega-menu .section-carousel .head.container,
+.mega-menu .section-carousel .content > .container,
+.mega-menu .section-carousel .btn-wrap.container {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+{%- if settings.mega_menu_width == "full" -%}
+header .item .mega-menu {box-shadow: 0 5px 5px 0 rgba(0,0,0,.2);}
+header .item .mega-menu .mega-menu-content {max-width: calc(var(--container-width) + calc(var(--container-padding) * 2)); padding: 0 var(--container-padding); margin: auto; box-sizing: content-box;}
+{%- endif -%}
+
+{%- if settings.mega_menu_width == "container" -%}
+header .item .mega-menu {background: transparent !important;}
+header .item .mega-menu .mega-menu-content {background: var(--scheme-background-gradient); box-shadow: 0 5px 5px 0 rgba(0,0,0,.2); max-width: var(--container-width); margin: auto; padding: 0;}
+{%- endif -%}
+
+{%- unless settings.mega_menu_width == "adjust" -%}
+/* The panel already holds the page gutter. A top-level container fills that
+   panel as a border box, so its vertical padding stays inside height: 100%.
+   Content box would add that padding again and open a scrollbar.
+   The extra inset exists only while the panel is wider than the page column. */
+header .item .mega-menu .mega-menu-content > .theme-blocks > .grid > .tb-item > .tb-container {
+  box-sizing: border-box;
+  max-width: none;
+  width: 100%;
+  padding-left: calc(max(0px, (100% - var(--container-width)) / 2) + (var(--global-sections-padding) * var(--padding-horizontal, 0)));
+  padding-right: calc(max(0px, (100% - var(--container-width)) / 2) + (var(--global-sections-padding) * var(--padding-horizontal, 0)));
+}
+{%- endunless -%}
+
+{%- if settings.mega_menu_width == "adjust" -%}
+header .item .mega-menu {width: max-content; max-width: var(--container-width); background: var(--scheme-background-gradient) !important; box-shadow: var(--floating-box-shadow); padding: 0 var(--submenu-padding, 1.5rem); box-sizing: border-box;}
+header .item .mega-menu .mega-menu-content {width: max-content; max-width: 100%;}
+header .item .mega-menu .mega-menu-content > .theme-blocks,
+header .item .mega-menu .mega-menu-content > .theme-blocks > .grid {width: max-content; max-width: 100%;}
+{%- else -%}
+.mega-menu-trigger {position: static !important;}
+{%- endif -%}

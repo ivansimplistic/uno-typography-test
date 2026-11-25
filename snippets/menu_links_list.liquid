@@ -1,0 +1,246 @@
+{% doc %}
+  Renders a link list with optional nested children and handle filter.
+  @param {object} menu - linklist
+  @param {string} [menuFilter] - link handle to scope children
+  @param {boolean} [showChildLinks] - render nested links (default: false)
+  @param {boolean} [displayFilterAsTitle] - use filtered link as heading
+  @param {string} [title] - manual title (used when filter-as-title does not apply)
+  @param {number} [titleSize] - heading visual size (-1..6)
+  @param {number} [itemsSize] - link items size, paragraph scale 1..5 (default: 3)
+  @param {number} [limitDesktop] - max top-level items on desktop
+  @param {number} [limitMobile] - max top-level items on mobile
+  @param {string} [direction] - vertical | horizontal
+  @param {boolean} [accordionMobile] - collapse the list on small screens when a title exists (default: false)
+  @param {string} [blockId] - block id used for the mobile accordion panel
+  @example
+  {% render 'menu_links_list', menu: block.settings.menu, showChildLinks: true %}
+{% enddoc %}
+{%- liquid
+  assign showChildLinks = showChildLinks | default: false
+  assign displayFilterAsTitle = displayFilterAsTitle | default: false
+  assign accordionMobile = accordionMobile | default: false
+  assign menuFilterHandle = menuFilter | handle
+  assign limitDesktop = limitDesktop | default: 10
+  assign limitMobile = limitMobile | default: 6
+  assign maxLimit = limitDesktop
+  if limitMobile > maxLimit
+    assign maxLimit = limitMobile
+  endif
+  assign directionClass = 'direction-vertical'
+  if direction == 'horizontal'
+    assign directionClass = 'direction-horizontal'
+  endif
+
+  assign rootLinks = blank
+  assign filterLink = blank
+  assign filterMatched = false
+
+  if menu != blank
+    if menuFilterHandle != blank
+      for link in menu.links
+        if link.handle == menuFilterHandle
+          assign filterLink = link
+          assign rootLinks = link.links
+          assign filterMatched = true
+          break
+        endif
+        if link.links != blank
+          for childLink in link.links
+            if childLink.handle == menuFilterHandle
+              assign filterLink = childLink
+              assign rootLinks = childLink.links
+              assign filterMatched = true
+              break
+            endif
+          endfor
+          if filterMatched
+            break
+          endif
+        endif
+      endfor
+    else
+      assign rootLinks = menu.links
+    endif
+  endif
+
+  assign headingText = blank
+  assign headingUrl = blank
+  assign useFilterTitle = false
+  if displayFilterAsTitle and filterMatched and filterLink != blank
+    assign useFilterTitle = true
+    assign headingText = filterLink.title
+    assign headingUrl = filterLink.url
+  elsif title != blank
+    assign headingText = title
+  endif
+
+  assign titleSizeClass = titleSize | default: 4 | replace: 0, '1-xl' | replace: -1, '1-xxl' | prepend: 'h'
+  assign itemsSizeClass = itemsSize | default: 3 | prepend: 'p'
+  assign useAccordion = false
+  if accordionMobile and headingText != blank
+    assign useAccordion = true
+    assign accordionPanelId = 'panel-' | append: blockId
+    assign accordionButtonId = 'button-' | append: blockId
+  endif
+-%}
+{%- if menu != blank or headingText != blank -%}
+  <div class="menu-links {{ directionClass }}"{% if headingText != blank %} role="group" aria-label="{{ headingText | escape }}"{% endif %}>
+    {%- if headingText != blank -%}
+      {%- liquid
+        assign titleParts = headingText | split: '**'
+        assign headingLabel = titleParts[0] | strip
+        assign linkUrlLastChar = headingUrl | slice: -1
+        assign headingIsLink = false
+        if useFilterTitle and headingUrl != blank and linkUrlLastChar != '#'
+          assign headingIsLink = true
+        endif
+        assign titleExtraClass = ''
+        if useAccordion
+          assign titleExtraClass = ' small--hide'
+        endif
+      -%}
+      {%- capture headingInner -%}
+        <span class="inline-flex flex-wrap align-items-center">
+          <span>{{ headingLabel | escape }}</span>
+          {%- if titleParts.size > 1 and useFilterTitle -%}
+            <span class="badge smaller {{ titleParts[1] | handle }}">{{ titleParts[1] | strip | escape }}</span>
+          {%- endif -%}
+        </span>
+      {%- endcapture -%}
+      {%- capture titleHtml -%}
+        {%- if headingIsLink -%}
+          <a href="{{ headingUrl }}" class="title heading-font {{ titleSizeClass }}{{ titleExtraClass }}"{% if headingUrl contains 'http' %} target="_blank"{% endif %}>
+            {{ headingInner }}
+          </a>
+        {%- else -%}
+          <div class="title heading-font {{ titleSizeClass }}{{ titleExtraClass }}">
+            {{ headingInner }}
+          </div>
+        {%- endif -%}
+      {%- endcapture -%}
+    {%- endif -%}
+
+    {%- capture linksMarkup -%}
+    {%- if rootLinks != blank and rootLinks.size > 0 -%}
+      <ul class="{{ itemsSizeClass }} inline-flex{% if direction == 'vertical' %} direction-column{% endif %}">
+        {%- for link in rootLinks limit: maxLimit -%}
+          {%- liquid
+            assign hideClass = ''
+            if forloop.index > limitDesktop
+              assign hideClass = hideClass | append: ' large--hide'
+            endif
+            if forloop.index > limitMobile
+              assign hideClass = hideClass | append: ' medium-down--hide'
+            endif
+            assign titleParts = link.title | split: '**'
+            assign linkLabel = titleParts[0] | strip
+            assign linkUrlLastChar = link.url | slice: -1
+          -%}
+          <li class="menu-links-item{{ hideClass }}">
+            {%- if linkUrlLastChar != '#' -%}
+              <a href="{{ link.url }}" class="item{% if link.active %} active{% endif %}"{% if link.url contains 'http' %} target="_blank"{% endif %}>
+                <span class="inline-flex flex-wrap align-items-center">
+                  <span>{{ linkLabel | escape }}</span>
+                  {%- if titleParts.size > 1 -%}
+                    <span class="badge smaller {{ titleParts[1] | handle }}">{{ titleParts[1] | strip | escape }}</span>
+                  {%- endif -%}
+                </span>
+              </a>
+            {%- else -%}
+              <span class="item{% if link.active %} active{% endif %}">
+                <span class="inline-flex flex-wrap align-items-center">
+                  <span>{{ linkLabel | escape }}</span>
+                  {%- if titleParts.size > 1 -%}
+                    <span class="badge smaller {{ titleParts[1] | handle }}">{{ titleParts[1] | strip | escape }}</span>
+                  {%- endif -%}
+                </span>
+              </span>
+            {%- endif -%}
+
+            {%- if showChildLinks and link.links != blank -%}
+              <ul class="menu-links-children">
+                {%- for childLink in link.links -%}
+                  {%- liquid
+                    assign titleParts = childLink.title | split: '**'
+                    assign linkLabel = titleParts[0] | strip
+                    assign linkUrlLastChar = childLink.url | slice: -1
+                  -%}
+                  <li class="menu-links-item">
+                    {%- if linkUrlLastChar != '#' -%}
+                      <a href="{{ childLink.url }}" class="item sublink{% if childLink.active %} active{% endif %}"{% if childLink.url contains 'http' %} target="_blank"{% endif %}>
+                        <span class="inline-flex flex-wrap align-items-center">
+                          <span>{{ linkLabel | escape }}</span>
+                          {%- if titleParts.size > 1 -%}
+                            <span class="badge smaller {{ titleParts[1] | handle }}">{{ titleParts[1] | strip | escape }}</span>
+                          {%- endif -%}
+                        </span>
+                      </a>
+                    {%- else -%}
+                      <span class="item sublink{% if childLink.active %} active{% endif %}">
+                        <span class="inline-flex flex-wrap align-items-center">
+                          <span>{{ linkLabel | escape }}</span>
+                          {%- if titleParts.size > 1 -%}
+                            <span class="badge smaller {{ titleParts[1] | handle }}">{{ titleParts[1] | strip | escape }}</span>
+                          {%- endif -%}
+                        </span>
+                      </span>
+                    {%- endif -%}
+
+                    {%- if childLink.links != blank -%}
+                      <ul class="menu-links-children">
+                        {%- for grandchildLink in childLink.links -%}
+                          {%- liquid
+                            assign titleParts = grandchildLink.title | split: '**'
+                            assign linkLabel = titleParts[0] | strip
+                            assign linkUrlLastChar = grandchildLink.url | slice: -1
+                          -%}
+                          <li class="menu-links-item">
+                            {%- if linkUrlLastChar != '#' -%}
+                              <a href="{{ grandchildLink.url }}" class="item sublink third{% if grandchildLink.active %} active{% endif %}"{% if grandchildLink.url contains 'http' %} target="_blank"{% endif %}>
+                                <span class="inline-flex flex-wrap align-items-center">
+                                  <span>{{ linkLabel | escape }}</span>
+                                  {%- if titleParts.size > 1 -%}
+                                    <span class="badge smaller {{ titleParts[1] | handle }}">{{ titleParts[1] | strip | escape }}</span>
+                                  {%- endif -%}
+                                </span>
+                              </a>
+                            {%- else -%}
+                              <span class="item sublink third{% if grandchildLink.active %} active{% endif %}">
+                                <span class="inline-flex flex-wrap align-items-center">
+                                  <span>{{ linkLabel | escape }}</span>
+                                  {%- if titleParts.size > 1 -%}
+                                    <span class="badge smaller {{ titleParts[1] | handle }}">{{ titleParts[1] | strip | escape }}</span>
+                                  {%- endif -%}
+                                </span>
+                              </span>
+                            {%- endif -%}
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- endcapture -%}
+    {%- if useAccordion -%}
+      <div class="accordion">
+        {{ titleHtml }}
+        <button type="button" class="accordion-trigger hide small--flex" aria-expanded="false" aria-controls="{{ accordionPanelId }}" id="{{ accordionButtonId }}">
+          <div class="title heading-font {{ titleSizeClass }}">{{ headingInner }}</div>
+          <div class="accordion-icon {{ settings.accordions_icon }}"><i></i></div>
+        </button>
+        <div class="accordion-panel small--expandable" id="{{ accordionPanelId }}" role="region">
+          {{ linksMarkup }}
+        </div>
+      </div>
+    {%- else -%}
+      {{ titleHtml }}
+      {{ linksMarkup }}
+    {%- endif -%}
+  </div>
+{%- endif -%}

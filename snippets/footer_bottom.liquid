@@ -1,0 +1,42 @@
+<div class="bottom">
+  <div class="wrap {{ section.settings.bottom_text_size | prepend: 'p' }} flex flex-wrap align-items-center medium-down--column-reverse medium-down--align-items-start">
+    <div class="flex-1 left-column flex flex-wrap align-items-center medium-down--one-whole medium-down--justify-content-between">
+      {%- assign currentYear = 'now' | date: "%Y" -%}
+      <div class="copy">{{ 'general.copyright' | t: year: currentYear, name: shop.name }}</div>
+      {%- if section.settings.payment_types -%}
+        <div class="payment-types flex">
+          {%- for type in shop.enabled_payment_types -%}
+            {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="flex flex-wrap align-items-center medium-down--one-whole medium-down--justify-content-between">
+      <div class="links flex flex-wrap large--justify-content-center">
+        {%- for link in linklists[section.settings.bottom_linklist].links -%}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+          {%- if link.links != blank -%}
+            {%- for link_level2 in link.links -%}
+              <a href="{{ link_level2.url }}">{{ link_level2.title }}</a>
+              {%- if link_level2.links != blank -%}
+                {%- for link_level3 in link_level2.links -%}
+                  <a href="{{ link_level3.url }}">{{ link_level3.title }}</a>
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      {%- if settings.show_currency_selector_footer or settings.show_language_selector_footer -%}
+        <div class="toolbar flex flex-wrap align-items-center">
+          {%- if settings.show_currency_selector_footer -%}
+            {%- render 'currency_selector' -%}
+          {%- endif -%}
+          {%- if settings.show_language_selector_footer -%}
+            {%- render 'language_selector' -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

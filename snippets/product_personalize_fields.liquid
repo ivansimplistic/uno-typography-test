@@ -1,0 +1,108 @@
+{%- assign fieldTitle = block.settings.title | split: '_' | last -%}
+{%- case block.type -%}
+  {%- when 'personalize_form' -%}
+  <div class="module personalize-module block-{{block.id}} custom-box scheme color-{{block.settings.color_scheme}} {% if block.settings.border %}scheme-border-box{% endif %} {% if block.settings.color_scheme == section.settings.color_scheme %}same-scheme{% endif %}" style="border-radius: {{block.settings.border_radius}}em;{% if block.settings.addon_product != blank and block.settings.addon_product.available == false %} display: none !important;{% endif %}" {{ block.shopify_attributes }}>
+    {%- assign addonVariant = block.settings.addon_product.first_available_variant -%}
+    <personalize-form>
+      <div class="personalize-toggle toggler">
+        <input tabindex="0" id="block-{{block.id}}" type="checkbox" class="toggler-custom" />
+        <label tabindex="-1" for="block-{{block.id}}" class="toggler-custom-label flex align-items-center"><span class="small-label">{{ fieldTitle }} {%- if addonVariant.price > 0 -%}(+ {{ addonVariant.price | money_without_trailing_zeros }}){%- endif -%}</span></label>
+      </div>
+      <div class="personalize-form expandable">
+        <div class="personalize-fields-wrap">
+          {%- if block.settings.addon_product != blank -%}
+            <div class="personalize-field bundle">
+              <div class="bundle-item">
+                <input type="hidden" data-name="items[0][id]" data-price="{{ addonVariant.price }}" value="{{ addonVariant.id }}">
+                <input type="hidden" data-name="items[0][properties[_bundle_item]]" value="related_multiple">
+                <input type="hidden" data-name="items[0][properties[_bundle_id]]" value="">
+                <input type="hidden" data-name="items[0][quantity]" value="1">
+              </div>
+              <input type="hidden" data-name="properties[_bundle_item]" value="main">
+              <input type="hidden" data-name="properties[_bundle_id]" value="">
+            </div>
+          {%- endif -%}
+        </div>
+        {%- if addonVariant.price > 0 -%}
+        <product-bundle-price data-discount-percentage="">
+          <strong class="label">{{ block.settings.bundle_total_price_label }}</strong>
+          <span class="compare"></span>
+          <span class="final"></span>
+        </product-bundle-price>
+        {%- endif -%}
+      </div>
+    </personalize-form>
+  </div>
+  {%- when 'personalize_text' -%}
+    <personalize-field class="personalize-field" data-key="{{ block.settings.title | escape }}" data-condition="{{ block.settings.visibility_condition | escape }}" {{ block.shopify_attributes }}>
+      <div class="field {% if block.settings.min_length > 0 %}required{% endif %}">
+        <input placeholder="{{ fieldTitle }}" id="block-{{block.id}}" type="text" data-name="properties[{% if block.settings.hide_property %}_{% endif %}{{ fieldTitle }}]" {% if block.settings.max_length > 0 %}maxlength="{{ block.settings.max_length }}"{% endif %} {% if block.settings.min_length > 0 %}class="required" required="required" aria-required="true"{% endif %} />
+        <label for="block-{{block.id}}">{{ fieldTitle }} <span class="char-count" aria-hidden="true"></span></label>
+      </div>
+    </personalize-field>
+  {%- when 'personalize_dropdown' -%}
+    <personalize-field class="personalize-field" data-key="{{ block.settings.title | escape }}" data-condition="{{ block.settings.visibility_condition | escape }}" {{ block.shopify_attributes }}>
+      <div class="field select {% if block.settings.required %}required{% endif %}">
+        {%- render 'icons', icon: 'chevron-down' -%}
+        <select placeholder="{{ fieldTitle }}" id="block-{{block.id}}" data-name="properties[{% if block.settings.hide_property %}_{% endif %}{{ fieldTitle }}]" {% if block.settings.required %}class="required" aria-required="true"{% endif %}>
+          {%- assign options = block.settings.options | newline_to_br | split: '<br />' -%}
+          {%- for option in options -%}
+            <option value="{{option | strip | escape | split: '|' | first }}">{{option | strip | escape | split: '|' | first }}</option>
+          {%- endfor -%}
+        </select>
+        <label class="small-label" for="block-{{block.id}}">{{fieldTitle}}</label>
+      </div>
+    </personalize-field>
+  {%- when 'personalize_radio' -%}
+    {%- assign isColorSwatch = false -%}{%- if block.settings.options contains '|' -%}{%- assign isColorSwatch = true -%}{%- endif -%}
+    <personalize-field class="personalize-field" data-key="{{ block.settings.title | escape }}" data-condition="{{ block.settings.visibility_condition | escape }}" {{ block.shopify_attributes }}>
+      <div role="radiogroup" aria-labelledby="label-{{block.id}}">
+        <div id="label-{{block.id}}" class="small-label">{{fieldTitle}}{%- if block.settings.required -%}<span class="asterisk">*</span>{%- endif -%}{%- if block.settings.swatch_layout == 'above' -%}<span class="option-value"></span>{%- endif -%}</div>
+        <div class="radio-group {% if block.settings.show_swatches %}grid swatches {% if block.settings.swatch_layout == 'under_large' %}large{% endif %}{% endif %} {% if isColorSwatch %}color{% endif %} {% unless block.settings.stack %}flex flex-wrap{% endunless %}">
+          {%- assign options = block.settings.options | newline_to_br | split: '<br />' -%}
+          {%- for option in options -%}
+            {%- if block.settings.show_swatches -%}
+              <div class="grid-item swatch">
+                <input id="block-{{block.id}}-{{option | escape | handle}}" value="{{option | strip | escape | split: '|' | first }}" type="radio" data-name="properties[{% if block.settings.hide_property %}_{% endif %}{{ fieldTitle }}]" class="radio-custom visually-hidden {% if block.settings.required %}required{% endif %}" {% if block.settings.required %}required="required" aria-required="true"{% endif %} />
+                <label for="block-{{block.id}}-{{option | escape | handle}}" class="animation">
+                  <div class="animation label-inner" {% if option contains '|' %}style="{% if option contains 'http' %}background-image: url('{{option | strip | escape | split: '|' | last }}'){% else %}background: {{option | strip | escape | split: '|' | last }}{% endif %};"{% endif %}>
+                    {%- unless isColorSwatch -%}<span>{{option | strip | escape | split: '|' | first }}</span>{%- endunless -%}
+                  </div>
+                    {%- if isColorSwatch -%}<span class="{% if block.settings.swatch_layout contains 'under' %}color-name{% else %}visually-hidden{% endif %}">{{option | strip | escape | split: '|' | first }}</span>{%- endif -%}
+                </label>
+              </div>
+            {%- else -%}
+              <div class="radio-field">
+                <input id="block-{{block.id}}-{{option | escape | handle}}" value="{{option | strip | escape | split: '|' | first }}" type="radio" data-name="properties[{% if block.settings.hide_property %}_{% endif %}{{ fieldTitle }}]" class="radio-custom {% if block.settings.required %}required{% endif %}" {% if block.settings.required %}required="required" aria-required="true"{% endif %} />
+                <label for="block-{{block.id}}-{{option | escape | handle}}" class="radio-custom-label">{{option | strip | escape | split: '|' | first }}</label>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </personalize-field>
+  {%- when 'personalize_checkbox' -%}
+    <personalize-field class="personalize-field" data-key="{{ block.settings.title | escape }}" data-condition="{{ block.settings.visibility_condition | escape }}" {{ block.shopify_attributes }}>
+      <div class="checkbox-field {% if block.settings.required %}required{% endif %}">
+        <input id="block-{{block.id}}" type="checkbox" data-name="properties[{% if block.settings.hide_property %}_{% endif %}{{ fieldTitle }}]" class="checkbox-custom {% if block.settings.required %}required{% endif %}" {% if block.settings.required %}required="required" aria-required="true"{% endif %} />
+        {%- assign ending = '' -%}{%- if block.settings.required -%}{%- assign ending = '<span class="asterisk">*</span>' -%}{%- endif -%}
+        <label for="block-{{block.id}}" class="checkbox-custom-label">{{block.settings.label | replace: '</p>', ending | append: '</p>'}}</label>
+      </div>
+    </personalize-field>
+  {%- when 'personalize_textarea' -%}
+    <personalize-field class="personalize-field" data-key="{{ block.settings.title | escape }}" data-condition="{{ block.settings.visibility_condition | escape }}" {{ block.shopify_attributes }}>
+      <div class="field textarea {% if block.settings.required %}required{% endif %}">
+        <textarea placeholder="{{fieldTitle}}" id="block-{{block.id}}" {% if block.settings.required %}class="required" required="required" aria-required="true"{% endif %} data-name="properties[{% if block.settings.hide_property %}_{% endif %}{{ fieldTitle }}]" {% if block.settings.max_length > 0 %}maxlength="{{ block.settings.max_length }}"{% endif %}></textarea>
+        <label for="block-{{block.id}}">{{ fieldTitle }} <span class="char-count" aria-hidden="true"></span></label>
+      </div>
+    </personalize-field>
+  {%- when 'personalize_file' -%}
+    <personalize-field class="personalize-field" data-key="{{ block.settings.title | escape }}" data-condition="{{ block.settings.visibility_condition | escape }}" {{ block.shopify_attributes }}>
+      <label class="small-label" for="block-{{ block.id }}">{{ fieldTitle }}{%- if block.settings.required -%}<span class="asterisk">*</span>{%- endif -%}</label>
+      <div class="file-field flex align-items-center">
+        <input id="block-{{ block.id }}" type="file" data-name="properties[{% if block.settings.hide_property %}_{% endif %}{{ fieldTitle }}]"{% if block.settings.accept != blank %} accept="{{ block.settings.accept | escape }}"{% endif %} {% if block.settings.required %}class="required" required="required" aria-required="true"{% endif %} />
+        <button type="button" class="file-clear" aria-label="{{ 'product_main.clear_file_caption' | t | escape }}" hidden>{% render 'icons', icon: 'delete' %}</button>
+      </div>
+    </personalize-field>
+
+{%- endcase -%}

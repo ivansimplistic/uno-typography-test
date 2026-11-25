@@ -1,0 +1,165 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "product_main": {
+      "type": "product_main",
+      "blocks": {
+        "breadcrumb": {
+          "type": "breadcrumb",
+          "settings": {}
+        },
+        "custom_badges": {
+          "type": "custom_badges",
+          "settings": {}
+        },
+        "vendor_type": {
+          "type": "vendor_type",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "variants": {
+          "type": "variants",
+          "settings": {}
+        },
+        "selling_plans": {
+          "type": "selling_plans",
+          "settings": {}
+        },
+        "button": {
+          "type": "button",
+          "settings": {}
+        },
+        "cross_up_sells": {
+          "type": "cross_up_sells",
+          "settings": {}
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "enhanced_description": {
+          "type": "enhanced_description",
+          "settings": {}
+        },
+        "separator": {
+          "type": "separator",
+          "settings": {}
+        },
+        "share": {
+          "type": "share",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "breadcrumb",
+        "custom_badges",
+        "vendor_type",
+        "title",
+        "price",
+        "variants",
+        "selling_plans",
+        "button",
+        "cross_up_sells",
+        "description",
+        "enhanced_description",
+        "separator",
+        "share"
+      ],
+      "settings": {}
+    },
+    "product_enhanced_description": {
+      "type": "product_enhanced_description",
+      "blocks": {
+        "default_content": {
+          "type": "default_content",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "default_content"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "recommended_products": {
+      "type": "theme_blocks",
+      "name": "Recommended Products",
+      "blocks": {
+        "recommended_products_slider": {
+          "type": "slider",
+          "settings": {
+            "title": "You may also like",
+            "layout": "carousel"
+          },
+          "blocks": {
+            "rec_cards": {
+              "type": "_recommended_cards",
+              "settings": {
+                "recommendation_intent": "related",
+                "limit": 10,
+                "ignore_color_scheme": true
+              }
+            }
+          },
+          "block_order": [
+            "rec_cards"
+          ]
+        }
+      },
+      "block_order": [
+        "recommended_products_slider"
+      ],
+      "settings": {}
+    },
+    "recently_viewed": {
+      "type": "theme_blocks",
+      "name": "Recently Viewed",
+      "blocks": {
+        "recently_viewed_slider": {
+          "type": "slider",
+          "settings": {
+            "title": "Recently Viewed",
+            "layout": "carousel"
+          },
+          "blocks": {
+            "rv_cards": {
+              "type": "_recently_viewed_cards",
+              "settings": {
+                "limit": 10,
+                "ignore_color_scheme": true
+              }
+            }
+          },
+          "block_order": [
+            "rv_cards"
+          ]
+        }
+      },
+      "block_order": [
+        "recently_viewed_slider"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "product_main",
+    "product_enhanced_description",
+    "recommended_products",
+    "recently_viewed"
+  ]
+}

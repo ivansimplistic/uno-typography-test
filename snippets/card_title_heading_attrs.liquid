@@ -1,0 +1,9 @@
+{% doc %}
+  Attributes that expose a common-card title as a level-3 heading to assistive technology.
+  Printed only when the card renders inside a template section. Header, footer, mega menu,
+  and mobile menu keep a plain title. The host element stays a span or div.
+
+  @example
+  <span class="title" {% render 'card_title_heading_attrs' %}>{{ product.title }}</span>
+{% enddoc %}
+{%- if section.location == 'template' -%}role="heading" aria-level="3"{%- endif -%}

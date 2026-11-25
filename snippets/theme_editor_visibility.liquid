@@ -1,0 +1,223 @@
+{% doc %}
+  Keeps an editor-controlled panel visible while its section is selected or re-rendered.
+
+  When a feature relocates editor content, move the origin
+  `.shopify-section` when possible and call
+  `ThemeEditorVisibility.markMoved(el)` before appending. That stores
+  `data-origin-section-id` so preview clicks still map to this section.
+
+  @param {string} sectionId - ID of the section controlled by this snippet
+  @param {string} stateKey - Session storage key used for the editor state
+  @param {string} targetSelector - Selector for the controlled element
+  @param {string} controllerName - Global controller name, or blank to use the target element
+  @param {string} openMethod - Method used to open the controller
+  @param {string} closeMethod - Method used to close the controller
+  @param {boolean} openWithoutAnimation - Whether the controller should open without animation
+{% enddoc %}
+
+<script type="module">
+    (function() {
+      var config = {
+        sectionId: {{ sectionId | json }},
+        stateKey: {{ stateKey | json }},
+        targetSelector: {{ targetSelector | json }},
+        controllerName: {{ controllerName | json }},
+        openMethod: {{ openMethod | json }},
+        closeMethod: {{ closeMethod | json }},
+        openWithoutAnimation: {{ openWithoutAnimation | json }}
+      };
+
+      if (!window.ThemeEditorVisibility) {
+        var configs = {};
+        var claimedThisTick = false;
+        var lastMovedOriginId = '';
+        var closeTimer = 0;
+
+        var getState = function(config) {
+          try {
+            return sessionStorage.getItem(config.stateKey) == 'true';
+          } catch (error) {
+            return false;
+          }
+        };
+
+        var setState = function(config, open) {
+          try {
+            if (open) {
+              sessionStorage.setItem(config.stateKey, 'true');
+            } else {
+              sessionStorage.removeItem(config.stateKey);
+            }
+          } catch (error) {}
+        };
+
+        var getController = function(config) {
+          return config.controllerName ? window[config.controllerName] : document.querySelector(config.targetSelector);
+        };
+
+        var update = function(config, open) {
+          var controller = getController(config);
+          var method = open ? config.openMethod : config.closeMethod;
+          if (!controller || typeof controller[method] != 'function') return false;
+          open ? controller[method](!config.openWithoutAnimation) : controller[method]();
+          return true;
+        };
+
+        var closeAll = function(exceptConfig) {
+          Object.keys(configs).forEach(function(sectionId) {
+            var config = configs[sectionId];
+            if (config != exceptConfig) {
+              setState(config, false);
+              update(config, false);
+            }
+          });
+        };
+
+        var originFromNode = function(node) {
+          var origin = node && node.closest && node.closest('[data-origin-section-id]');
+          if (!origin || origin.closest('[hidden]')) {
+            return '';
+          }
+          return origin.getAttribute('data-origin-section-id');
+        };
+
+        var originFromPoint = function(event) {
+          if (event.clientX == null || typeof document.elementsFromPoint != 'function') {
+            return '';
+          }
+          var stack = document.elementsFromPoint(event.clientX, event.clientY);
+          for (var i = 0; i < stack.length; i++) {
+            var id = originFromNode(stack[i]);
+            if (id) {
+              return id;
+            }
+          }
+          return '';
+        };
+
+        var originSectionId = function(event) {
+          return originFromNode(event.target) || originFromPoint(event);
+        };
+
+        var captureMovedOrigin = function(event) {
+          var id = originSectionId(event);
+          if (id) {
+            lastMovedOriginId = id;
+            return;
+          }
+          if (event.type != 'click') {
+            lastMovedOriginId = '';
+          }
+        };
+
+        ['pointerdown', 'mousedown', 'click'].forEach(function(eventName) {
+          window.addEventListener(eventName, captureMovedOrigin, true);
+        });
+
+        var hasMovedContent = function(sectionId) {
+          var nodes = document.querySelectorAll('[data-origin-section-id]');
+          for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].getAttribute('data-origin-section-id') == sectionId) {
+              return true;
+            }
+          }
+          return false;
+        };
+
+        var visibleOriginId = function(root) {
+          if (!root) {
+            return '';
+          }
+          if (root.getAttribute && root.getAttribute('data-origin-section-id') && !root.closest('[hidden]')) {
+            return root.getAttribute('data-origin-section-id');
+          }
+          if (!root.querySelectorAll) {
+            return '';
+          }
+          var nodes = root.querySelectorAll('[data-origin-section-id]');
+          for (var i = 0; i < nodes.length; i++) {
+            if (!nodes[i].closest('[hidden]')) {
+              return nodes[i].getAttribute('data-origin-section-id');
+            }
+          }
+          return '';
+        };
+
+        var deferUnclaimedClose = function() {
+          clearTimeout(closeTimer);
+          closeTimer = setTimeout(function() {
+            if (!claimedThisTick) {
+              closeAll();
+            }
+            claimedThisTick = false;
+            lastMovedOriginId = '';
+          }, 50);
+        };
+
+        var claim = function(config) {
+          claimedThisTick = true;
+          closeAll(config);
+          setState(config, true);
+          update(config, true);
+        };
+
+        var handleEvent = function(event) {
+          var isOpenEvent = event.type == 'shopify:section:select' || event.type == 'shopify:block:select';
+          var sectionId = originSectionId(event) || (isOpenEvent && lastMovedOriginId) || visibleOriginId(event.target) || (event.detail && event.detail.sectionId);
+          var config = configs[sectionId];
+
+          if (event.type == 'shopify:section:load') {
+            if (config && getState(config)) {
+              update(config, true);
+            }
+            return;
+          }
+
+          if (isOpenEvent && config) {
+            claim(config);
+            return;
+          }
+
+          if (isOpenEvent) {
+            closeAll();
+            return;
+          }
+
+          if (event.type == 'shopify:section:deselect' && config) {
+            if (hasMovedContent(config.sectionId)) {
+              deferUnclaimedClose();
+              return;
+            }
+            closeAll();
+          }
+        };
+
+        ['shopify:section:load', 'shopify:section:select', 'shopify:section:deselect', 'shopify:block:select'].forEach(function(eventName) {
+          document.addEventListener(eventName, handleEvent);
+        });
+
+        window.ThemeEditorVisibility = {
+          register: function(config) {
+            configs[config.sectionId] = config;
+            if (getState(config) && !update(config, true)) {
+              document.addEventListener('DOMContentLoaded', function() {
+                update(config, true);
+              }, {once: true});
+            }
+          },
+          markMoved: function(el) {
+            if (!el || el.getAttribute('data-origin-section-id')) {
+              return;
+            }
+            var section = el.closest('.shopify-section');
+            if (!section || !section.id) {
+              return;
+            }
+            el.setAttribute('data-origin-section-id', section.id.replace(/^shopify-section-/, ''));
+          }
+        };
+      }
+
+      window.ThemeEditorVisibility.register(config);
+    })();
+</script>

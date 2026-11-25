@@ -1,0 +1,163 @@
+(function() {
+  var config = {
+    submitButton: {{ settings.shipping_calculator_submit_button_label | default: 'Calculate shipping' | json }}, 
+    submitButtonDisabled: {{ settings.shipping_calculator_submit_button_label_disabled | default: 'Calculating...' | json }},
+    noRatesMessage: {{ 'shipping_calculator.no_rates_message' | t | json }},
+    unknownErrorMessage: {{ 'shipping_calculator.unknown_error_message' | t | json }}{% if customer %},
+    customerIsLoggedIn: true{% endif %}
+  };
+
+  var country = document.getElementById('sc_address_country');
+  country.value = country.dataset.default;
+  var province = document.getElementById('sc_address_province');
+  var provinceContainer = document.getElementById('address_province_container');
+  var zip = document.getElementById('sc_address_zip');
+  var form = document.querySelector('.form-rates');
+  var fieldMap = {
+    country: country,
+    province: province,
+    zip: zip
+  };
+
+  function loadProvinces() {
+    if (!Countries[country.value]) {
+      return;
+    }
+    var provinces = Countries[country.value].provinces;
+    if (provinces) {
+      province.options.length = 0;
+      for (var i=0; i<provinces.length; i++) {
+        province.options.add(new Option(provinces[i], provinces[i]));
+      }
+      provinceContainer.style.display = 'block';
+      province.setAttribute('aria-required', 'true');
+    } else {
+      provinceContainer.style.display = 'none';
+      province.removeAttribute('aria-required');
+    }
+  }
+  country.addEventListener('change', loadProvinces);
+  loadProvinces();
+
+  var shippingRatesFeedback = document.getElementById('shipping-rates-feedback');
+  var button = document.querySelector('.get-rates');
+
+  function fieldFromProperty(property) {
+    if (!property) {
+      return null;
+    }
+    var key = String(property).toLowerCase();
+    if (key.indexOf('zip') > -1 || key.indexOf('postal') > -1) {
+      return zip;
+    }
+    if (key.indexOf('province') > -1 || key.indexOf('state') > -1) {
+      return province;
+    }
+    if (key.indexOf('country') > -1) {
+      return country;
+    }
+    return fieldMap[key] || null;
+  }
+
+  function appendParagraph(container, text) {
+    var paragraph = document.createElement('p');
+    paragraph.textContent = text == null ? '' : String(text);
+    container.appendChild(paragraph);
+  }
+
+  function renderFeedback(messages, isError) {
+    shippingRatesFeedback.setAttribute('role', isError ? 'alert' : 'status');
+    shippingRatesFeedback.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    shippingRatesFeedback.textContent = '';
+    messages.forEach(function(message) {
+      appendParagraph(shippingRatesFeedback, message);
+    });
+  }
+
+  function showFeedbackMessage(message) {
+    renderFeedback([message], true);
+  }
+
+  function validateRequiredFields() {
+    $s.forms.clearFormFieldErrors(form);
+    var firstInvalid = null;
+    var requiredFields = [country, zip];
+    if (provinceContainer.style.display !== 'none') {
+      requiredFields.push(province);
+    }
+    requiredFields.forEach(function(field) {
+      if (!$s.forms.isRequiredEmpty(field, form)) {
+        return;
+      }
+      $s.forms.setFieldError(field, $s.forms.formatCompleteFieldMessage($s.forms.getFieldLabel(field)));
+      if (!firstInvalid) {
+        firstInvalid = field;
+      }
+    });
+    if (firstInvalid) {
+      $s.forms.focusInvalid(firstInvalid);
+      return false;
+    }
+    return true;
+  }
+
+  function fetchRates(evt) {
+    evt.preventDefault();
+    if (button.hasAttribute('data-disabled')) {
+      return;
+    }
+    shippingRatesFeedback.textContent = '';
+    if (!validateRequiredFields()) {
+      return;
+    }
+
+    var url = routes.cart_url + '/shipping_rates.json?shipping_address[zip]='+encodeURIComponent(zip.value)+'&shipping_address[country]='+encodeURIComponent(country.value)+'&shipping_address[province]='+encodeURIComponent(province.value);
+    button.setAttribute('data-disabled', true);
+    button.innerHTML = config.submitButtonDisabled;
+    $s.a11y.announce(config.submitButtonDisabled);
+
+    function handleResult(data) {
+      button.removeAttribute('data-disabled');
+      button.innerHTML = config.submitButton;
+      $s.forms.clearFormFieldErrors(form);
+
+      var errorMsg = config.unknownErrorMessage;
+      var property = Object.keys(data)[0];
+      var field = null;
+      if (data.shipping_rates) {
+        if (data.shipping_rates.length>0) {
+          errorMsg = '';
+          renderFeedback(data.shipping_rates.map(function(rate) {
+            var cents = Math.round(parseFloat(rate.price, 10) * 100);
+            return rate.name + ': ' + $s.formatMoney(cents).replace('.00', '');
+          }), false);
+        } else {
+          errorMsg = config.noRatesMessage;
+          property = '';
+        }
+      } else {
+        if (typeof(data[property])=='string') {
+          errorMsg = data[property];
+        } else if (data[property] && data[property].length > 0) {
+          errorMsg = data[property][0];
+        }
+        field = fieldFromProperty(property);
+      }
+
+      if (errorMsg) {
+        if (field) {
+          $s.forms.setFieldError(field, errorMsg);
+          $s.forms.focusInvalid(field);
+        } else {
+          showFeedbackMessage(property ? config.unknownErrorMessage : errorMsg);
+        }
+      }
+    }
+    $s.getJson({
+      "url": url, "success": handleResult, "error": handleResult
+    }).catch(function() {});
+  }
+
+  form.addEventListener('submit', fetchRates);
+
+})();

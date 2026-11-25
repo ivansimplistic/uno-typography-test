@@ -1,0 +1,94 @@
+{
+  "sections": {
+    "163830512493fccf13": {
+      "type": "bundle_builder",
+      "blocks": {
+        "1a6ace59-9885-4d4a-bc5b-48ad6597f107": {
+          "type": "progress_step",
+          "settings": {
+            "title": "Free Shipping",
+            "caption_step_in_progress": "Spend [VALUE_REQUIRED] to unlock Free Shipping",
+            "caption_step_completed": "<p>Free Shipping discount unlocked!<\/p>",
+            "value": "50",
+            "discount_code": "FREE_SHIPPING",
+            "discount_percentage": ""
+          }
+        },
+        "fe385ac9-fda5-4762-9335-f8fbbf572cf2": {
+          "type": "progress_step",
+          "settings": {
+            "title": "5% OFF",
+            "caption_step_in_progress": "Spend [VALUE_REQUIRED] more to get 5% off",
+            "caption_step_completed": "<p>You've Free Shipping + got 5% with code TEST_5OFF_COLTSHIRTS<\/p>",
+            "value": "100",
+            "discount_code": "TEST_5OFF_COLTSHIRTS",
+            "discount_percentage": "5"
+          }
+        },
+        "a5b52d63-f5ea-4820-bfdb-0eb061df086a": {
+          "type": "progress_step",
+          "settings": {
+            "title": "10% OFF",
+            "caption_step_in_progress": "Spend [VALUE_REQUIRED] more to get 10% off",
+            "caption_step_completed": "<p>You've got Free Shipping + 10% off with code TEST_10OFF_COLTSHIRTS<\/p>",
+            "value": "200",
+            "discount_code": "TEST_10OFF_COLTSHIRTS",
+            "discount_percentage": "10"
+          }
+        },
+        "a7e9d8c0-2136-4696-b9fc-950d905fc644": {
+          "type": "products_step",
+          "settings": {
+            "nav_button_title": "",
+            "title": "Add products of [COLLECTION]",
+            "collection": "apparel",
+            "item_limit": 0,
+            "product_limit": 6,
+            "max_items": 10,
+            "min_items": 1
+          }
+        },
+        "88daaf10-5f76-450f-8d95-074c5d4638d5": {
+          "type": "products_step",
+          "settings": {
+            "nav_button_title": "",
+            "title": "Add products of [COLLECTION]",
+            "collection": "body",
+            "item_limit": 0,
+            "product_limit": 3,
+            "max_items": 9,
+            "min_items": 0
+          }
+        }
+      },
+      "block_order": [
+        "1a6ace59-9885-4d4a-bc5b-48ad6597f107",
+        "fe385ac9-fda5-4762-9335-f8fbbf572cf2",
+        "a5b52d63-f5ea-4820-bfdb-0eb061df086a",
+        "a7e9d8c0-2136-4696-b9fc-950d905fc644",
+        "88daaf10-5f76-450f-8d95-074c5d4638d5"
+      ],
+      "settings": {
+        "bundler_title": "Your Bundle",
+        "bundle_min_items": 1,
+        "bundle_max_items": 0,
+        "products_steps_mode": "show_all",
+        "show_items_placeholder": false,
+        "group_products": false,
+        "cart_bundle_mode": "grouped",
+        "bundle_progress_type": "amount",
+        "progress_steps_independent": true,
+        "bundle_progress_disclaimer": "<p>* Only one discount per order<\/p>",
+        "title": "Make your own bundle",
+        "product_control": "control-quantity",
+        "section_bg": "#ffffff",
+        "title_color": "#000000",
+        "section_padding_desktop": "4em 0",
+        "section_padding_mobile": "3em 0"
+      }
+    }
+  },
+  "order": [
+    "163830512493fccf13"
+  ]
+}

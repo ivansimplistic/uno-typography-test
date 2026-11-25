@@ -1,0 +1,96 @@
+{%- if settings.productoffers_enable_addon -%}
+  {%- assign productsShown = 0 -%}
+  {%- capture contentHtml -%}
+    <div class="module product-offer-module block-{{block.id}} custom-box scheme color-{{block.settings.color_scheme}} {% if block.settings.color_scheme == section.settings.color_scheme %}same-scheme{% endif %}" {{ block.shopify_attributes }}>
+      <h2 class="{{block.settings.title_size | replace: 0, '1-xl' | replace: -1, '1-xxl' | prepend: 'h' }}">{{ block.settings.offer_title }}</h2>
+      <p class="p{{block.settings.text_size}}">{{ block.settings.offer_text }}</p>
+      <products-offer>
+        <div class="product-offer-common">
+          <input type="hidden" data-name="properties[_bundle_item]" value="{% if block.settings.bundle_mode == 'individual' %}individual{% else %}main{% endif %}">
+          <input type="hidden" data-name="properties[_bundle_id]">
+          {%- if block.settings.offer_name != blank -%}
+            <input type="hidden" data-name="properties[_bundle_name]" value="{{ block.settings.offer_name}}">
+          {%- endif -%}
+        </div>
+      {%- for prod in block.settings.products -%}
+        {%- if prod.available == false -%}
+          {%- continue -%}
+        {%- endif -%}
+        {%- assign productsShown = productsShown | plus: 1 -%}
+        {%- capture imgData -%}
+          {%- assign imgVariants = '' -%}
+          {%- for img in prod.images -%}
+            {%- if img.variants.size == 0 -%}{% continue %}{%- endif -%}
+            {%- assign imgVariants = img.variants | map: "id" -%}
+            ,{"variants": {{ imgVariants | join: ',' | json }}, "url": {{ img | image_url: width: 180 | json }} }
+          {%- endfor -%}
+          {%- if imgVariants == blank -%}
+            ,{"variants": "", "url": {{ prod.images | first | image_url: width: 180 | json }} }
+          {%- endif -%}
+        {%- endcapture -%}
+        <div class="product-offer-item bundle-item" data-json="{&quot;images&quot;:[{{ imgData | remove_first: ',' | escape }}]}">
+          {%- assign placeHolderUrl = 'placeholder_image.svg' | asset_url -%}
+          <div class="grid">
+            <div class="grid-item image">
+              <img alt="" src="{{ prod.images | first | image_url: width: 180 | default: placeHolderUrl }}" loading="lazy" width="{{ prod.images.first.width  }}" height="{{ prod.images.first.height  }}">
+            </div>
+            <div class="grid-item info flex direction-column justify-content-center">
+              <div>
+                <input tabindex="0" type="checkbox" id="{{ block.id }}_{{ forloop.index }}_productcheck" class="checkbox-custom offer-check" />
+                <label tabindex="-1" for="{{ block.id }}_{{ forloop.index }}_productcheck" class="checkbox-custom-label product-offer-item-title flex justify-content-between"><span class="title">{{ prod.title }}</span> <span class="final">{{ prod.variants[0].price | money_without_trailing_zeros }}</span></label>
+              </div>
+              <div>
+                {%- if prod.has_only_default_variant -%}
+                  <input type="hidden" data-price="{{ prod.variants[0].price }}" data-name="items[{{ forloop.index0 }}][id]" value="{{ prod.variants[0].id }}">
+                {%- else -%}
+                  <div class="field select">
+                    {%- render 'icons', icon: 'chevron-down' -%}
+                    <select id="{{ block.id }}_{{ forloop.index }}_variantselector" data-name="items[{{ forloop.index0 }}][id]" disabled>
+                      {%- for variant in prod.variants -%}
+                        {%- if variant.available -%}
+                        <option data-price="{{ variant.price }}" value="{{ variant.id }}">{{ variant.title }}</option>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </select>
+                    {%- if block.settings.variant_selector_label != blank -%}
+                    <label for="{{ block.id }}_{{ forloop.index }}_variantselector">{{ block.settings.variant_selector_label }}</label>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+                <input type="hidden" data-name="items[{{ forloop.index0 }}][properties[_bundle_item]]" value="{{ block.settings.bundle_mode }}">
+                <input type="hidden" data-name="items[{{ forloop.index0 }}][properties[_bundle_id]]">
+                <input type="hidden" data-name="items[{{ forloop.index0 }}][quantity]" value="1">
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+      </products-offer>
+
+      {%- comment -%}the piece of code below can be copied into the Add to cart button to show the bundle price inside it{%- endcomment -%}
+      {% liquid 
+        assign tagsStr = product.tags | join: ','
+        assign discount = 0
+        if tagsStr contains 'pdp_bundle_discount:'
+          assign parts = tagsStr | split: 'pdp_bundle_discount:'
+          assign discount = parts[1] | split: ',' | first
+        endif
+      %}
+      <product-bundle-price data-discount-percentage="{{ discount }}">
+        <span class="label">{{ block.settings.offer_total_price_label }}</span>
+        <span class="compare"></span>
+        <span class="final"></span>
+      </product-bundle-price>
+
+    </div>
+  {%- endcapture -%}
+  {%- if productsShown > 0 -%}
+    {{ contentHtml }}
+  {%- endif -%}
+{% else %}
+  {%- if request.design_mode -%}
+    {% comment %} validation-disable:checkHardcodedText {% endcomment %}
+    <p class="error">Products Offer Add-on is not enabled at Theme Settings</p>
+    {% comment %} validation-enable:checkHardcodedText {% endcomment %}
+  {%- endif -%}
+{%- endif -%}

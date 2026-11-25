@@ -1,0 +1,132 @@
+---
+description: Built-in metafields, product merge, theme block object sources, and metaobject patterns for UNO
+globs: "blocks/**/*.liquid, sections/**/*.liquid, snippets/**/*.liquid"
+alwaysApply: false
+---
+
+# Metafields & Metaobjects
+
+---
+
+## Metafields Used in the Base Theme
+
+These are baked into the theme's core functionality:
+
+| Purpose | Namespace.Key | Type |
+|---------|--------------|------|
+| Product Merge (linked products group) | `custom.linked_products_group` | `product_reference` list |
+| Enhanced product descriptions | (client-defined) | `richtext` or `single_line_text` |
+| PDP product carousel source | (metafield of `list.product_reference`) | `list.product_reference` |
+
+---
+
+## Product Merge Metafield
+
+The most critical built-in metafield. Used to combine multiple Shopify products into a single PDP:
+
+```liquid
+{%- assign linkedGroup = product.metafields.custom.linked_products_group.value -%}
+{%- if linkedGroup != blank -%}
+  {%- for linkedProduct in linkedGroup.products -%}
+    {%- comment %} Process linked product variants {%- endcomment -%}
+  {%- endfor -%}
+{%- endif -%}
+```
+
+**Setup required in Shopify admin:** Create a `product_reference` list metafield definition under `custom.linked_products_group`. Products in the group must all reference each other (bidirectional).
+
+---
+
+## Theme Blocks — Dynamic Object Sources
+
+`/blocks/` contains special "object source" blocks that pipe dynamic content into theme block layouts:
+
+| Block | Source |
+|-------|--------|
+| `object_product.liquid` | Single product via metafield or picker |
+| `object_collection.liquid` | Single collection |
+| `object_article.liquid` | Single article |
+| `object_blog.liquid` | A blog |
+| `object_page.liquid` | A page |
+| `object_metaobject_example.liquid` | A metaobject entry (example template) |
+
+These blocks act as data providers — they expose their object to child theme blocks for rendering.
+
+---
+
+## Sections with Metafield Support
+
+Several sections conditionally hide themselves when their metafield source is blank. This is useful on PDPs where content is connected via product metafields:
+
+```liquid
+{% comment %} Image + Text (Tabs) and Richtext (Tabs) sections {% endcomment %}
+{% if section.blocks.size > 0 %}
+  {# render tabs #}
+{% endif %}
+{# If no blocks (e.g., metafield empty), section renders nothing #}
+```
+
+See v1.3.61: "Image + Text (Tabs)" and "Richtext (Tabs)" now disappear when there are no tabs to show.
+
+---
+
+## Metaobject Example Block
+
+`/blocks/object_metaobject_example.liquid` is a template demonstrating how to:
+1. Accept a metaobject reference setting
+2. Access metaobject fields via `.value.{field_key}`
+3. Pass the data to rendering child blocks
+
+Use it as a starting point when building client-specific metaobject integrations. **Do not use this block in production without customizing it** — it's a reference implementation.
+
+---
+
+## Accessing Metafield Values in Liquid
+
+```liquid
+{# Product metafield #}
+{{ product.metafields.custom.my_key }}
+{{ product.metafields.custom.my_key.value }}
+
+{# Variant metafield #}
+{{ product.selected_or_first_available_variant.metafields.custom.my_key.value }}
+
+{# Collection metafield #}
+{{ collection.metafields.custom.my_key.value }}
+```
+
+For reference types (product, collection, metaobject), always use `.value` to get the resolved object:
+```liquid
+{%- assign linkedProducts = product.metafields.custom.linked_products_group.value.products -%}
+```
+
+---
+
+## PDP Carousel — Metafield-Driven
+
+The "Products Carousel" block (added in v1.3.61) in `product_main` can be connected to a `list.product_reference` metafield. This powers "You may also like" / "Combine it with" / complementary products features:
+
+```liquid
+{%- assign carouselProducts = section.settings.products | default: block.settings.metafield_source.value -%}
+```
+
+The static product picker remains available (handy for local testing, or for merchants who maintain multiple PDP templates in the editor instead of metafields). **For our usual PDP work, always wire related / complementary products via a product metafield** (`list.product_reference`) — a hand-picked list in section or block settings is the same for every product on that template.
+
+---
+
+## Client-Specific Metafield Patterns
+
+When implementing metafield-driven content for a specific client:
+1. **Define the metafield in Shopify admin** before writing Liquid
+2. **Always guard against blank:** `{% if metafield != blank %}`
+3. **Do NOT hardcode client-specific metafield keys in base theme files** — use settings or document the convention
+
+---
+
+## Anti-Patterns
+
+- ❌ Accessing metafield values without `.value` for reference types
+- ❌ Missing blank check: `{% if product.metafields.custom.key != blank %}`
+- ❌ Hardcoding client-specific metafield keys in base theme sections
+- ❌ Using the `object_metaobject_example.liquid` block in production without customizing it
+- ❌ Building a new object source block from scratch instead of copying `object_metaobject_example.liquid`

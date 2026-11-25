@@ -1,0 +1,136 @@
+---
+description: Variant data flow, gallery alt text, product merge, and PDP JS for UNO
+globs: "sections/product_main.liquid, snippets/product_*.liquid, assets/product_*.js, assets/product_*.js.liquid"
+alwaysApply: false
+---
+
+# PDP Variant System
+
+---
+
+## Data Flow Overview
+
+```
+product_main.liquid (Liquid render)
+  └── product_json_data.liquid (embeds JSON)
+        └── <script type="application/json" data-product-json="">
+              └── { variants, options_with_values, media, ... }
+                    └── product-main (Custom Element, reads JSON on init)
+                          └── handles: variant changes, gallery, price, URL, badges
+```
+
+---
+
+## `product_json_data.liquid` — The JSON Contract
+
+This snippet outputs a `<script type="application/json" data-product-json="">` block containing:
+- `variants` — all variant objects with price, availability, option values, featured_image
+- `options_with_values` — grouped option data for swatch/selector rendering
+- `media` — array of product media with alt text
+
+The `product-main` Custom Element reads this JSON in `connectedCallback`. **Do not change the shape of this JSON without updating the JS consumer.**
+
+---
+
+## Gallery Filtering by Variant — Media Alt Text Convention
+
+When a product has multiple color/option variants with different images, the gallery filters which images to show based on the **alt text of each media item**.
+
+**Syntax:**
+```
+option_name:value;option_name_2:value_2
+```
+
+**Example alt text values:**
+```
+Color:Blue
+Color:Blue;Size:Large
+```
+
+**Rules:**
+- Option names are **case-sensitive** and must match the product option name exactly
+- Multiple options are separated by `;`
+- If an image has NO matching alt text syntax, it shows for ALL variants
+- If a variant has no images matching its options, the gallery falls back to all images
+
+**This is a manual convention** — merchants must set alt text correctly in the Shopify admin. There is no automatic validation.
+
+---
+
+## Product Merge — Linked Products Group
+
+The theme supports combining multiple Shopify products into a single PDP (used when color variants are separate products due to media limits or inventory reasons).
+
+**Metafield:** `product.metafields.custom.linked_products_group.value.products`
+- Type: `list.product_reference`
+- Namespace: `custom`
+- Key: `linked_products_group`
+
+When this metafield exists, the `product-main` element:
+1. Reads the linked product handles
+2. Fetches their variant JSON
+3. Merges variants, options, and media into the current PDP
+4. Updates option selectors and gallery to include all merged products
+
+**Important:** The merged product's URL does NOT change on variant select within the merged group; only the primary product's URL is used.
+
+---
+
+## Variant Selection Updates
+
+When a variant is selected, `product-main` updates:
+1. **Price** — all `[data-product-price]` nodes via `$s.updateDynamicContent`
+2. **Gallery** — shows/hides media items based on `featured_image` and alt text filtering
+3. **URL** — pushes `?variant={id}` to browser history (no page reload)
+4. **Add-to-cart button** — availability state, label text
+5. **Badges** — sale badge, stock badge, custom badges from metafields
+
+---
+
+## Color Swatches
+
+Two modes controlled by theme settings:
+
+| Mode | Behavior |
+|------|---------|
+| CSS color swatches | Background color set via CSS; color mapped from option value name |
+| Variant image swatches | Background image is the variant's featured image |
+
+When using variant image swatches with semitransparent borders, the background is clipped to `padding-box` to prevent border color bleed (see v1.3.60 fix).
+
+---
+
+## Combined Listings (Partial Support)
+
+The theme has partial support for Shopify's Combined Listings app:
+- Supports 1 additional option beyond the combined listing's base option
+- Full Combined Listings support is NOT implemented
+- Do not assume Combined Listings will work for complex multi-option scenarios
+
+---
+
+## Subscriptions / Selling Plans
+
+Gated by `settings.subscriptions_enabled`. When enabled:
+- Selling plan selectors are rendered in the PDP
+- `global.js.liquid` contains the selling plan cart logic
+- Compatible with ReCharge and native Shopify Selling Plans
+
+---
+
+## Quick View / Quick Shop
+
+- **Quick View** — opens a modal with a product gallery and basic info (no ATC)
+- **Quick Shop** — opens a modal with full ATC functionality including variant selection
+
+Both are triggered from `product-card` and load section HTML via `$s.getJson`.
+
+---
+
+## Anti-Patterns
+
+- ❌ Changing the JSON shape in `product_json_data.liquid` without updating `product-main` JS
+- ❌ Using native browser lazy loading on gallery images (use `lazysizes` with `.lazyload`)
+- ❌ Assuming alt text filtering works without properly formatted alt text on every media item
+- ❌ Using Combined Listings for products with more than 1 extra option beyond the base
+- ❌ Forgetting to call `$s.globalEval(html)` when injecting quick view/shop modal content

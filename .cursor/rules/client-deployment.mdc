@@ -1,0 +1,122 @@
+---
+description: Schema compat checklist, CHANGELOG format, testing minimums, and cursor rules subtree for UNO
+globs: "CHANGELOG.md, config/settings_schema.json, config/settings_data.json"
+alwaysApply: false
+---
+
+# Client Deployment
+
+---
+
+## Base Theme vs Client Store
+
+| | Base Theme (`theme-store-final`) | Client Store Repo |
+|--|--|--|
+| Purpose | Shared foundation for all clients | Client-specific customizations |
+| Custom client code | Never | Always |
+| Schema changes | Must be backward-compatible | Can extend but not break base |
+| Client-specific CSS | Never | Theme overrides / app embeds |
+| Changelog tracking | CHANGELOG.md | Client's own changelog |
+
+**The base theme is never deployed directly to production.** Clients pull updates from the base theme into their own store repos.
+
+---
+
+## CHANGELOG.md Format
+
+Every change MUST be logged in CHANGELOG.md before merging to `main`. Format:
+
+```markdown
+# v1.3.XX
+stores: https://store1.myshopify.com/, https://store2.myshopify.com/
+
+- ADR: Decision that stays, and why
+- Fix: Description of what was fixed and why
+- Update: Description of behavioral change
+- New: Description of new feature (include which add-on if applicable)
+```
+
+**"stores:"** lists which client stores were used for testing this version. This is critical for traceability — if a regression is found, CHANGELOG.md shows which stores were on that version.
+
+---
+
+## Minimum Testing Before Release
+
+| Change Type | Minimum Test Coverage |
+|-------------|----------------------|
+| Core layout (header, cart, PDP, PLP) | 2 client stores |
+| Section schema change | 1 store + verify existing customizer data preserved |
+| New add-on feature | 1 store with add-on enabled + 1 store with add-on disabled |
+| CSS variable change | 2 stores with different color schemes |
+| Bug fix (isolated) | 1 store reproducing the bug |
+
+---
+
+## Commit Convention (Enforced by Hook)
+
+```
+PROJ-123, Brief description of the change
+```
+
+- `PROJ` = any uppercase alphanumeric prefix (JIRA project key)
+- `123` = issue number
+- Merge commits are exempt from the message hook
+- `.githooks/pre-commit` rebuilds the settings finder index when `build-settings-finder-index.js` is present, and includes `assets/settings_finder_index.js` when it changes. A checkout without the script is unchanged
+
+Register the hooks after cloning:
+```bash
+git config core.hooksPath .githooks
+# Windows: run setup_after_cloning_repo.bat
+# Unix: run setup_after_cloning_repo.sh
+```
+
+---
+
+## Cursor rules
+
+Project rules live in this theme as `.cursor/rules/*.mdc`. Cursor attaches a rule when a file in context matches its `globs`. `AGENTS.md` is included in every chat and only carries the short briefing.
+
+`uno-cursor-rules` is archived. Do not subtree-pull it. Edit the `.mdc` files in this repo.
+
+---
+
+## Schema Compatibility Checklist (Before Any Schema Change)
+
+- [ ] No existing setting IDs removed or renamed
+- [ ] No existing setting type changed in a breaking way
+- [ ] New settings have defaults that reproduce current visual behavior
+- [ ] CHANGELOG.md updated with the change
+- [ ] Change tested on at least 1 store with existing saved customizer data
+- [ ] If setting affects layout/padding/colors: tested on at least 2 stores
+
+---
+
+## Client Store Override Patterns
+
+When a client needs customization that can't be done via theme settings:
+1. **Theme settings first** — if it could be a setting for all clients, add it to the base theme
+2. **Custom CSS via Shopify admin "Custom CSS"** — for minor visual tweaks
+3. **Client store `custom_css` in template JSON** — use CSS variables only, no hex colors
+4. **App blocks** — for new functionality from Shopify apps
+5. **Client's own code files** — new `.liquid` files that don't override base theme files
+
+**Never** modify base theme files for a single client's needs.
+
+---
+
+## Version Tracking
+
+The theme is versioned in `CHANGELOG.md` as `v1.3.XX`. The version is NOT in `package.json` or `settings_schema.json` — the changelog is the source of truth.
+
+To find which version a client store is on: check their deployed theme code for the most recent version comment or compare against CHANGELOG.md entries.
+
+---
+
+## Anti-Patterns
+
+- ❌ Deploying base theme directly to production without client-store intermediary
+- ❌ Adding client-specific code to base theme files
+- ❌ Merging to `main` without CHANGELOG.md entry
+- ❌ Schema changes without testing backward compatibility with existing customizer data
+- ❌ Subtree-pulling the archived `uno-cursor-rules` repo over `.cursor/rules/`
+- ❌ Skipping the commit hook with `--no-verify`

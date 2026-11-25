@@ -1,0 +1,126 @@
+---
+description: Translatable strings, lngg key conventions, and hardcoded text rules for UNO
+globs: "sections/**/*.liquid, snippets/**/*.liquid, blocks/**/*.liquid, layout/**/*.liquid, locales/**/*.json, assets/**/*.js, assets/**/*.js.liquid"
+alwaysApply: false
+---
+
+# Locales
+
+---
+
+## The Rule: Every User-Visible String Lives in `locales/en.default.json`
+
+No exceptions. The CI linter (`checkHardcodedText`) scans all `.liquid` files in `sections/` and `snippets/` and will fail any text node that is not a Liquid expression.
+
+---
+
+## In Liquid
+
+```liquid
+{{ 'my_section.button_label' | t }}
+{{ 'my_section.heading' | t }}
+{{ 'global.view_all' | t }}
+```
+
+In `locales/en.default.json`:
+```json
+{
+  "my_section": {
+    "button_label": "Shop Now",
+    "heading": "Featured Products"
+  },
+  "global": {
+    "view_all": "View All"
+  }
+}
+```
+
+---
+
+## In JavaScript
+
+All JS-side strings go through `window.lngg.{key}`. They are populated in `snippets/layout_common_scripts.liquid` via:
+
+```liquid
+lngg.my_feature__button_label = {{ 'my_feature.button_label' | t | json }};
+```
+
+In JS files:
+```js
+myButton.textContent = lngg.my_feature__button_label;
+```
+
+**Key format:** `{namespace}__{key}` — double underscores separate namespace from key. Dots become underscores when converting from locale structure to `lngg` key.
+
+---
+
+## Key Structure Conventions
+
+| Scope | Key pattern | Example |
+|-------|-------------|---------|
+| Section-specific | `{section_name}.{key}` | `featured_products.view_all` |
+| Global shared | `global.{key}` | `global.add_to_cart` |
+| Section settings labels | `sections.global.{setting}` | `sections.global.padding_top` |
+| Section settings labels (section-specific) | `sections.{section}.{setting}` | `sections.hero_banner.overlay_opacity` |
+| JS-facing | Same as Liquid key | `search_js.products_title` |
+
+---
+
+## Setting Labels in Schema
+
+Schema setting labels MUST also use translation keys:
+```json
+{
+  "type": "text",
+  "id": "heading",
+  "label": "t:sections.my_section.heading_label"
+}
+```
+
+The key must exist in `locales/en.default.json` under the translation structure. Theme Check validates this.
+
+---
+
+## What the Linter Ignores
+
+The `checkHardcodedText` linter automatically ignores:
+- Text inside `{% schema %}...{% endschema %}` blocks
+- Text inside `{% comment %}...{% endcomment %}` blocks
+- URLs and paths (`/`, `http://`, etc.)
+- CSS selectors and technical tokens
+- File names with extensions (`.js`, `.css`, `.png`)
+- Lines containing Liquid tags/expressions as the text
+- Attribute values like `alt`, `title`, `placeholder`, `aria-label`
+
+**Note on `alt` and `placeholder`:** These are ignored by the linter but should STILL use translations when the content is static and user-visible (e.g., `alt="{{ 'global.image_alt' | t }}"`). The linter just doesn't enforce it for those attributes.
+
+---
+
+## Bypassing the Linter (Use Sparingly)
+
+For content that cannot be translated (e.g., dynamically generated text, third-party strings):
+```liquid
+{% comment %}validation-disable:checkHardcodedText{% endcomment %}
+... content with hardcoded text ...
+{% comment %}validation-enable:checkHardcodedText{% endcomment %}
+```
+
+For JS files:
+```js
+/* validation-disable:checkHardcodedText */
+... hardcoded string ...
+/* validation-enable:checkHardcodedText */
+```
+
+**Never leave permanent bypasses.** Always add a code comment explaining why the bypass is needed.
+
+---
+
+## Anti-Patterns
+
+- ❌ Raw text between HTML tags in `.liquid` files: `<span>Shop Now</span>`
+- ❌ Hardcoded strings in JS: `button.textContent = 'Add to cart'`
+- ❌ Schema labels with raw text: `"label": "Column Width"` (use translation key)
+- ❌ Adding a locale key without adding the English value in `en.default.json`
+- ❌ Inconsistent key naming (dots vs underscores mixed)
+- ❌ Leaving `validation-disable` comments permanently in committed code

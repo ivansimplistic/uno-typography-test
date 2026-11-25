@@ -1,0 +1,375 @@
+---
+description: CSS variables, color schemes, responsive classes, fonts, and image loading for UNO sections, snippets, and blocks
+globs: "assets/**/*.css, assets/**/*.css.liquid, sections/**/*.liquid, snippets/**/*.liquid, blocks/**/*.liquid, layout/**/*.liquid"
+alwaysApply: false
+---
+
+# CSS Theming
+
+---
+
+## The Variable System — Three Layers
+
+### Layer 1: `:root` — Global Tokens
+
+Defined in `assets/base.css.liquid`. Key variable groups: layout (`--container-width`, `--global-sections-padding`, `--grid-gap`), typography (`--body-font-family`, `--heading-font-family`, font scales), animation speeds (`--animation-speed-fast/medium/slow`), and header/viewport dimensions set dynamically by JS.
+
+Always use these variables — never hardcode the values they represent.
+
+`base.css` loads from `layout/theme.liquid` in `<head>`, synchronously. Do not defer it. Deferring it shifts the whole page once tokens arrive.
+
+### Layer 2: `.color-{id}` — Per-Scheme Tokens
+
+Generated in `assets/base.css.liquid` from `settings.color_schemes`. Each scheme ID produces a full variable block:
+
+```css
+.color-scheme-1 {
+  /* Backgrounds */
+  --scheme-background-color
+  --scheme-background-gradient
+
+  /* Typography */
+  --scheme-headings-color
+  --scheme-text-color
+  --scheme-borders-color
+  --scheme-highlights
+
+  /* Buttons (2 variants) */
+  --scheme-buttons-background, --scheme-buttons-label, --scheme-buttons-border
+  --scheme-buttons-background-hover, --scheme-buttons-label-hover, --scheme-buttons-border-hover
+  --scheme-buttons-v2-background, --scheme-buttons-v2-label, --scheme-buttons-v2-border
+  --scheme-buttons-v2-background-hover, --scheme-buttons-v2-label-hover, --scheme-buttons-v2-border-hover
+
+  /* Form fields */
+  --scheme-fields-background-color, --scheme-fields-border-color, --scheme-fields-label-color
+
+  /* Status */
+  --scheme-errors-color, --scheme-success-color
+
+  /* Carousel */
+  --scheme-carousel-arrows-background, --scheme-carousel-arrows-border, --scheme-carousel-arrows-label
+  --scheme-carousel-dots
+
+  /* Badges */
+  --scheme-badges-background, --scheme-badges-border, --scheme-badges-label
+
+  /* Tabs (solid + line variants) */
+  --scheme-tabs-background-on, --scheme-tabs-background-off
+  --scheme-tabs-label-on, --scheme-tabs-label-off
+  --scheme-tabs-border-on, --scheme-tabs-border-off
+  --scheme-tabs-border-on2, --scheme-tabs-border-off2
+  --scheme-tabs-label-on2, --scheme-tabs-label-off2
+}
+```
+
+**Responsive color variants** are also generated:
+```css
+@media (min-width: {breakpoint_tablet}) { .large--color-{id} { /* same vars */ } }
+@media (max-width: {breakpoint_tablet}) { .medium-down--color-{id} { /* same vars */ } }
+```
+
+### Layer 3: `#shopify-section-{id}` — Section-Scoped Overrides
+
+Section-specific CSS is set in an inline `<style>` block inside the section file:
+
+```liquid
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-padding-top: calc(var(--global-sections-padding) * {{ section.settings.section_padding_top | divided_by: 100.0 }});
+    --my-custom-width: {{ section.settings.column_width }}%;
+  }
+</style>
+```
+
+---
+
+## Color Scheme Application
+
+Always apply as a pair. Both classes are **always required together**:
+```liquid
+class="scheme color-{{ section.settings.color_scheme }}"
+```
+
+The `.scheme` class sets `background` and `color` from the variables. Without `color-{id}`, the variables are undefined and the scheme does nothing.
+
+Color scheme 1 is the default content palette. Third-party apps inject HTML without a scheme class, so they inherit scheme 1. Keep scheme 1 configured as the primary content colors.
+
+### Per-Breakpoint Scheme Switching
+
+```liquid
+{%- assign desktopScheme = section.settings.color_scheme_desktop -%}
+{%- assign mobileScheme = section.settings.color_scheme_mobile -%}
+<div class="scheme large--color-{{ desktopScheme }} medium-down--color-{{ mobileScheme }}">
+```
+
+### Nested Scheme Behavior
+
+```css
+/* Transparent override for nested elements */
+.custom-background .scheme { background: transparent; }
+
+/* Re-apply gradient at depth level 1 for non-matching nested schemes */
+.custom-background.level-1 .scheme .scheme:not(.same-scheme-true) {
+  background: var(--scheme-background-gradient);
+}
+```
+
+---
+
+## `--scheme-icons-color` — Special Case
+
+This variable is NOT directly set in the color scheme blocks. It is **contextually inherited**:
+- Inside `.scheme` → inherits from `--scheme-text-color`
+- Inside headings → inherits from `--scheme-headings-color`
+- Inside buttons → inherits from `--scheme-buttons-label`
+- Inside form fields → inherits from `--scheme-fields-label-color` (NOT icons-color — see v1.3.60 fix)
+
+Do NOT assume icons will be the same color in all contexts.
+
+---
+
+## Responsive CSS Conventions
+
+**Class prefixes** (CSS utility classes defined globally):
+```
+large--      → applies at ≥ breakpoint_tablet (desktop)
+medium--     → applies between breakpoints
+medium-down--→ applies at ≤ breakpoint_tablet (tablet + mobile)
+medium-up--  → applies at ≥ breakpoint_mobile
+small--      → applies at ≤ breakpoint_mobile (mobile only)
+```
+
+Use for visibility: `large--hide`, `medium-down--hide`, `small--hide`
+Use for layout: `large--one-half`, `medium-down--one-whole`, etc.
+
+---
+
+## Font Rules
+
+**Only these values are allowed in `font-family` declarations:**
+- CSS variables: `var(--body-font-family)`, `var(--heading-font-family)`
+- Generic families: `serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`
+- Approved custom fonts: `Linearicons-Free`, `Round_Monogram_Right`, `Round_Monogram_Left`, `Round_Monogram_Center`
+- Liquid expressions: `{{ settings.body_font.family }}`
+- Keywords: `inherit`, `initial`, `unset`
+
+The CI linter (`checkFontFamily`) will reject any other hardcoded font name.
+
+**Font loading:** Fonts are loaded via `settings.fonts_link` — a raw `<link>` or `@import` tag entered by the merchant. The theme does NOT use Shopify's `font_picker` input type.
+
+---
+
+## CSS Class Naming
+
+- `kebab-case` ONLY — no underscores in class names (CI enforced)
+- State classes: `open`, `close`, `active`, `expanded`, `initialized`
+- Section class: `type-{section-name}` (from schema `"class"` key)
+- Layout: `.container`, `.grid`, `.grid-item`, `.flex`, `.flex-1`, `.direction-column`
+- Typography: `.h1` through `.h6`, `.p1` through `.p5`, `.subheading`, `.small-label`
+
+---
+
+## Image Loading — Sections, Snippets, and Blocks
+
+The same rules apply in `sections/`, `snippets/`, and `blocks/`. Pick the strategy from the image's role, not from the file type.
+
+### 1. Above-fold images and likely LCP images
+
+No above-fold image should be lazy loaded. Treat `section.index == 1` as a signal, not a final decision — only images that are actually visible on initial load should be eager. A snippet or block rendered inside the first section follows the same signal. Pass a flag such as `disableLazySizes` from the parent when the child cannot see `section.index` itself. See `snippets/collage_item.liquid`.
+
+For the likely LCP image (primary hero, main PDP image, or critical banner), prefer modern Shopify Liquid with `image_tag: preload: true`:
+```liquid
+{{ image
+  | image_url: width: 1600
+  | image_tag:
+    preload: true,
+    loading: 'eager',
+    fetchpriority: 'high',
+    alt: image.alt
+}}
+```
+
+`preload: true` sends a Link HTTP header for the image. Use it for the primary critical image, not every image in the first section.
+
+If the markup is a manual `<img>`, use eager loading with high fetch priority:
+```liquid
+<img
+  src="{{ image | image_url: width: 800 }}"
+  loading="eager"
+  fetchpriority="high"
+  alt="{{ image.alt | escape }}"
+  width="{{ image.width }}"
+  height="{{ image.height }}"
+>
+```
+
+### 2. Content images below the fold (hero, banner, product, large visuals)
+
+Use lazysizes. It handles responsive `sizes` and srcset:
+```liquid
+<img
+  class="lazyload"
+  data-srcset="{% render 'lazy_src', image: image %}"
+  data-sizes="auto"
+  alt="{{ image.alt | escape }}"
+  width="{{ image.width }}"
+  height="{{ image.height }}"
+>
+```
+
+### 3. Small icons, decorative images, or SVGs (render size < ~100px)
+
+Use native lazy loading. Lazysizes adds overhead with no benefit at this scale:
+```liquid
+<img
+  src="{{ image | image_url: width: 96 }}"
+  loading="lazy"
+  alt="{{ image.alt | escape }}"
+  width="48"
+  height="48"
+>
+```
+
+Or for SVG assets:
+```liquid
+<img src="{{ 'icon-name.svg' | asset_url }}" loading="lazy" alt="" width="24" height="24">
+```
+
+When the right approach is unclear, ask before implementing.
+
+### Image sizing / retina
+
+For fixed-size images and icons, request at least **2x the rendered CSS size** from `image_url` so images are sharp on high-DPI displays (`devicePixelRatio: 2`):
+- Renders at 80px → `image_url: width: 160`
+- Renders at 48px → `image_url: width: 96`
+
+For responsive images, do not rely on one 2x URL. Use `image_tag` with `widths` and `sizes`, or `lazy_src` when the image uses lazysizes. The largest candidate should cover the largest expected render size on high-DPI displays.
+
+### Shopify image filters
+
+- `image_url: width: N` — CDN URL at a specific width. Use this for manual `<img>` tags.
+- `image_tag` — complete `<img>` with `srcset`, `width`, `height`, and `alt`. Supports `preload: true` for critical above-fold images and `widths` / `sizes` for responsive images.
+- Do not use `img_url` or `asset_img_url`.
+
+### Required `<img>` attributes
+
+- `alt` — escaped: `{{ image.alt | escape }}`. Use `alt=""` for decorative images.
+- `width` and `height` — keeps the layout from shifting.
+
+### When no image is set
+
+Use the `image_placeholder` snippet:
+```liquid
+{%- if image -%}
+  <img class="lazyload" data-srcset="{% render 'lazy_src', image: image %}" data-sizes="auto"
+    alt="{{ image.alt | escape }}" width="{{ image.width }}" height="{{ image.height }}">
+{%- else -%}
+  {% render 'image_placeholder', image: image %}
+{%- endif -%}
+```
+
+### Background images
+
+Use `data-bgset` with the `.lazyload` class:
+```liquid
+<div class="lazyload" data-bgset="{% render 'lazy_src', image: section.settings.image_desktop, medium_image: section.settings.image_tablet, small_image: section.settings.image_mobile %}"></div>
+```
+
+### Video
+
+Lazy-load video. Do not autoplay or load the asset until the element enters the viewport. Autoplay is only allowed while the element is visible.
+
+---
+
+## Hover Effects — Mobile Guard
+
+NEVER write bare `:hover` for interactive states. Always guard with `.not-mobile`:
+```css
+/* ❌ Wrong — mobile users will see hover states on tap */
+.card:hover { transform: translateY(-4px); }
+
+/* ✅ Correct */
+.not-mobile .card:hover { transform: translateY(-4px); }
+```
+
+`body.is-mobile` / `body.not-mobile` are set by JS touch detection, not CSS media query.
+
+---
+
+## Inline vs Separate CSS Files
+
+- **Under 10 lines** of section-specific CSS rules → place inline in the section's `<style>` block alongside variable overrides
+- **10 or more lines** → must go in a dedicated `assets/{section_name}.css.liquid` file
+
+---
+
+## Block-Scoped CSS Variables
+
+For per-block customization, scope variables to the block ID within the section:
+
+```liquid
+{% comment %} In section .liquid — set block variables {% endcomment %}
+{%- for block in section.blocks -%}
+  <style>
+    #shopify-section-{{ section.id }} .block-{{ block.id }} {
+      --block-bg: {{ block.settings.background_color }};
+    }
+  </style>
+  <div class="my-block block-{{ block.id }}" {{ block.shopify_attributes }}>
+    ...
+  </div>
+{%- endfor -%}
+```
+
+```css
+/* In section CSS file — reference the variable */
+.my-block { background-color: var(--block-bg); }
+```
+
+---
+
+## Button System
+
+Extend `.btn` and `.btn.v2` — do not create new button styles from scratch. These classes carry full color scheme support and configurable hover behavior:
+- Size modifiers: `.larger`, `.smaller`
+- Hover effects: enlarge, brighten, both, or none — all configurable via theme settings
+
+Button #3 is only the Button block style "Link", which prints `class="cta link"`. Rest color is `--scheme-buttons-label3`. Hover is `--scheme-buttons-label-hover3` on `.not-mobile .cta.link:hover`.
+
+A theme-block Links item (`.menu-links a`) is not Button #3. Its rest color is the scheme text color. `li a` paints `--scheme-text-link`, so the Links rest rule is `.theme-blocks :where(.menu-links) a { color: inherit }`. Hover stays the global highlight rule (`.not-mobile :is(a, button):hover` → `--scheme-highlights`). A rest rule more specific than that hover, such as `.theme-blocks .menu-links .item { color: inherit }`, blocks the hover. Keep the rest inside `:where()` so the highlight hover wins.
+
+---
+
+## Typography Scale
+
+Use the theme's built-in typography classes. Never recreate these with raw CSS:
+
+| Type | Classes |
+|------|---------|
+| Headings | `.h1-xxl`, `.h1`, `.h2`, `.h3`, `.h4`, `.h5`, `.h6` |
+| Paragraphs | `.p1`, `.p2`, `.p3`, `.p4`, `.p5` |
+| Special | `.subheading`, `.small-label`, `.heading-font` |
+
+```html
+<!-- ✅ H3 with H5 appearance — semantic level preserved -->
+<h3 class="h5">Section subtitle</h3>
+```
+
+---
+
+## Anti-Patterns
+
+- ❌ Hardcoded hex colors (use CSS variables)
+- ❌ Hardcoded `font-family` values (use variables or allowed values above)
+- ❌ CSS class names with underscores
+- ❌ Using `px` breakpoints in media queries (use `em` from settings variables)
+- ❌ Assuming `.scheme` alone sets colors (must pair with `.color-{id}`)
+- ❌ Bare `:hover` without `.not-mobile` guard
+- ❌ Lazy-loading an above-fold or LCP image, or using lazysizes for icons under ~100px
+- ❌ `img_url` or `asset_img_url` — use `image_url: width: N`
+- ❌ Leaving image output empty when no image is set — use `image_placeholder`
+
+- ❌ Creating new button styles from scratch instead of extending `.btn` / `.btn.v2`
+- ❌ Painting theme-block Links with Button #3, or setting their rest `color` with a selector more specific than the global highlight hover
+- ❌ Putting 10+ lines of CSS rules in an inline `<style>` block — use a `.css.liquid` asset file
+- ❌ A theme-block container overlaps the next one because a child container is taller than its row. Do not replace `.tb-container { height: 100% }` with `height: auto`. Set the child containers' Box sizing setting to Border first. Content box applies `height: 100%` to the content only, then adds padding-top and padding-bottom outside it.

@@ -1,0 +1,33 @@
+{% doc %}
+  Scoped native swatch CSS for product-swatch markup. One minified background rule per .{option}-{value}.
+
+  @param {object} prod - Product Liquid object
+  @param {object} section - Parent section object
+{% enddoc %}
+
+{%- liquid
+  assign colorSwatchesOptions = settings.product_color_swatches | replace: ', ', ',' | split: ','
+  assign scopeSelector = '[data-section="' | append: section.id | append: '-' | append: prod.id | append: '"]'
+-%}
+{%- capture swatchRules -%}
+{%- for option in prod.options_with_values -%}
+  {%- assign optionHandle = option.name | handle -%}
+  {%- for value in option.values -%}
+    {%- if value.swatch.image or value.swatch.color -%}
+      {%- liquid
+        if settings.use_variant_images_as_swatches and colorSwatchesOptions contains option.name
+          if value.variant.image != blank
+            continue
+          endif
+        endif
+        assign valueHandle = value.value | default: value | handle
+      -%}
+.{{ optionHandle }}-{{ valueHandle }}{background{% if value.swatch.image %}-image:url('{{ value.swatch.image | image_url: width: 80 }}'){% else %}-color:{{ value.swatch.color }}{% endif %};}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign swatchRules = swatchRules | strip -%}
+{%- if swatchRules != blank -%}
+<style>{{ scopeSelector }} { {{ swatchRules }} }</style>
+{%- endif -%}
