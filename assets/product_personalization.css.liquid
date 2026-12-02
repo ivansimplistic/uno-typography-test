@@ -46,7 +46,7 @@ GENERAL STYLES
 
 .ppw-form { margin: 3rem 0; }
 
-@media (min-width: {{settings.breakpoint_tablet | plus: 1}}px) {
+@media (min-width: {{settings.breakpoint_tablet | plus: 0.001}}em) {
 .ppw-panel:not(.ppw-panel-input).ppw-panel.ppw-panel-style,
 .ppw-panel.ppw-panel-colors,
 .ppw-panel.ppw-panel-monograms,
@@ -81,7 +81,7 @@ inline preview disabled because it doesn't look good
 .ppw-popup .ppw.ppw-wrapper {height: 100%;}
 .ppw-popup .ppw.ppw-wrapper .ppw-canvas .ppw-img-wrapper {height: 100%;}
 
-@media (min-width: {{settings.breakpoint_mobile | plus: 1}}px) {
+@media (min-width: {{settings.breakpoint_mobile | plus: 0.001}}em) {
 .ppw-popup .ppw-popup-wrapper {max-height: 95vh;}
 .ppw-popup .ppw-controls-wrapper {max-height: 95vh; overflow-y: auto;}
 .ppw-popup-open .tingle-modal__close {top: 0.5em; right: 0.5em;}

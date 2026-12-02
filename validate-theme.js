@@ -73,6 +73,7 @@ const DEFAULT_CFG = {
     checkCssEmptyRules: { enabled: true },
     checkCssPxRem: { enabled: true },
     checkCssHoverNotMobile: { enabled: true },
+    checkCssBreakpointMinWidth: { enabled: true },
     checkBtnSemantics: { enabled: true },
     checkSettingsFavicon: { enabled: true },
     checkPossibleEventListener: { enabled: true },
@@ -470,6 +471,7 @@ const ERROR_COUNT_KEYS = [
   'cssEmptyRules',
   'cssPxRem',
   'cssHoverNotMobile',
+  'cssBreakpointMinWidth',
   'btnSemantics',
   'settingsFavicon',
 ];
@@ -549,6 +551,8 @@ const MESSAGES = {
   cssHoverNotMobile: (rel, idx, line) => {
     return `[checkCssHoverNotMobile] Error: Line with :hover must include .not-mobile before the first :hover in ${rel}:${idx + 1}${MESSAGES.codeLine(line)}`;
   },
+  cssBreakpointMinWidth: (rel, idx, payload) =>
+    `[checkCssBreakpointMinWidth] Error: min-width with a breakpoint setting must be {{ settings.breakpoint_* | plus: 0.001 }}em in ${rel}:${idx + 1}: ${String(payload).trim()}`,
   btnSemantics: (rel, idx, payload) =>
     `[checkBtnSemantics] Error: exact class token "btn" (not e.g. btn-wrap) on this element requires <a>, <button type="button">, <input>, or class ignore-slide-tabindex in ${rel}:${idx + 1}: ${String(payload).trim()}`,
   settingsFavicon: (rel, idx, detail) =>
@@ -835,6 +839,21 @@ function scanCssPxRemOffender(staticLine) {
   return null;
 }
 
+// min-width: {{ settings.breakpoint_* ... }}<unit> must be exactly `| plus: 0.001 }}em`
+// so it starts right after the matching max-width breakpoint. max-width is not checked:
+// intermediate media queries may use literal values.
+const CSS_BREAKPOINT_MIN_WIDTH_REGEX = /min-width\s*:\s*(\{\{-?\s*settings\.breakpoint_[a-z0-9_]+[^}]*\}\})([a-z%]*)/gi;
+
+function scanCssBreakpointMinWidthOffender(rawLine) {
+  CSS_BREAKPOINT_MIN_WIDTH_REGEX.lastIndex = 0;
+  let m;
+  while ((m = CSS_BREAKPOINT_MIN_WIDTH_REGEX.exec(rawLine)) !== null) {
+    const plusOk = /\|\s*plus\s*:\s*0\.001\s*-?\}\}$/.test(m[1]);
+    if (!plusOk || m[2].toLowerCase() !== 'em') return m[0];
+  }
+  return null;
+}
+
 function scanCssHoverMissingNotMobile(staticLine) {
   const lower = staticLine.toLowerCase();
   const hoverIdx = lower.indexOf(':hover');
@@ -992,6 +1011,10 @@ function runSharedCssLineChecks(file, rel, lineIdx, staticLine, disabledChecks, 
   if (shouldApplyLineScopedCheck('checkCssPxRem', 'checkCssPxRem', file, rel, lineIdx, disabledChecks)) {
     const pxBad = scanCssPxRemOffender(staticLine);
     if (pxBad) emitError('cssPxRem', rel, lineIdx, pxBad);
+  }
+  if (shouldApplyLineScopedCheck('checkCssBreakpointMinWidth', 'checkCssBreakpointMinWidth', file, rel, lineIdx, disabledChecks)) {
+    const breakpointBad = scanCssBreakpointMinWidthOffender(rawCssLine != null && rawCssLine !== '' ? rawCssLine : staticLine);
+    if (breakpointBad) emitError('cssBreakpointMinWidth', rel, lineIdx, breakpointBad);
   }
   if (shouldApplyLineScopedCheck('checkCssHoverNotMobile', 'checkCssHoverNotMobile', file, rel, lineIdx, disabledChecks) &&
       scanCssHoverMissingNotMobile(staticLine)) {
