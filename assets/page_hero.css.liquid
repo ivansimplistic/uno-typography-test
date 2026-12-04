@@ -29,6 +29,12 @@
   .page-hero.media-padding .normal .media-column {padding-left: max(2em, calc(var(--text-padding) * 0.8));}
   .page-hero.media-padding .row-reverse .media-column {padding-right: max(2em, calc(var(--text-padding) * 0.8));}
 
+  .page-hero.has-fill-remaining .content {align-items: stretch;}
+  .page-hero.has-fill-remaining .wrap {display: flex; flex-direction: column;}
+  .page-hero.has-fill-remaining .captions-wrap {flex: 1 1 auto; display: flex; flex-direction: column;}
+  .page-hero.has-fill-remaining .captions-wrap > .large--flex {flex: 1 1 auto;}
+  .page-hero.has-fill-remaining .captions-wrap > .large--flex > .richtext-wrap {align-self: stretch;}
+
   {% capture backgroundImage %}
     .page-hero.background-image-desktop .media-column {position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 0 !important;}
     .page-hero.background-image-desktop .media-wrap {min-height: unset; height: 100%; padding-top: 0;}

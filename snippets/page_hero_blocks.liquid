@@ -90,7 +90,7 @@
     </div>
   {%- endif -%}
 {%- elsif block.type == 'separator' -%}
-  <div class="separator large--border-{{block.settings.border}} medium-down--border-{{block.settings.border_mobile}} block-{{block.id}}" {{ block.shopify_attributes }}>
+  <div class="separator large--border-{{block.settings.border}} medium-down--border-{{block.settings.border_mobile}} block-{{block.id}}{% if block.settings.fill_remaining_space %} fill-remaining{% endif %}" {{ block.shopify_attributes }}>
     <style>@media (min-width: {{settings.breakpoint_tablet | plus: 0.001}}em){.block-{{block.id}} {--padding: {{block.settings.padding}}rem;}} @media (max-width: {{settings.breakpoint_tablet}}){.block-{{block.id}} {--padding: {{block.settings.padding_mobile}}rem;}}</style>
   </div>
 {%- elsif block.type == 'liquid' -%}

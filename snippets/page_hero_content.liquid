@@ -96,13 +96,21 @@
     assign correctTextPadding = true
   endif
 
+  assign hasFillRemaining = false
+  for block in section.blocks
+    if block.type == 'separator' and block.settings.fill_remaining_space
+      assign hasFillRemaining = true
+      break
+    endif
+  endfor
+
   assign disableLazySizes = false
   if section.index == 1
     assign disableLazySizes = true
   endif 
 -%}
 
-<div class="page-hero scheme color-{{section.settings.section_color_scheme}} desktop-media-{{imageHeight}} mobile-media-{{imageHeightMobile}} {% if section.settings.full_width %}full-width{% endif %} tint-{{section.settings.tint_type}} {% if section.settings.background_image_desktop %}background-image-desktop{% endif %} {% if section.settings.background_image_mobile %}background-image-mobile{% endif %} {% if correctTextPadding %}text-padding-correction{% endif %} {% if section.settings.section_padding_top > 0 %}padding-top{% endif %} {% if section.settings.section_padding_bottom > 0 %}padding-bottom{% endif %} {% if section.settings.image_padding %}media-padding{% endif %} {% if section.settings.text_overlaps_media %}text-overlaps-media{% endif %} {% if section.settings.section_color_scheme == section.settings.content_color_scheme %}same-scheme{% endif %}">
+<div class="page-hero scheme color-{{section.settings.section_color_scheme}} desktop-media-{{imageHeight}} mobile-media-{{imageHeightMobile}} {% if section.settings.full_width %}full-width{% endif %} tint-{{section.settings.tint_type}} {% if section.settings.background_image_desktop %}background-image-desktop{% endif %} {% if section.settings.background_image_mobile %}background-image-mobile{% endif %} {% if correctTextPadding %}text-padding-correction{% endif %} {% if section.settings.section_padding_top > 0 %}padding-top{% endif %} {% if section.settings.section_padding_bottom > 0 %}padding-bottom{% endif %} {% if section.settings.image_padding %}media-padding{% endif %} {% if section.settings.text_overlaps_media %}text-overlaps-media{% endif %} {% if section.settings.section_color_scheme == section.settings.content_color_scheme %}same-scheme{% endif %} {% if hasFillRemaining %}has-fill-remaining{% endif %}">
   <div class="content-wrapper {% unless section.settings.full_width %}container{% endunless %}">
     <div class="content flex medium-down--flex-wrap scheme color-{{section.settings.content_color_scheme}} {% if section.settings.show_image and image != blank %}{{section.settings.image_position}} {% if section.settings.full_width %}{% if section.settings.image_position == 'row-reverse' %}large--container-left{% else %}large--container-right{% endif %}{% endif %} {% else %}no-media{% endif %} medium-down--{{section.settings.image_position_mobile}} {% if imageHeight != 'cover' %}align-items-{{section.settings.content_vertical_alignment}}{% endif %}">
       {%- if image != blank and section.settings.show_image -%}
