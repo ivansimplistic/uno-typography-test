@@ -126,9 +126,24 @@
         "pause_on_hover": false,
         "section_color_scheme": ""
       }
+    },
+    "custom_journal_main": {
+      "type": "custom_journal",
+      "settings": {
+        "title": "Our Journal",
+        "blog": "news",
+        "articles_limit": 3,
+        "button_label": "Read more",
+        "color_scheme": "scheme-1",
+        "section_padding_top": 100,
+        "section_padding_bottom": 100,
+        "section_padding_top_mobile": 100,
+        "section_padding_bottom_mobile": 100
+      }
     }
   },
   "order": [
-    "1641300092f51a1298"
+    "1641300092f51a1298",
+    "custom_journal_main"
   ]
 }

@@ -1,0 +1,33 @@
+.custom-journal {padding-top: var(--section-padding-top); padding-bottom: var(--section-padding-bottom);}
+.journal-title {text-align: center; margin-bottom: 8rem; text-transform: uppercase;}
+.journal-list {list-style: none; margin: 0; padding: 0;}
+.journal-item {display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.4fr) minmax(0, 1.8fr) minmax(0, 2.6fr) auto; gap: 2.4rem; align-items: start; padding: 2.4rem 0; border-top: 1px solid var(--scheme-borders-color);}
+.journal-item:first-child {border-top: 0; padding-top: 0;}
+.journal-item:last-child {padding-bottom: 0;}
+.journal-date {margin: 0; color: var(--scheme-headings-color); text-transform: uppercase;}
+.journal-image {width: 100%; aspect-ratio: 194 / 120; overflow: hidden; position: relative;}
+.journal-image img {display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;}
+.journal-name {margin: 0;}
+.journal-name-link {color: var(--scheme-headings-color); text-decoration: none;}
+.journal-name-link::after {content: ""; position: absolute; inset: 0;}
+.journal-item {position: relative;}
+.journal-excerpt {margin: 0; color: var(--scheme-text-color);}
+.journal-link {justify-self: end; white-space: nowrap; color: var(--scheme-buttons-label3, var(--scheme-headings-color)); border-bottom: 1px solid currentColor; padding: 0.4rem 0;}
+.not-mobile .journal-item:hover .journal-image img {transform: scale(1.04);}
+
+@media (max-width: {{ settings.breakpoint_tablet }}) {
+  .journal-title {margin-bottom: 6rem;}
+  .journal-item {grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-areas: "image date" "image name" "image excerpt" "image link"; column-gap: 2.4rem; row-gap: 1.2rem; align-items: start; align-content: start;}
+  .journal-image {grid-area: image; grid-row: 1 / span 4;}
+  .journal-date {grid-area: date;}
+  .journal-name {grid-area: name;}
+  .journal-excerpt {grid-area: excerpt;}
+  .journal-link {grid-area: link; justify-self: start;}
+}
+
+@media (max-width: {{ settings.breakpoint_mobile }}) {
+  .journal-title {text-align: left; margin-bottom: 4rem;}
+  .journal-item {grid-template-columns: minmax(0, 1fr); grid-template-areas: "date" "image" "name" "excerpt" "link"; row-gap: 2rem; padding: 2.4rem 0;}
+  .journal-item > .journal-date {margin-bottom: -0.8rem;}
+  .journal-image {grid-area: image; aspect-ratio: 343 / 140; border-radius: 0.4rem;}
+}

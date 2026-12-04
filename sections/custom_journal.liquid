@@ -1,0 +1,186 @@
+{% comment %} uno-custom-family: journal {% endcomment %}
+{{ 'section_custom_journal.css' | asset_url | stylesheet_tag }}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-padding-top: calc(var(--global-sections-padding) * {{ section.settings.section_padding_top | divided_by: 100.0 }});
+    --section-padding-bottom: calc(var(--global-sections-padding) * {{ section.settings.section_padding_bottom | divided_by: 100.0 }});
+  }
+  @media (max-width: {{ settings.breakpoint_tablet }}) {
+    #shopify-section-{{ section.id }} {
+      --section-padding-top: calc(var(--global-sections-padding) * {{ section.settings.section_padding_top_mobile | divided_by: 100.0 }});
+      --section-padding-bottom: calc(var(--global-sections-padding) * {{ section.settings.section_padding_bottom_mobile | divided_by: 100.0 }});
+    }
+  }
+</style>
+
+{%- liquid
+  assign blog = section.settings.blog
+  assign disableLazySizes = false
+  if section.index == 1
+    assign disableLazySizes = true
+  endif
+-%}
+
+{%- assign hasArticles = false -%}
+{%- if blog != blank and blog.articles_count > 0 -%}{%- assign hasArticles = true -%}{%- endif -%}
+
+{%- if hasArticles or request.design_mode -%}
+  <div class="custom-journal scheme color-{{ section.settings.color_scheme }}">
+    <div class="container">
+      {%- if section.settings.title != blank -%}
+        <h2 class="journal-title h5">{{ section.settings.title }}</h2>
+      {%- endif -%}
+
+      {%- if hasArticles -%}
+        <ul class="journal-list">
+          {%- for article in blog.articles limit: section.settings.articles_limit -%}
+            <li class="journal-item">
+              <time class="journal-date p3" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%b %d, %Y' }}</time>
+
+              <div class="journal-image">
+                {%- if article.image -%}
+                  <img
+                    class="{% unless disableLazySizes %}lazyload{% endunless %}"
+                    alt="{{ article.image.alt | default: article.title | escape }}"
+                    width="{{ article.image.width }}"
+                    height="{{ article.image.height }}"
+                    data-sizes="auto"
+                    src="{% render 'image_placeholder', image: article.image %}"
+                    {% if disableLazySizes %}fetchpriority="high" srcset{% else %}data-srcset{% endif %}="{% render 'lazy_src', image: article.image %}"
+                    {% if article.image.presentation.focal_point != blank %}style="object-position: {{ article.image.presentation.focal_point }};"{% endif %}
+                    aria-hidden="true"
+                    >
+                {%- else -%}
+                  <img src="{% render 'image_placeholder' %}" alt="" width="1" height="1" aria-hidden="true">
+                {%- endif -%}
+              </div>
+
+              <h3 class="journal-name p2">
+                <a href="{{ article.url }}" class="journal-name-link">{{ article.title }}</a>
+              </h3>
+
+              {%- capture excerpt -%}
+                {%- if article.excerpt != blank -%}
+                  {{ article.excerpt | strip_html | truncatewords: 20 }}
+                {%- else -%}
+                  {{ article.content | strip_html | truncatewords: 20 }}
+                {%- endif -%}
+              {%- endcapture -%}
+              <p class="journal-excerpt p3">{{ excerpt | strip }}</p>
+
+              {%- if section.settings.button_label != blank -%}
+                <span class="journal-link p3" aria-hidden="true">{{ section.settings.button_label }}</span>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Custom - Journal",
+  "class": "type-custom-journal",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Our Journal"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "type": "range",
+      "id": "articles_limit",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "un",
+      "label": "Articles limit",
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Read more"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Padding Desktop"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Outer padding top (Desktop)",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Outer padding bottom (Desktop)",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Padding Mobile"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Outer padding top (Mobile)",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Outer padding bottom (Mobile)",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom - Journal",
+      "category": "Homepage"
+    }
+  ]
+}
+{% endschema %}
