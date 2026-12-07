@@ -16,6 +16,9 @@
 
 {%- liquid
   assign blog = section.settings.blog
+  assign currentArticleId = article.id
+  assign shownCount = 0
+  assign fetchLimit = section.settings.articles_limit | plus: 1
   assign disableLazySizes = false
   if section.index == 1
     assign disableLazySizes = true
@@ -34,7 +37,9 @@
 
       {%- if hasArticles -%}
         <ul class="journal-list">
-          {%- for article in blog.articles limit: section.settings.articles_limit -%}
+          {%- for article in blog.articles limit: fetchLimit -%}
+            {%- if article.id == currentArticleId or shownCount >= section.settings.articles_limit -%}{%- continue -%}{%- endif -%}
+            {%- assign shownCount = shownCount | plus: 1 -%}
             <li class="journal-item">
               <time class="journal-date p3" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%b %d, %Y' }}</time>
 

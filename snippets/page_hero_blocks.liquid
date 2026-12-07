@@ -70,9 +70,7 @@
             <span>{{ article.published_at | date: "%d" }}</span>
             <span>{{ article.published_at | date: "%b" }}</span>
           {%- else -%}
-            {{ article.published_at | date: "%d" }}
-            {{ article.published_at | date: "%B" }}
-            {{ article.published_at | date: "%Y" }}
+            {{ article.published_at | date: "%b %d, %Y" }}
           {%- endif -%}
         </span>
       {%- endif -%}

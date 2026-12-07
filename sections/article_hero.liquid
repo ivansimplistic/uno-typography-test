@@ -7,6 +7,8 @@
   .page-hero .date.badge .month, 
   .page-hero .date.badge .year {display: none;}
   .page-hero .bar {margin: 0 0.5em; opacity: .5; font-style: normal;}
+  .page-hero .author-date .date.text {text-transform: uppercase;}
+  .page-hero .title {font-weight: 450;}
 </style>
 {%- render 'page_hero_content', section: section -%}
 
@@ -682,7 +684,6 @@
     {
       "type": "author_date",
       "name": "Author / Date",
-      "limit": 1,
       "settings": [
         {
           "type": "checkbox",
