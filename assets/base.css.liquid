@@ -237,10 +237,10 @@ In that case, use these two fields instead of the font_family, font_weight and f
 }
 
 {% capture body_font_style -%}
-  font-family: var(--body-font-family); font-weight: {{body_font.weight}}; font-style: {{body_font.style}}; letter-spacing: {{settings.body_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.body_font_line_height}};
+  font-family: var(--body-font-family); font-weight: {{body_font.weight}}; font-style: {{body_font.style}}; letter-spacing: var(--body-font-letter-spacing); line-height: var(--body-font-line-height);
 {%- endcapture -%}
 {%- capture heading_font_style -%}
-  font-family: var(--heading-font-family); font-weight: {{heading_font.weight}}; font-style: {{heading_font.style}}; letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.heading_font_line_height}}; text-transform: {{ settings.heading_font_transform }};
+  font-family: var(--heading-font-family); font-weight: {{heading_font.weight}}; font-style: {{heading_font.style}}; letter-spacing: var(--heading-font-letter-spacing); line-height: var(--heading-font-line-height); text-transform: {{ settings.heading_font_transform }};
 {%- endcapture %}
 
 .body-font, body { {{body_font_style}} }
@@ -254,10 +254,14 @@ In that case, use these two fields instead of the font_family, font_weight and f
 :root {
   --body-font-family: {{settings.body_font_family}};
   --heading-font-family: {{settings.heading_font_family}};
+  --body-font-letter-spacing: {{settings.body_font_letter_spacing | divided_by: 10.00}}em;
+  --body-font-line-height: {{settings.body_font_line_height}};
+  --heading-font-letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em;
+  --heading-font-line-height: {{settings.heading_font_line_height}};
 }
 
-.body-font, body {font-family: var(--body-font-family); font-weight: {{settings.body_font_weight}}; font-style: normal; letter-spacing: {{settings.body_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.body_font_line_height}};}
-.heading-font, h1, h2, h3, h4, h5, h6, .h1-xxl, .h1-xl, .h1, .h2, .h3, .h4, .h5, .h6 {font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.heading_font_line_height}}; text-transform: {{settings.heading_font_transform}}; color: var(--scheme-headings-color); --scheme-icons-color: var(--scheme-headings-color);}
+.body-font, body {font-family: var(--body-font-family); font-weight: {{settings.body_font_weight}}; font-style: normal; letter-spacing: var(--body-font-letter-spacing); line-height: var(--body-font-line-height);}
+.heading-font, h1, h2, h3, h4, h5, h6, .h1-xxl, .h1-xl, .h1, .h2, .h3, .h4, .h5, .h6 {font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: var(--heading-font-letter-spacing); line-height: var(--heading-font-line-height); text-transform: {{settings.heading_font_transform}}; color: var(--scheme-headings-color); --scheme-icons-color: var(--scheme-headings-color);}
 strong, b {font-weight: var(--weight-text-bold);}
 h1 strong, h1 b, h2 strong, h2 b, h3 strong, h3 b, h4 strong, h4 b, h5 strong, h5 b, h6 strong, h6 b, .h1-xxl strong, .h1-xxl b, .h1-xl strong, .h1-xl b, .h1 strong, .h1 b, .h2 strong, .h2 b, .h3 strong, .h3 b, .h4 strong, .h4 b, .h5 strong, .h5 b, .h6 strong, .h6 b, .heading-font strong, .heading-font b {font-weight: var(--weight-title-bold);}
 
@@ -772,8 +776,8 @@ button:not(.btn),
 .img-simple-overlay .caption.position-inside.shadow-true {text-shadow: 0 0 5px rgba(0,0,0,0.2);}
 .img-simple-overlay .caption p {position: relative; margin: 0 0 0.4em; line-height: 1.2;}
 .img-simple-overlay .caption p:last-child {margin: 0;}
-.img-simple-overlay .caption strong {font-size: calc(var(--font-heading-scale) * 2rem); margin: 0 0 0.9em; font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.heading_font_line_height}}; text-transform: {{ settings.heading_font_transform }};}
-.img-simple-overlay .caption em {font-style: normal; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7em; line-height: {{settings.heading_font_line_height}};}
+.img-simple-overlay .caption strong {font-size: calc(var(--font-heading-scale) * 2rem); margin: 0 0 0.9em; font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: var(--heading-font-letter-spacing); line-height: var(--heading-font-line-height); text-transform: {{ settings.heading_font_transform }};}
+.img-simple-overlay .caption em {font-style: normal; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7em; line-height: var(--heading-font-line-height);}
 .img-simple-overlay .caption .cta {margin-top: 0.4em;}
 .img-simple-overlay .caption.position-outside {margin-top: 0.8em;}
 
@@ -1324,7 +1328,7 @@ body:not(.not-mobile) .hover-img {display: none;}
 .rating-stars use[href="#rsr-100"] {fill: currentColor;}
 .rating-stars .rating-stars-number {margin-left: 0.2em;}
 {% endif %}
-.cart-extra-module {font-size: 0.9em; padding: 0.8em 0; line-height: {{settings.body_font_line_height}}; border-top: 1px solid var(--scheme-borders-color);}
+.cart-extra-module {font-size: 0.9em; padding: 0.8em 0; line-height: var(--body-font-line-height); border-top: 1px solid var(--scheme-borders-color);}
 device-content:not(.active) {display: none;}
 
 {%- if settings.cart_note -%}
@@ -1383,7 +1387,7 @@ cart-property-field .badge.show {visibility: visible; opacity: 0.7;}
 {%- if settings.free_shipping_threshold > 0 -%}
 /* FREE SHIPPING PROGRESS BAR */
 .free-shipping-progress {padding: 0.7em var(--slide-in-modal-padding);}
-.free-shipping-progress-title {text-align: center; margin-bottom: 0.7em; line-height: {{settings.heading_font_line_height}}; font-size: 0.9em;}
+.free-shipping-progress-title {text-align: center; margin-bottom: 0.7em; line-height: var(--heading-font-line-height); font-size: 0.9em;}
 .free-shipping-progress-bar {width: 100%; font-weight: 400; position: relative; font-size: 0.8em; height: 0.7857em; border-radius: 1em;}
 .free-shipping-progress-bar .progress {background: var(--scheme-text-color); position: absolute; top: 0; left: 0; height: 100%; width: 0%; border-radius: 1em;}
 .free-shipping-progress-bar .progress.goal-achieved {background: var(--scheme-highlights);}
