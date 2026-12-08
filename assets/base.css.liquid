@@ -237,10 +237,10 @@ In that case, use these two fields instead of the font_family, font_weight and f
 }
 
 {% capture body_font_style -%}
-  font-family: var(--body-font-family); font-weight: {{body_font.weight}}; font-style: {{body_font.style}}; letter-spacing: {{settings.body_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.body_font_line_height}};
+  font-family: var(--body-font-family); font-weight: {{body_font.weight}}; font-style: {{body_font.style}}; letter-spacing: var(--body-font-letter-spacing); line-height: var(--body-font-line-height);
 {%- endcapture -%}
 {%- capture heading_font_style -%}
-  font-family: var(--heading-font-family); font-weight: {{heading_font.weight}}; font-style: {{heading_font.style}}; letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.heading_font_line_height}}; text-transform: {{ settings.heading_font_transform }};
+  font-family: var(--heading-font-family); font-weight: {{heading_font.weight}}; font-style: {{heading_font.style}}; letter-spacing: var(--heading-font-letter-spacing); line-height: var(--heading-font-line-height); text-transform: {{ settings.heading_font_transform }};
 {%- endcapture %}
 
 .body-font, body { {{body_font_style}} }
@@ -254,10 +254,17 @@ In that case, use these two fields instead of the font_family, font_weight and f
 :root {
   --body-font-family: {{settings.body_font_family}};
   --heading-font-family: {{settings.heading_font_family}};
+  --body-font-letter-spacing: 0.025em;
+  --body-font-line-height: 1.25;
+  --heading-font-letter-spacing: 0.01em;
+  --heading-font-line-height: 1;
+}
+@media (max-width: {{settings.breakpoint_mobile}}) {
+  :root {--body-font-line-height: 1.38;}
 }
 
-.body-font, body {font-family: var(--body-font-family); font-weight: {{settings.body_font_weight}}; font-style: normal; letter-spacing: {{settings.body_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.body_font_line_height}};}
-.heading-font, h1, h2, h3, h4, h5, h6, .h1-xxl, .h1-xl, .h1, .h2, .h3, .h4, .h5, .h6 {font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.heading_font_line_height}}; text-transform: {{settings.heading_font_transform}}; color: var(--scheme-headings-color); --scheme-icons-color: var(--scheme-headings-color);}
+.body-font, body {font-family: var(--body-font-family); font-weight: {{settings.body_font_weight}}; font-style: normal; letter-spacing: var(--body-font-letter-spacing); line-height: var(--body-font-line-height);}
+.heading-font, h1, h2, h3, h4, h5, h6, .h1-xxl, .h1-xl, .h1, .h2, .h3, .h4, .h5, .h6 {font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: var(--heading-font-letter-spacing); line-height: var(--heading-font-line-height); text-transform: {{settings.heading_font_transform}}; color: var(--scheme-headings-color); --scheme-icons-color: var(--scheme-headings-color);}
 strong, b {font-weight: var(--weight-text-bold);}
 h1 strong, h1 b, h2 strong, h2 b, h3 strong, h3 b, h4 strong, h4 b, h5 strong, h5 b, h6 strong, h6 b, .h1-xxl strong, .h1-xxl b, .h1-xl strong, .h1-xl b, .h1 strong, .h1 b, .h2 strong, .h2 b, .h3 strong, .h3 b, .h4 strong, .h4 b, .h5 strong, .h5 b, .h6 strong, .h6 b, .heading-font strong, .heading-font b {font-weight: var(--weight-title-bold);}
 
@@ -299,13 +306,13 @@ p {margin: 0 0 0.8em 0;}
 p:last-child {margin-bottom: 0;}
 ul, ol {padding-inline-start: 1.1875em; margin-top: 0; margin-bottom: 1em;}
 ul:last-child, ol:last-child {margin-bottom: 0;}
-.p1 {font-size: calc(1.8rem * var(--font-body-scale));}
-.p2 {font-size: calc(1.6rem * var(--font-body-scale));}
-.p3 {font-size: calc(1.3rem * var(--font-body-scale)); line-height: 1.38;}
-.p4 {font-size: calc(1.2rem * var(--font-body-scale));}
-.p5 {font-size: calc(1rem * var(--font-body-scale));}
+.p1 {font-size: calc(1.8rem * var(--font-body-scale)); line-height: 1.33; letter-spacing: 0.022em;}
+.p2 {font-size: calc(1.6rem * var(--font-body-scale)); line-height: 1.25; letter-spacing: 0.025em;}
+.p3 {font-size: calc(1.3rem * var(--font-body-scale)); line-height: 1.38; letter-spacing: 0.031em;}
+.p4 {font-size: calc(1.2rem * var(--font-body-scale)); line-height: 1.33; letter-spacing: 0.033em;}
+.p5 {font-size: calc(1rem * var(--font-body-scale)); line-height: 1.3; letter-spacing: 0.04em;}
 @media (max-width: {{settings.breakpoint_mobile}}){
-  .p1 {font-size: calc(1.6rem * var(--font-body-scale));}
+  .p1 {font-size: calc(1.6rem * var(--font-body-scale)); line-height: 1.25;}
   .p2 {font-size: calc(1.3rem * var(--font-body-scale)); line-height: 1.38;}
   .p3 {font-size: calc(1.2rem * var(--font-body-scale));}
   .p4 {font-size: calc(1rem * var(--font-body-scale));}
@@ -317,14 +324,14 @@ h1:last-child, h2:last-child, h3:last-child, h4:last-child, h5:last-child, h6:la
 .h1:last-child, .h1-xl:last-child, .h1-xxl:last-child, .h2:last-child, .h3:last-child, .h4:last-child, .h5:last-child, .h6:last-child {margin: 0;}
 h1 em, h2 em, h3 em, h4 em, h5 em, h6 em, .h1 em, .h1-xl em, .h1-xxl em, .h2 em, .h3 em, .h4 em, .h5 em, .h6 em {color: var(--scheme-highlights);}
 
-.h1-xxl {font-size: calc(var(--font-heading-scale) * 6.4rem);}
-.h1-xl {font-size: calc(var(--font-heading-scale) * 5.6rem);}
-h1, .h1 {font-size: calc(var(--font-heading-scale) * 4.8rem);}
-h2, .h2 {font-size: calc(var(--font-heading-scale) * 4rem);}
-h3, .h3 {font-size: calc(var(--font-heading-scale) * 3.2rem);}
-h4, .h4 {font-size: calc(var(--font-heading-scale) * 2.8rem);}
-h5, .h5 {font-size: calc(var(--font-heading-scale) * 2.4rem);}
-h6, .h6 {font-size: calc(var(--font-heading-scale) * 2rem);}
+.h1-xxl {font-size: calc(var(--font-heading-scale) * 6.4rem); line-height: 1; letter-spacing: 0.006em;}
+.h1-xl {font-size: calc(var(--font-heading-scale) * 5.6rem); line-height: 1; letter-spacing: 0.007em;}
+h1, .h1 {font-size: calc(var(--font-heading-scale) * 4.8rem); line-height: 1; letter-spacing: 0.008em;}
+h2, .h2 {font-size: calc(var(--font-heading-scale) * 4rem); line-height: 1; letter-spacing: 0.01em;}
+h3, .h3 {font-size: calc(var(--font-heading-scale) * 3.2rem); line-height: 1; letter-spacing: 0.013em;}
+h4, .h4 {font-size: calc(var(--font-heading-scale) * 2.8rem); line-height: 1; letter-spacing: 0.014em;}
+h5, .h5 {font-size: calc(var(--font-heading-scale) * 2.4rem); line-height: 1; letter-spacing: 0.017em;}
+h6, .h6 {font-size: calc(var(--font-heading-scale) * 2rem); line-height: 1; letter-spacing: 0.02em;}
 @media (max-width: {{settings.breakpoint_mobile}}){
   .h1-xxl {font-size: calc(var(--font-heading-scale) * 5.6rem);}
   .h1-xl {font-size: calc(var(--font-heading-scale) * 4.8rem);}
@@ -772,8 +779,8 @@ button:not(.btn),
 .img-simple-overlay .caption.position-inside.shadow-true {text-shadow: 0 0 5px rgba(0,0,0,0.2);}
 .img-simple-overlay .caption p {position: relative; margin: 0 0 0.4em; line-height: 1.2;}
 .img-simple-overlay .caption p:last-child {margin: 0;}
-.img-simple-overlay .caption strong {font-size: calc(var(--font-heading-scale) * 2rem); margin: 0 0 0.9em; font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.heading_font_line_height}}; text-transform: {{ settings.heading_font_transform }};}
-.img-simple-overlay .caption em {font-style: normal; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7em; line-height: {{settings.heading_font_line_height}};}
+.img-simple-overlay .caption strong {font-size: calc(var(--font-heading-scale) * 2rem); margin: 0 0 0.9em; font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: var(--heading-font-letter-spacing); line-height: var(--heading-font-line-height); text-transform: {{ settings.heading_font_transform }};}
+.img-simple-overlay .caption em {font-style: normal; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7em; line-height: var(--heading-font-line-height);}
 .img-simple-overlay .caption .cta {margin-top: 0.4em;}
 .img-simple-overlay .caption.position-outside {margin-top: 0.8em;}
 
@@ -1324,7 +1331,7 @@ body:not(.not-mobile) .hover-img {display: none;}
 .rating-stars use[href="#rsr-100"] {fill: currentColor;}
 .rating-stars .rating-stars-number {margin-left: 0.2em;}
 {% endif %}
-.cart-extra-module {font-size: 0.9em; padding: 0.8em 0; line-height: {{settings.body_font_line_height}}; border-top: 1px solid var(--scheme-borders-color);}
+.cart-extra-module {font-size: 0.9em; padding: 0.8em 0; line-height: var(--body-font-line-height); border-top: 1px solid var(--scheme-borders-color);}
 device-content:not(.active) {display: none;}
 
 {%- if settings.cart_note -%}
@@ -1383,7 +1390,7 @@ cart-property-field .badge.show {visibility: visible; opacity: 0.7;}
 {%- if settings.free_shipping_threshold > 0 -%}
 /* FREE SHIPPING PROGRESS BAR */
 .free-shipping-progress {padding: 0.7em var(--slide-in-modal-padding);}
-.free-shipping-progress-title {text-align: center; margin-bottom: 0.7em; line-height: {{settings.heading_font_line_height}}; font-size: 0.9em;}
+.free-shipping-progress-title {text-align: center; margin-bottom: 0.7em; line-height: var(--heading-font-line-height); font-size: 0.9em;}
 .free-shipping-progress-bar {width: 100%; font-weight: 400; position: relative; font-size: 0.8em; height: 0.7857em; border-radius: 1em;}
 .free-shipping-progress-bar .progress {background: var(--scheme-text-color); position: absolute; top: 0; left: 0; height: 100%; width: 0%; border-radius: 1em;}
 .free-shipping-progress-bar .progress.goal-achieved {background: var(--scheme-highlights);}

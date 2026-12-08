@@ -615,27 +615,6 @@
         "info": "100% being 14px"
       },
       {
-        "type": "range",
-        "id": "body_font_letter_spacing",
-        "min": -0.5,
-        "max": 2,
-        "step": 0.1,
-        "unit": "em",
-        "label": "Letter Spacing",
-        "default": 0,
-        "info": "This value will be divided by 10, so 0.5 is 0.05em."
-      },
-      {
-        "type": "range",
-        "id": "body_font_line_height",
-        "min": 1,
-        "max": 2,
-        "step": 0.1,
-        "unit": "un",
-        "label": "Line Height",
-        "default": 1.7
-      },
-      {
         "type": "header",
         "content": "Headings"
       },
@@ -685,27 +664,6 @@
         "unit": "%",
         "label": "Font size scale (Mobile)",
         "default": 100
-      },
-      {
-        "type": "range",
-        "id": "heading_font_letter_spacing",
-        "min": -0.5,
-        "max": 2,
-        "step": 0.1,
-        "unit": "em",
-        "label": "Letter Spacing",
-        "default": 0,
-        "info": "This value will be divided by 10, so 0.5 is 0.05em."
-      },
-      {
-        "type": "range",
-        "id": "heading_font_line_height",
-        "min": 1,
-        "max": 2,
-        "step": 0.1,
-        "unit": "un",
-        "label": "Line Height",
-        "default": 1.2
       },
       {
         "type": "select",
