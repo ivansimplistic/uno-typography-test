@@ -518,8 +518,8 @@
           "icons": "#1B1A16",
           "highlights": "#b45309",
           "headings": "#1B1A16",
-          "text": "#1B1A16",
-          "text_muted": "#1B1A16",
+          "text": "#1B1A16CC",
+          "text_muted": "#1B1A1666",
           "text_link": "#1B1A16",
           "buttons_background": "#1B1A16",
           "buttons_border": "#1B1A16",
@@ -545,7 +545,7 @@
           "fields_border": "#1B1A16",
           "fields_label": "#1B1A16",
           "fields_text": "#1B1A16",
-          "fields_placeholder": "#1B1A16",
+          "fields_placeholder": "#1B1A1699",
           "errors": "#760000",
           "success": "#00430D",
           "carousel_arrows_background": "#ffffffb3",
@@ -559,8 +559,8 @@
           "tabs_border_on": "#1B1A16",
           "tabs_label_on": "#1B1A16",
           "tabs_background_off": "#F4F4F2",
-          "tabs_border_off": "#1B1A16",
-          "tabs_label_off": "#1B1A16"
+          "tabs_border_off": "#1B1A1699",
+          "tabs_label_off": "#1B1A1680"
         }
       },
       "scheme-2": {
@@ -572,7 +572,7 @@
           "highlights": "#8a4b08",
           "headings": "#1B1A16",
           "text": "#222523",
-          "text_muted": "#1B1A16",
+          "text_muted": "#1B1A1699",
           "text_link": "#1B1A16",
           "buttons_background": "#1B1A16",
           "buttons_border": "#1B1A16",
@@ -598,7 +598,7 @@
           "fields_border": "#1B1A16",
           "fields_label": "#1B1A16",
           "fields_text": "#1B1A16",
-          "fields_placeholder": "#1B1A16",
+          "fields_placeholder": "#1B1A1699",
           "errors": "#590000",
           "success": "#00430D",
           "carousel_arrows_background": "#ffffffb3",
@@ -612,8 +612,8 @@
           "tabs_border_on": "#1B1A16",
           "tabs_label_on": "#1B1A16",
           "tabs_background_off": "#9FB3B8",
-          "tabs_border_off": "#1B1A16",
-          "tabs_label_off": "#1B1A16"
+          "tabs_border_off": "#1B1A1699",
+          "tabs_label_off": "#1B1A1699"
         }
       },
       "scheme-3": {
@@ -651,7 +651,7 @@
           "fields_border": "#FFFFFF",
           "fields_label": "#FFFFFF",
           "fields_text": "#FFFFFF",
-          "fields_placeholder": "#FFFFFF",
+          "fields_placeholder": "#FFFFFF99",
           "errors": "#EFD9D9",
           "success": "#D9EADC",
           "carousel_arrows_background": "#ffffffb3",
@@ -665,8 +665,8 @@
           "tabs_border_on": "#FFFFFF",
           "tabs_label_on": "#FFFFFF",
           "tabs_background_off": "#1B1A16",
-          "tabs_border_off": "#FFFFFF",
-          "tabs_label_off": "#FFFFFF"
+          "tabs_border_off": "#FFFFFF66",
+          "tabs_label_off": "#FFFFFF66"
         }
       }
     },
