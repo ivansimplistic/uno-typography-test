@@ -26,6 +26,7 @@
       .header-outer:is(.scroll, .mobile-menu-paint, .search-panel-paint) .header-content .menu-bottom-wrapper::before {opacity: 1;}
     {%- endif -%}
   {%- endif -%}
+  #main-content section:first-of-type {--visible-height: calc(var(--100vh) - var(--initial-announcement-height, 0px));} /* The header overlays the first section: only the announcement bar sits above it */
   #search-bar {opacity: 0; transition-property: opacity, transform; transition-duration: var(--animation-speed-fast); transition-timing-function: linear;}
   #search-bar.open {opacity: 1;}
   .shopify-section-hero-banner:first-child .controls,

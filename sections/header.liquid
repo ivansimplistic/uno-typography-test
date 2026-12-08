@@ -133,7 +133,27 @@
 
 <header-scroll data-behavior-desktop="{{ section.settings.behavior }}" data-behavior-mobile="{{ section.settings.behavior_mobile }}"></header-scroll>
 
+{%- comment -%}Classic script, runs while parsing so the first section already has --visible-height on first render (no CLS). The module script below sets the same variables again after load and on mediaChange.{%- endcomment -%}
+<script>
+  (function() {
+    var announcement = document.querySelector('.announcement-bar');
+    var header = document.querySelector('.header-inner');
+    var announcementHeight = announcement ? announcement.getBoundingClientRect().height : 0;
+    var headerHeight = header ? header.getBoundingClientRect().height : 0;
+    //Rounded down so the sum is never taller than the real one: the first section overflows by up to 1px instead of showing the next section
+    document.documentElement.style.setProperty('--initial-announcement-height', Math.floor(announcementHeight) + 'px');
+    document.documentElement.style.setProperty('--initial-header-inner-height', (Math.floor(announcementHeight + headerHeight) - Math.floor(announcementHeight)) + 'px');
+  })();
+</script>
+
 <script type="module">
+  function setInitialHeightsFirstScreen() {
+    var announcement = document.querySelector('.announcement-bar');
+    var announcementHeight = announcement ? announcement.getBoundingClientRect().height : 0;
+    var headerHeight = document.querySelector('.header-inner').getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--initial-announcement-height', Math.floor(announcementHeight) + 'px');
+    document.documentElement.style.setProperty('--initial-header-inner-height', (Math.floor(announcementHeight + headerHeight) - Math.floor(announcementHeight)) + 'px');
+  }
   function setVariablesHeaderStyle() {
     var headerHeight = document.querySelector('.header-inner').offsetHeight - 1;
     var announcementBarHeight = 0;
@@ -141,13 +161,10 @@
       announcementBarHeight = document.querySelector('.announcement-bar').offsetHeight;
     }
     var initialHeaderTotalHeight = headerHeight + announcementBarHeight;
-    var announcementBar = document.querySelector('.announcement-bar');
-    var announcementBarExact = announcementBar ? announcementBar.getBoundingClientRect().height : 0;
-    var initialHeaderHeight = announcementBarExact;
-    if(window.getComputedStyle(document.querySelector('.header-inner')).position != 'absolute'){
-      initialHeaderHeight += document.querySelector('.header-inner').getBoundingClientRect().height;
+    var initialHeaderHeight = headerHeight + announcementBarHeight;
+    if(window.getComputedStyle(document.querySelector('.header-inner')).position == 'absolute'){
+      initialHeaderHeight = announcementBarHeight;
     }
-    initialHeaderHeight = Math.floor(initialHeaderHeight); //Rounded down so the first screen section overflows by up to 1px instead of showing the next section
     var scrollHeaderHeight = headerHeight;
     if(document.querySelector('.announcement-bar') && document.querySelector('.announcement-bar').closest('.header-outer')){
       scrollHeaderHeight = headerHeight + announcementBarHeight;
@@ -186,6 +203,7 @@
     document.documentElement.style.setProperty('--initial-header-total-height', initialHeaderTotalHeight + 'px');
     document.documentElement.style.setProperty('--initial-header-height', initialHeaderHeight + 'px');
     document.documentElement.style.setProperty('--header-height', scrollHeaderHeight + 'px');
+    setInitialHeightsFirstScreen();
   }
   window.addEventListener('mediaChange', $s.debounce(setVariablesHeaderStyle, 1000, true)); //1000ms delay before calculating height to allow animations to end.
   setVariablesHeaderStyle();

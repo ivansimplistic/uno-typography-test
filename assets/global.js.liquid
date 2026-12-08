@@ -1670,15 +1670,6 @@ $s = new function() {
 
   }
 
-  globalCssVariables = function() {
-    var bySize = ()=> {
-      var vh = window.innerHeight * 0.01;
-      document.documentElement.style.setProperty('--vh', vh+'px');
-    }
-    bySize();
-    window.addEventListener('resize', bySize);
-  }
-
   {% if settings.promo_enable_addon %}
   var currencyRate = Shopify.currency.rate;
   localStorage.setItem('currency_rate', currencyRate);
@@ -2184,6 +2175,7 @@ class HeaderScroll extends HTMLElement {
     connectedCallback() {
       this.headerBounds = {};
       this.currentScrollTop = 0;
+      this.viewportHeight = this.getViewportHeight();
 
       this.onScrollHandler = this.onScroll.bind(this);
 
@@ -2231,10 +2223,22 @@ class HeaderScroll extends HTMLElement {
       }
     }
 
+    getViewportHeight() {
+      //visualViewport follows the mobile browser bar while it animates, innerHeight only changes when it ends
+      return window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    }
+
     onScroll() {
       if (!this.header) return;
       const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
       const threshold = this.headerBoundsBottom || this.header.offsetHeight || 0;
+
+      //While the mobile browser bar shows or hides, the browser moves scrollTop by itself. That is not the user scrolling, so only resync
+      if (scrollTop > 0 && this.viewportHeight != this.getViewportHeight()) {
+        this.viewportHeight = this.getViewportHeight();
+        this.currentScrollTop = scrollTop;
+        return;
+      }
 
       if (scrollTop == 0 || Math.abs(this.currentScrollTop - scrollTop) > 5) {
         if (this.scrollHandlerEnabled) {

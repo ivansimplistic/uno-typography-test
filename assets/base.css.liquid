@@ -105,7 +105,10 @@
 }
 #main-content section:first-of-type { /* First screen: the announcement bar and the header (unless Header Style overlays it) sit above it */
   --100vh: calc(var(--vh) * 100);
-  --visible-height: calc(var(--100vh) - var(--initial-header-height, var(--initial-header-total-height)));
+  --visible-height: calc(var(--100vh) - var(--initial-announcement-height, 0px) - var(--initial-header-inner-height, 0px)); /* Set by an inline script in header.liquid before the first section is parsed */
+}
+@supports (height: 1svh) {
+  #main-content section:first-of-type {--100vh: 100svh;} /* Small viewport (mobile browser bar visible), so the first section fits the first screen. 100vh is the viewport with the bar hidden and overflows below it. It doesn't change when the bar shows or hides */
 }
 @media (min-width: {{settings.container_width | plus: 200 | divided_by: 16}}em){
   :root {
