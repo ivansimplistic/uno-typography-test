@@ -12,6 +12,7 @@
   if firstBlock.type == 'breadcrumb' and firstBlock.settings.placement == 'outside'
     render 'breadcrumb', section: firstBlock
   endif
+  assign product = section.settings.featured_product | default: product | default: collections['all'].products.first
   assign defaultVariant = product.selected_or_first_available_variant
   if product.metafields.custom.linked_products_group.value.products != blank and settings.merge_variants_support
     assign isMergedProduct = true
@@ -21,7 +22,6 @@
 -%}
 
 {%- assign personalizeFields = '' -%}
-{%- assign product = section.settings.featured_product | default: product | default: collections['all'].products.first -%}
 {%- assign stickyPanel = section.settings.sticky_panel | default: '' -%}
 {%- unless settings.product_card_quick_add -%}
   {%- render 'product_main_js_inc' -%}

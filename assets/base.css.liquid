@@ -80,6 +80,8 @@
 
 
 :root {
+  --weight-text-bold: {{ settings.body_font_weight_bold | default: 700 }};
+  --weight-title-bold: {{ settings.heading_font_weight_bold | default: 700 }};
   --animation-speed-fast: .2s;
   --animation-speed-medium: .35s;
   --animation-speed-slow: .5s;
@@ -256,6 +258,8 @@ In that case, use these two fields instead of the font_family, font_weight and f
 
 .body-font, body {font-family: var(--body-font-family); font-weight: {{settings.body_font_weight}}; font-style: normal; letter-spacing: {{settings.body_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.body_font_line_height}};}
 .heading-font, h1, h2, h3, h4, h5, h6, .h1-xxl, .h1-xl, .h1, .h2, .h3, .h4, .h5, .h6 {font-family: var(--heading-font-family); font-weight: {{settings.heading_font_weight}}; font-style: {{settings.heading_font_style}}; letter-spacing: {{settings.heading_font_letter_spacing | divided_by: 10.00}}em; line-height: {{settings.heading_font_line_height}}; text-transform: {{settings.heading_font_transform}}; color: var(--scheme-headings-color); --scheme-icons-color: var(--scheme-headings-color);}
+strong, b {font-weight: var(--weight-text-bold);}
+h1 strong, h1 b, h2 strong, h2 b, h3 strong, h3 b, h4 strong, h4 b, h5 strong, h5 b, h6 strong, h6 b, .h1-xxl strong, .h1-xxl b, .h1-xl strong, .h1-xl b, .h1 strong, .h1 b, .h2 strong, .h2 b, .h3 strong, .h3 b, .h4 strong, .h4 b, .h5 strong, .h5 b, .h6 strong, .h6 b, .heading-font strong, .heading-font b {font-weight: var(--weight-title-bold);}
 
 /*
 ******************** COLOR SCHEMES ********************

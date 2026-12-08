@@ -210,7 +210,8 @@
             "type": "color",
             "id": "highlights",
             "label": "Highlights",
-            "info": "Used as the general hover color for interactive elements, including header and footer navigation."
+            "info": "Used as the general hover color for interactive elements, including header and footer navigation.",
+            "alpha": true
           },
           {
             "type": "header",
@@ -219,7 +220,8 @@
           {
             "type": "color",
             "id": "headings",
-            "label": "Headings color"
+            "label": "Headings color",
+            "alpha": true
           },
           {
             "type": "color",
@@ -581,6 +583,17 @@
       },
       {
         "type": "range",
+        "id": "body_font_weight_bold",
+        "min": 100,
+        "max": 900,
+        "step": 100,
+        "unit": "%",
+        "label": "Bold font weight",
+        "info": "Applied to bold text (strong, b), for example text set in bold in the rich text editor.",
+        "default": 700
+      },
+      {
+        "type": "range",
         "id": "body_scale",
         "min": 90,
         "max": 120,
@@ -640,6 +653,17 @@
         "step": 100,
         "unit": "%",
         "label": "Font weight",
+        "default": 900
+      },
+      {
+        "type": "range",
+        "id": "heading_font_weight_bold",
+        "min": 100,
+        "max": 900,
+        "step": 100,
+        "unit": "%",
+        "label": "Bold font weight",
+        "info": "Applied to bold text (strong, b), for example text set in bold in the rich text editor.",
         "default": 900
       },
       {
