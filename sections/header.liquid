@@ -141,10 +141,13 @@
       announcementBarHeight = document.querySelector('.announcement-bar').offsetHeight;
     }
     var initialHeaderTotalHeight = headerHeight + announcementBarHeight;
-    var initialHeaderHeight = headerHeight + announcementBarHeight;
-    if(window.getComputedStyle(document.querySelector('.header-inner')).position == 'absolute'){
-      initialHeaderHeight = announcementBarHeight;
+    var announcementBar = document.querySelector('.announcement-bar');
+    var announcementBarExact = announcementBar ? announcementBar.getBoundingClientRect().height : 0;
+    var initialHeaderHeight = announcementBarExact;
+    if(window.getComputedStyle(document.querySelector('.header-inner')).position != 'absolute'){
+      initialHeaderHeight += document.querySelector('.header-inner').getBoundingClientRect().height;
     }
+    initialHeaderHeight = Math.floor(initialHeaderHeight); //Rounded down so the first screen section overflows by up to 1px instead of showing the next section
     var scrollHeaderHeight = headerHeight;
     if(document.querySelector('.announcement-bar') && document.querySelector('.announcement-bar').closest('.header-outer')){
       scrollHeaderHeight = headerHeight + announcementBarHeight;

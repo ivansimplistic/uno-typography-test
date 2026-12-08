@@ -103,9 +103,9 @@
   --visible-height: calc(var(--100vh) - var(--header-offset, 0px));
   --product-swatches-size: 2.7em;
 }
-#main-content section:first-of-type {
+#main-content section:first-of-type { /* First screen: the announcement bar and the header (unless Header Style overlays it) sit above it */
   --100vh: calc(var(--vh) * 100);
-  --visible-height: calc(var(--100vh) - var(--initial-header-total-height));
+  --visible-height: calc(var(--100vh) - var(--initial-header-height, var(--initial-header-total-height)));
 }
 @media (min-width: {{settings.container_width | plus: 200 | divided_by: 16}}em){
   :root {

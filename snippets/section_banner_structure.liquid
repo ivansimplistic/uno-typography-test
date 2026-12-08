@@ -21,11 +21,20 @@
         elsif firstBlock.settings.video_mp4_desktop != blank
           assign firstImage = firstBlock.settings.video_mp4_desktop
         endif
-        if section.settings.section_height == 'first_image' and firstImage != blank
+        assign keepRatio = false
+        if firstImage != blank and section.settings.section_height == 'first_image'
+          assign keepRatio = true
+        elsif firstImage != blank and section.settings.section_height == 'aspect_max_window'
+          assign keepRatio = true
+        endif
+        if keepRatio
           assign desktopFirstImageHeight = 'desktop-first-image-height'
           assign height = 100.0 | divided_by: firstImage.aspect_ratio | append: '%'
+          if section.settings.section_height == 'aspect_max_window'
+            assign height = 'min(' | append: height | append: ', var(--visible-height))'
+          endif
         else
-          assign height = section.settings.section_height | replace: 'small', '40rem' | replace: 'medium', '55rem' | replace: 'large', '70rem' | replace: 'window_height', 'var(--visible-height)'
+          assign height = section.settings.section_height | replace: 'small', '40rem' | replace: 'medium', '55rem' | replace: 'large', '70rem' | replace: 'aspect_max_window', 'var(--visible-height)' | replace: 'window_height', 'var(--visible-height)'
         endif
       -%}
       --height: max({{height}}, var(--required-height, 0px));
@@ -45,11 +54,20 @@
         elsif firstBlock.settings.image_desktop != blank
           assign firstImage = firstBlock.settings.image_desktop
         endif
-        if section.settings.section_height_mobile == 'first_image' and firstImage != blank
+        assign keepRatio = false
+        if firstImage != blank and section.settings.section_height_mobile == 'first_image'
+          assign keepRatio = true
+        elsif firstImage != blank and section.settings.section_height_mobile == 'aspect_max_window'
+          assign keepRatio = true
+        endif
+        if keepRatio
           assign mobileFirstImageHeight = 'mobile-first-image-height'
           assign height = 100.0 | divided_by: firstImage.aspect_ratio | append: '%'
+          if section.settings.section_height_mobile == 'aspect_max_window'
+            assign height = 'min(' | append: height | append: ', var(--visible-height))'
+          endif
         else
-          assign height = section.settings.section_height_mobile | replace: 'small', '30rem' | replace: 'medium', '45rem' | replace: 'large', '60rem' | replace: 'window_height', 'var(--visible-height)'
+          assign height = section.settings.section_height_mobile | replace: 'small', '30rem' | replace: 'medium', '45rem' | replace: 'large', '60rem' | replace: 'aspect_max_window', 'var(--visible-height)' | replace: 'window_height', 'var(--visible-height)'
         endif
         if section.settings.layout_mobile == 'background'
           assign height = 'max(' | append: height | append: ', var(--required-height, 0px));'
