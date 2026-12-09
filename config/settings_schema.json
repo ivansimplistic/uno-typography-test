@@ -29,7 +29,7 @@
         "id": "container_padding",
         "min": 0,
         "max": 10,
-        "step": 0.5,
+        "step": 0.1,
         "default": 2.5,
         "unit": "rem",
         "label": "Lateral padding (Desktop)"
@@ -39,7 +39,7 @@
         "id": "container_padding_tablet",
         "min": 0,
         "max": 10,
-        "step": 0.5,
+        "step": 0.1,
         "default": 2,
         "unit": "rem",
         "label": "Lateral padding (Tablet)"
@@ -49,7 +49,7 @@
         "id": "container_padding_mobile",
         "min": 0,
         "max": 10,
-        "step": 0.5,
+        "step": 0.1,
         "default": 1.5,
         "unit": "rem",
         "label": "Lateral padding (Mobile)"
