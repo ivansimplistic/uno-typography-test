@@ -9,12 +9,20 @@
  */
 {
   "current": {
+    "container_width": 1500,
+    "container_padding": 3.2,
+    "container_padding_mobile": 1.6,
     "links_arrow": "none",
     "enable_autocomplete_results": true,
     "cart_popuplink_title1": "Shipping Calculator",
     "cart_popuplink_link1": "/?section_id=shipping_calculator",
     "cart_popuplink_icon1": "{% render 'icons', icon: 'shipping' %}",
     "favicon": "shopify://shop_images/favicon.svg",
+    "use_variant_images_as_swatches": true,
+    "subscriptions_enabled": true,
+    "subscriptions_options_title": "",
+    "subscriptions_text_onetime": "One time purchase",
+    "subscriptions_text_subscribe_and_save": "Subscribe & save",
     "sections": {
       "color_swatches": {
         "type": "color_swatches",
@@ -134,7 +142,7 @@
             "type": "tab",
             "settings": {
               "title": "Tab title",
-              "main_menu_mobile": "main-menu",
+              "main_menu_mobile": "design-2026-mobile-menu",
               "secondary_menu_mobile": ""
             }
           }
@@ -672,6 +680,9 @@
     },
     "fonts_query": "@font-face {font-family: 'Suisse Intl'; src: url('SuisseIntl-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap;}\n@font-face {font-family: 'Suisse Intl'; src: url('SuisseIntl-Book.woff2') format('woff2'); font-weight: 450; font-style: normal; font-display: swap;}\n@font-face {font-family: 'Suisse Intl'; src: url('SuisseIntl-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap;}",
     "fonts_link": "",
+    "accordions_icon": "chevron",
+    "social_tiktok": "",
+    "social_youtube": "https://www.youtube.com/",
     "heading_font_family": "'Suisse Intl', sans-serif",
     "heading_font_weight": 400,
     "body_font_family": "'Suisse Intl', sans-serif",

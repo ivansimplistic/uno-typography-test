@@ -140,10 +140,660 @@
         "section_padding_top_mobile": 100,
         "section_padding_bottom_mobile": 100
       }
+    },
+    "benefits_row": {
+      "type": "info_cards",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/IMG_01-e41485ec_b3157504-1ea9-4b47-85bd-65b90d7a4ba0.jpg",
+            "title": "",
+            "text": "<p>01. 30-Second skincare</p>",
+            "button": ""
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/IMG_02-2f37549b_427635b9-f329-48cb-a749-81194392b9ed.jpg",
+            "title": "",
+            "text": "<p>02. Touchless application</p>",
+            "button": ""
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/IMG_03-e4c6b74f_bfd4fb1b-0f93-45d5-aa16-a902b6c326ef.jpg",
+            "title": "",
+            "text": "<p>03. Instant absorbing</p>",
+            "button": ""
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/IMG_04-35c6d53c_ddcdf4b1-757b-40d0-954d-b4600e85e411.jpg",
+            "title": "",
+            "text": "<p>04. Made for every skin type</p>",
+            "button": ""
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "custom_css": [
+        ".head {gap: 0; margin-bottom: 1.7rem;}",
+        "@media (min-width: 66.001em) {.keen-slider.items-wrapper {max-width: 60.8%; margin-left: auto; margin-right: auto;}}",
+        "@media (max-width: 66em) {.custom-card .text {text-align: center;}}",
+        "@media (max-width: 66em) {.keen-slider.items-wrapper {mask-image: linear-gradient(90deg, transparent, var(--scheme-headings-color) 12%, var(--scheme-headings-color) 88%, transparent);}}"
+      ],
+      "settings": {
+        "title": "ONE DEVICE. EVERY FORMULA.",
+        "title_size": 5,
+        "text": "",
+        "bottom_text": "<p>DESIGNED FOR SKIN. ENGINEERED FOR SIMPLICITY.<br/>YOUR ROUTINE, STREAMLINED. YOUR SKIN, SUPPORTED.</p>",
+        "bottom_text_size": 3,
+        "button": "",
+        "card_text_align": "left",
+        "card_text_size": 3,
+        "card_border_radius": 0,
+        "card_border": false,
+        "card_padding_desktop": 11,
+        "card_padding_mobile": 9,
+        "image_position": "top",
+        "image_height": "auto",
+        "image_width": 100,
+        "image_width_mobile": 100,
+        "image_offset": 0,
+        "image_border_radius": 0,
+        "image_padding": true,
+        "image_border": false,
+        "image_shadow": false,
+        "layout": "carousel",
+        "show_dots": false,
+        "show_arrows": false,
+        "carousel_width": "container",
+        "carousel_width_mobile": "full",
+        "carousel_autoplay": 0,
+        "carousel_automove": 0,
+        "items_per_view_desktop": 4,
+        "items_per_view_tablet": 2.4,
+        "items_per_view_mobile": 1.6,
+        "full_width": true,
+        "head_position": "top",
+        "items_spacing_desktop": 150,
+        "items_spacing_mobile": 200,
+        "text_align": "center",
+        "text_align_mobile": "center",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1",
+        "text_padding": 100,
+        "text_padding_mobile": 100,
+        "section_padding_top": 100,
+        "section_padding_bottom": 100,
+        "section_padding_top_mobile": 100,
+        "section_padding_bottom_mobile": 100
+      }
+    },
+    "product_carousel": {
+      "type": "custom_thumb_carousel",
+      "blocks": {
+        "s1": {
+          "type": "slide",
+          "settings": {
+            "image_desktop": "shopify://shop_images/IMG_06_D-71ab510c_c6edfcc7-e0bf-4d35-b008-4724dd3706aa.jpg",
+            "image_mobile": "shopify://shop_images/IMG_06_M-7aebdfa1_1a6d8e22-7de1-476c-ac05-c81bb8de6324.jpg",
+            "title": "THE DEVICE AND CARTRIDGE",
+            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud exercitation."
+          }
+        },
+        "s2": {
+          "type": "slide",
+          "settings": {
+            "image_desktop": "shopify://shop_images/IMG_05_D-2fbea472_1100daa2-d4b3-4853-ac11-2d7546c29315.jpg",
+            "image_mobile": "shopify://shop_images/IMG_05_M-d09796e0_c1e69398-8fdc-4e63-b3f6-354766ed46e0.jpg",
+            "title": "TWIST. MIST. GLOW",
+            "text": "Insert your chosen AYRA cartridge, twist to activate, and mist across your skin for 30 seconds. The formula absorbs quickly with no rubbing required, leaving skin feeling fresh, comfortable, and ready for what’s next."
+          }
+        },
+        "s3": {
+          "type": "slide",
+          "settings": {
+            "image_desktop": "shopify://shop_images/IMG_07_D-7ea52f45_e13a7c2c-4d86-4419-b547-72a71bb2146f.jpg",
+            "image_mobile": "shopify://shop_images/IMG_07_M-d4f5bc92_6c36cd79-5002-4056-a44f-8da0d7bb008a.jpg",
+            "title": "VISIBLE RADIANCE",
+            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud exercitation."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "settings": {
+        "thumbnails_label": "Choose a view",
+        "initial_slide": 2,
+        "color_scheme": "scheme-3",
+        "section_padding_top": 40,
+        "section_padding_bottom": 40,
+        "section_padding_top_mobile": 50,
+        "section_padding_bottom_mobile": 50
+      }
+    },
+    "info_cards": {
+      "type": "info_cards",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/IMG_08-cdfdb5a2_6b399f05-47e7-4eca-80b7-c2f70f9ac753.jpg",
+            "title": "TREAT",
+            "text": "<p>Formulas designed to deliver targeted ingredients without another heavy layer.</p>",
+            "button": ""
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/IMG_09-7913063f_6704ab29-f8b8-4d96-ad92-5b67d33afee2.jpg",
+            "title": "HYDRATE",
+            "text": "<p>A lightweight mist that leaves skin feeling fresh, soft and comfortably hydrated.</p>",
+            "button": ""
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/IMG_10-f3f49915_cf31268c-33f6-4728-b2c7-cad1159e0548.jpg",
+            "title": "MOISTURE",
+            "text": "<p>Helps maintain moisture with a weightless finish that absorbs without rubbing.</p>",
+            "button": ""
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3"
+      ],
+      "custom_css": [
+        ".head {margin-bottom: 5.6rem;}",
+        ".head .right-side {display: none;}",
+        ".custom-card .title {color: var(--scheme-headings-color);}",
+        ".head .text {margin-top: 2.4rem;}",
+        "@media (max-width: 66em) {.keen-slider.items-wrapper {-webkit-mask-image: linear-gradient(90deg, transparent, var(--scheme-headings-color) 3%, var(--scheme-headings-color) 88%, transparent); mask-image: linear-gradient(90deg, transparent, var(--scheme-headings-color) 3%, var(--scheme-headings-color) 88%, transparent);}}"
+      ],
+      "settings": {
+        "title": "SKINCARE, STREAMLINED",
+        "title_size": 5,
+        "text": "<p>AYRA replaces traditional serum and moisturizer steps with targeted care and hydration in one lightweight application.</p>",
+        "text_size": 2,
+        "text_width": 36,
+        "button": "",
+        "card_text_align": "left",
+        "card_text_size": 3,
+        "card_title_font_size": 100,
+        "card_title_weight": 400,
+        "card_title_letter_spacing": 0.3,
+        "card_border_radius": 0,
+        "card_border": false,
+        "card_padding_desktop": 0,
+        "card_padding_mobile": 0,
+        "image_position": "top",
+        "image_height": "auto",
+        "image_width": 100,
+        "image_width_mobile": 100,
+        "image_offset": 0,
+        "image_border_radius": 0,
+        "image_padding": true,
+        "image_border": false,
+        "image_shadow": false,
+        "layout": "carousel",
+        "show_dots": false,
+        "show_arrows": false,
+        "carousel_width": "container",
+        "carousel_width_mobile": "left",
+        "carousel_autoplay": 0,
+        "carousel_automove": 0,
+        "items_per_view_desktop": 3,
+        "items_per_view_tablet": 2.4,
+        "items_per_view_mobile": 1.3,
+        "full_width": true,
+        "head_position": "top",
+        "items_spacing_desktop": 150,
+        "items_spacing_mobile": 200,
+        "text_align": "center",
+        "text_align_mobile": "center",
+        "section_color_scheme": "scheme-1",
+        "content_color_scheme": "scheme-1",
+        "cards_color_scheme": "scheme-1",
+        "text_padding": 100,
+        "text_padding_mobile": 100,
+        "section_padding_top": 100,
+        "section_padding_bottom": 100,
+        "section_padding_top_mobile": 100,
+        "section_padding_bottom_mobile": 100
+      }
+    },
+    "before_after_1": {
+      "type": "before_after",
+      "blocks": {
+        "title": {
+          "type": "content_title",
+          "settings": {
+            "title": "Skincare shouldn’t have to feel heavy to do more. AYRA delivers targeted treatment, hydration, and moisture in a weightless mist that absorbs without rubbing or layering.",
+            "is_h1": false,
+            "title_size": 3
+          }
+        },
+        "spacer": {
+          "type": "separator",
+          "settings": {
+            "fill_remaining_space": true,
+            "border": false,
+            "padding": 3.5,
+            "padding_mobile": 3
+          }
+        },
+        "label": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>KEY BENEFITS</p>",
+            "text_style": "normal",
+            "text_size": 3
+          }
+        },
+        "benefits": {
+          "type": "content_text",
+          "settings": {
+            "text": "<ul><li>Deep hydration helps replenish moisture, leaving skin feeling soft, supple, and comfortably hydrated.</li><li>Smoother-looking skin helps improve the appearance of texture for a softer, more refined-looking complexion.</li><li>Healthy-looking radiance helps revive dull-looking skin for a fresher, brighter, more luminous appearance.</li></ul>",
+            "text_style": "normal",
+            "text_size": 2
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "spacer",
+        "label",
+        "benefits"
+      ],
+      "custom_css": [
+        "before-after .captions{font-size:calc(1.2rem*var(--font-body-scale));padding:3.2rem}",
+        "before-after .captions>:not(:empty){padding:.5em 1em;line-height:1.33}",
+        ".text-column .wrap{padding-block:2.5rem 2.8rem}",
+        ".text-column .text.p3{margin-bottom:2.2rem}",
+        "@media (max-width:66em){.media-wrap before-after{aspect-ratio:375/384}before-after .img{height:100%;object-fit:cover}before-after .captions{padding:1.6rem;font-size:calc(1rem*var(--font-body-scale))}.text-column .wrap{padding-bottom:3.2rem}}"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/IMG_31-a62908d0_bef15ea0-c481-4c6f-8c8a-df612c48347d.jpg",
+        "image_2": "shopify://shop_images/IMG_31-a62908d0_bef15ea0-c481-4c6f-8c8a-df612c48347d.jpg",
+        "initial_position": 50,
+        "caption1": "BEFORE",
+        "caption2": "AFTER",
+        "overlay_color": "#1b1a16",
+        "captions_background": "#ffffff",
+        "section_color_scheme": "scheme-2",
+        "content_color_scheme": "scheme-2",
+        "image_position": "row-reverse",
+        "image_position_mobile": "normal",
+        "image_width": 50,
+        "image_border_radius": 0,
+        "image_border_radius_mobile": 0,
+        "image_padding": false,
+        "text_width": 100,
+        "text_position": "start",
+        "text_align": "left",
+        "text_position_mobile": "start",
+        "text_align_mobile": "left",
+        "content_vertical_alignment": "start",
+        "full_width": true,
+        "full_width_mobile": true,
+        "column_gap": false,
+        "text_overlaps_media": false,
+        "text_padding": 50,
+        "section_padding_top": 0,
+        "section_padding_bottom": 0,
+        "text_padding_mobile": 40,
+        "section_padding_top_mobile": 0,
+        "section_padding_bottom_mobile": 0
+      }
+    },
+    "hero_banner_2": {
+      "type": "banner",
+      "blocks": {
+        "title": {
+          "type": "content_title",
+          "settings": {
+            "title": "NOT SURE WHERE TO START?",
+            "title_size": 2
+          }
+        },
+        "text": {
+          "type": "content_text",
+          "settings": {
+            "text": "<p>Scan your skin for a personalized analysis and discover the AYRA formulas that best fit your skin’s needs.</p>",
+            "text_size": 2
+          }
+        },
+        "buttons": {
+          "type": "content_button",
+          "settings": {
+            "button": "TAKE SKIN ANALYSIS",
+            "link": "/pages/skin-analysis",
+            "cta_style": "btn"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "text",
+        "buttons"
+      ],
+      "custom_css": [
+        ".slide{--tint:linear-gradient(90deg,#1b1a1666,#1b1a160a)}",
+        ".text{margin:2.4rem 0 0}",
+        ".cta{margin:4rem 0 0}"
+      ],
+      "settings": {
+        "media_type": "image",
+        "image_desktop": "shopify://shop_images/IMG_32_D-26494c34_68e6ed04-613e-4466-9a1e-5e415e14f1b2.jpg",
+        "media_type_mobile": "image",
+        "image_mobile": "shopify://shop_images/IMG_32_M-15f81b84_5c3610e5-c7ed-41d3-950c-a796fc13aaee.jpg",
+        "content_color_scheme_desktop": "scheme-3",
+        "content_color_scheme_mobile": "scheme-3",
+        "section_color_scheme": "scheme-3",
+        "tint_enable": true,
+        "tint_type": "full",
+        "tint_color": "#1b1a16",
+        "tint_opacity": 30,
+        "text_width": 30,
+        "tint_blur": 0,
+        "text_padding": 20,
+        "text_position_desktop": "justify-content-start align-items-center",
+        "text_align_desktop": "text-left",
+        "text_width_mobile": 100,
+        "text_padding_mobile": 20,
+        "text_position_mobile": "justify-content-start align-items-center",
+        "text_align_mobile": "text-left",
+        "section_height": "first_image",
+        "full_width": true,
+        "layout_mobile": "background",
+        "section_height_mobile": "first_image",
+        "full_width_mobile": true
+      }
+    },
+    "sticky_quote_banner": {
+      "type": "theme_blocks",
+      "blocks": {
+        "media": {
+          "type": "container",
+          "settings": {
+            "section_color_scheme": "scheme-1",
+            "full_width": true,
+            "background_opacity": 0,
+            "box_sizing": "border-box",
+            "width_desktop": 100,
+            "width_tablet": 100,
+            "width_mobile": 100,
+            "visibility_liquid": "desktop"
+          },
+          "blocks": {
+            "image": {
+              "type": "image",
+              "settings": {
+                "image": "shopify://shop_images/IMG_33_D-34d89d81_a9691a40-b3e1-4dcd-b92f-ed4f831f15cb.jpg",
+                "block_height": "auto",
+                "block_height_mobile": "auto",
+                "width": 100,
+                "width_tablet": 100,
+                "width_mobile": 100
+              }
+            }
+          },
+          "block_order": [
+            "image"
+          ]
+        },
+        "media_mobile": {
+          "type": "container",
+          "settings": {
+            "section_color_scheme": "scheme-1",
+            "full_width": true,
+            "background_opacity": 0,
+            "box_sizing": "border-box",
+            "width_desktop": 100,
+            "width_tablet": 100,
+            "width_mobile": 100,
+            "visibility_liquid": "mobile"
+          },
+          "blocks": {
+            "image": {
+              "type": "image",
+              "settings": {
+                "image": "shopify://shop_images/IMG_33_M-99aceaa2_44111491-a41c-4cd2-85a8-63cd504dde5d.jpg",
+                "block_height": "auto",
+                "block_height_mobile": "auto",
+                "width": 100,
+                "width_tablet": 100,
+                "width_mobile": 100
+              }
+            }
+          },
+          "block_order": [
+            "image"
+          ]
+        },
+        "overlay": {
+          "type": "container",
+          "settings": {
+            "section_color_scheme": "scheme-1",
+            "full_width": true,
+            "positioning": "absolute",
+            "background_opacity": 0,
+            "box_sizing": "border-box",
+            "flex_direction": "column",
+            "flex_direction_mobile": "column",
+            "align_items": "center",
+            "justify_content": "center",
+            "section_padding_horizontal": 30
+          },
+          "blocks": {
+            "box": {
+              "type": "container",
+              "settings": {
+                "section_color_scheme": "scheme-1",
+                "full_width": true,
+                "positioning": "sticky",
+                "background_opacity": 100,
+                "box_sizing": "border-box",
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "stretch",
+                "justify_content": "start",
+                "content_align": "left",
+                "width_unit_desktop": "rem",
+                "width_desktop": 46,
+                "width_unit_tablet": "rem",
+                "width_tablet": 44,
+                "width_mobile": 100,
+                "blocks_spacing": 4,
+                "blocks_spacing_mobile": 4,
+                "section_padding_top": 40,
+                "section_padding_bottom": 40,
+                "section_padding_horizontal": 40
+              },
+              "blocks": {
+                "title_wrap": {
+                  "type": "container",
+                  "settings": {
+                    "section_color_scheme": "scheme-1",
+                    "full_width": true,
+                    "background_opacity": 0,
+                    "box_sizing": "border-box",
+                    "content_align": "center",
+                    "width_desktop": 100,
+                    "width_tablet": 100,
+                    "width_mobile": 100
+                  },
+                  "blocks": {
+                    "title": {
+                      "type": "title",
+                      "settings": {
+                        "title": "FAQ",
+                        "heading_level": "h2",
+                        "title_size": 5
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "title"
+                  ]
+                },
+                "faq_list": {
+                  "type": "container",
+                  "settings": {
+                    "section_color_scheme": "scheme-1",
+                    "full_width": true,
+                    "background_opacity": 0,
+                    "box_sizing": "border-box",
+                    "flex_direction": "column",
+                    "flex_direction_mobile": "column",
+                    "align_items": "stretch",
+                    "content_align": "left",
+                    "blocks_spacing": 0,
+                    "blocks_spacing_mobile": 0,
+                    "width_desktop": 100,
+                    "width_tablet": 100,
+                    "width_mobile": 100
+                  },
+                  "blocks": {
+                    "faq_1": {
+                      "type": "accordion_item",
+                      "settings": {
+                        "title": "WHAT IS AYRA?",
+                        "title_size": 3,
+                        "title_style": "normal",
+                        "content": "<p>AYRA is a skincare system that pairs a reusable misting device with interchangeable formula cartridges, creating a streamlined way to treat and moisturize your skin.</p>",
+                        "text_size": 3,
+                        "accordion_border_top": false,
+                        "accordion_border_bottom": true
+                      }
+                    },
+                    "faq_2": {
+                      "type": "accordion_item",
+                      "settings": {
+                        "title": "HOW DOES AYRA WORK?",
+                        "title_size": 3,
+                        "title_style": "normal",
+                        "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc eu eros augue. Cras tempus finibus mi, at aliquet orci vestibulum sit amet.</p>",
+                        "text_size": 3,
+                        "accordion_border_top": false,
+                        "accordion_border_bottom": true
+                      }
+                    },
+                    "faq_3": {
+                      "type": "accordion_item",
+                      "settings": {
+                        "title": "IS AYRA DEVICE RECHARGABLE?",
+                        "title_size": 3,
+                        "title_style": "normal",
+                        "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc eu eros augue. Cras tempus finibus mi, at aliquet orci vestibulum sit amet.</p>",
+                        "text_size": 3,
+                        "accordion_border_top": false,
+                        "accordion_border_bottom": true
+                      }
+                    },
+                    "faq_4": {
+                      "type": "accordion_item",
+                      "settings": {
+                        "title": "HOW LONG DOES EACH CARTRIDGES LAST?",
+                        "title_size": 3,
+                        "title_style": "normal",
+                        "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc eu eros augue. Cras tempus finibus mi, at aliquet orci vestibulum sit amet.</p>",
+                        "text_size": 3,
+                        "accordion_border_top": false,
+                        "accordion_border_bottom": true
+                      }
+                    },
+                    "faq_5": {
+                      "type": "accordion_item",
+                      "settings": {
+                        "title": "CAN I TRAVEL WITH AYRA?",
+                        "title_size": 3,
+                        "title_style": "normal",
+                        "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc eu eros augue. Cras tempus finibus mi, at aliquet orci vestibulum sit amet.</p>",
+                        "text_size": 3,
+                        "accordion_border_top": false,
+                        "accordion_border_bottom": true
+                      }
+                    },
+                    "faq_6": {
+                      "type": "accordion_item",
+                      "settings": {
+                        "title": "WHAT IS MICROSPERSETM?",
+                        "title_size": 3,
+                        "title_style": "normal",
+                        "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc eu eros augue. Cras tempus finibus mi, at aliquet orci vestibulum sit amet.</p>",
+                        "text_size": 3,
+                        "accordion_border_top": false,
+                        "accordion_border_bottom": true
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "faq_1",
+                    "faq_2",
+                    "faq_3",
+                    "faq_4",
+                    "faq_5",
+                    "faq_6"
+                  ]
+                }
+              },
+              "block_order": [
+                "title_wrap",
+                "faq_list"
+              ]
+            }
+          },
+          "block_order": [
+            "box"
+          ]
+        }
+      },
+      "block_order": [
+        "media",
+        "media_mobile",
+        "overlay"
+      ],
+      "settings": {
+        "section_color_scheme": "scheme-1"
+      },
+      "custom_css": [
+        ".accordion-title {font-weight: 400; color: var(--scheme-headings-color);}",
+        ".accordion.scheme-border-bottom {border-bottom: 1px solid var(--scheme-headings-color); padding: 2rem 0;}",
+        ".accordion-item:first-child .accordion {padding-top: 0;}",
+        ".accordion-panel > .p3 {padding-top: 0.8rem;}"
+      ]
     }
   },
   "order": [
-    "1641300092f51a1298",
-    "custom_journal_main"
+    "benefits_row",
+    "product_carousel",
+    "info_cards",
+    "before_after_1",
+    "hero_banner_2",
+    "sticky_quote_banner",
+    "custom_journal_main",
+    "1641300092f51a1298"
   ]
 }

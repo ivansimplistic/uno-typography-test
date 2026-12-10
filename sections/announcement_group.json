@@ -16,13 +16,32 @@
       "blocks": {
         "line-1": {
           "type": "announcement",
-          "settings": {}
+          "settings": {
+            "text": "<p>Your first month of AYRA starts here. Complimentary shipping on the AYRA Opening Kit</p>"
+          }
+        },
+        "line-2": {
+          "type": "announcement",
+          "settings": {
+            "text": "<p>Free returns within 30 days. Discover the AYRA routine made for your skin</p>"
+          }
         }
       },
       "block_order": [
-        "line-1"
+        "line-1",
+        "line-2"
       ],
-      "settings": {}
+      "settings": {
+        "color_scheme": "scheme-2",
+        "text_alignment": "text-left",
+        "text_size": 3,
+        "font_weight": 400,
+        "letter_spacing": 0.3,
+        "padding_desktop": 1.6,
+        "padding_mobile": 1.2,
+        "show_arrows": false,
+        "show_dots": true
+      }
     }
   },
   "order": [

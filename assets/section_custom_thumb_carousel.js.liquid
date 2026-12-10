@@ -1,0 +1,19 @@
+if (!customElements.get('thumb-carousel')) {
+  class ThumbCarousel extends HTMLElement {
+    connectedCallback() {
+      this.slides = Array.from(this.querySelectorAll('.thumb-carousel-slide'));
+      this.panels = Array.from(this.querySelectorAll('.thumb-carousel-panel'));
+      this.inputs = Array.from(this.querySelectorAll('.thumb-carousel-input'));
+      this.inputs.forEach((input, index) => input.addEventListener('change', () => this.select(index)));
+      this.addEventListener('shopify:block:select', (event) => {
+        const index = this.slides.findIndex((slide) => slide.dataset.blockId === event.detail.blockId);
+        if (index > -1) { this.inputs[index].checked = true; this.select(index); }
+      });
+    }
+    select(index) {
+      this.slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
+      this.panels.forEach((panel, i) => { panel.hidden = i !== index; });
+    }
+  }
+  customElements.define('thumb-carousel', ThumbCarousel);
+}

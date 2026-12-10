@@ -75,7 +75,7 @@
               <p class="journal-excerpt p3">{{ excerpt | strip }}</p>
 
               {%- if section.settings.button_label != blank -%}
-                <span class="journal-link p3" aria-hidden="true">{{ section.settings.button_label }}</span>
+                <span class="journal-link p3" aria-hidden="true"><span class="journal-link-label" data-label="{{ section.settings.button_label | escape }}">{{ section.settings.button_label }}</span></span>
               {%- endif -%}
             </li>
           {%- endfor -%}
