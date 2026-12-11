@@ -8,12 +8,11 @@
   @param {number} [itemsDesktop] - Desktop `data-slides-per-view` value (defaults to 2).
   @param {number} [itemsTablet] - Tablet `data-slides-per-view` value (defaults to 2).
   @param {number} [itemsMobile] - Mobile `data-slides-per-view` value (defaults to 2).
-  @param {boolean} [showPageInfo] - Controls page counter visibility. Defaults to `settings.carousel_show_slider_pages`.
 {% enddoc %}
 
 {%- liquid
   assign layout = sectionSettings.layout | default: 'carousel'
-  assign showPageInfo = showPageInfo | default: settings.carousel_show_slider_pages, allow_false: true
+  assign showPageInfo = settings.carousel_show_slider_pages
   assign showArrows = sectionSettings.show_arrows | default: false, allow_false: true
   assign showDots = sectionSettings.show_dots | default: false, allow_false: true
 -%}
